@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs once at boot
+mkdir -p /dev/pts
+mount -a
+
+# Bash uses these for <(command)
+ln -s /proc/self/fd /dev/fd
+ln -s fd/0 /dev/stdin
+ln -s fd/1 /dev/stdout
+ln -s fd/2 /dev/stderr
+
+hostname -F /etc/hostname
+
+# From here on only warnings and errors on the screen. dmesg still shows everything.
+dmesg -n 5
+clear > /dev/tty1

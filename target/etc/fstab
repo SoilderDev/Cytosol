@@ -1,0 +1,4 @@
+# No disks: they belong to whoever starts this image
+proc    /proc     proc    defaults                 0 0
+sysfs   /sys      sysfs   defaults                 0 0
+devpts  /dev/pts  devpts  mode=620,ptmxmode=666    0 0

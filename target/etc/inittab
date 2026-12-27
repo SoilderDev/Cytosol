@@ -1,0 +1,9 @@
+# Read by BusyBox init, until there is a bin/init: <terminal>::<when>:<program>
+::sysinit:/etc/rcS
+tty1::respawn:-/bin/bash
+tty2::respawn:-/bin/bash
+tty3::respawn:-/bin/bash
+tty4::respawn:-/bin/bash
+::ctrlaltdel:/bin/reboot
+::shutdown:/bin/sync
+::shutdown:/bin/umount -a -r

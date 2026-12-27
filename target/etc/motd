@@ -1,0 +1,6 @@
+Welcome to Cytosol!
+
+  examples/         small programs in C and Lua to try
+  Alt+F1 .. Alt+F4  switch between shells
+  poweroff          shuts down. All files are in memory and will be gone.
+
