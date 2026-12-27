@@ -1,6 +1,7 @@
 Welcome to Cytosol!
 
   examples/         small programs in C and Lua to try
-  Alt+F1 .. Alt+F4  switch between shells
+  useradd NAME      creates a user; then set a password with passwd NAME
+  Alt+F1 .. Alt+F6  switch between consoles
   poweroff          shuts down. All files are in memory and will be gone.
 

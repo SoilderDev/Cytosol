@@ -52,8 +52,9 @@ kernel: $(KERNEL_CC)
 root: $(PORTS_DONE) $(BUSYBOX) $(APPS_DONE)
 	@echo "  ROOT      $(words $(PORTS)) ports, $(words $(APPS)) apps, target/"
 	@rm -rf $(ROOT)
-	@mkdir -p $(addprefix $(ROOT)/,bin dev etc mnt proc root run sys tmp usr/lib var)
-	@chmod 1777 $(ROOT)/tmp
+	@mkdir -p $(addprefix $(ROOT)/,bin dev etc home mnt proc root run sys tmp usr/lib var/log var/tmp)
+	@chmod 1777 $(ROOT)/tmp $(ROOT)/var/tmp
+	@ln -s ../run $(ROOT)/var/run
 	@ln -s usr/lib $(ROOT)/lib
 	@ln -s bin $(ROOT)/sbin
 	@ln -s ../bin $(ROOT)/usr/bin
@@ -65,6 +66,9 @@ root: $(PORTS_DONE) $(BUSYBOX) $(APPS_DONE)
 		[ -e $(ROOT)/bin/$$name ] || ln -s busybox $(ROOT)/bin/$$name; done
 	@for app in $(APPS); do cp --remove-destination $(BUILD)/apps/$$app $(ROOT)/bin/$$app || exit 1; done
 	@cp -dR --remove-destination --preserve=mode target/. $(ROOT)
+	@# Git does not store these permissions
+	@chmod 600 $(ROOT)/etc/shadow $(ROOT)/etc/gshadow
+	@chmod 700 $(ROOT)/root
 
 # Image -----------------------------------------------------------------------------------
 

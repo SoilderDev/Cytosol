@@ -1,0 +1,46 @@
+# Settings of login, su, useradd, passwd and the other programs of shadow
+
+# Environment and terminal after logging in
+ENV_SUPATH        PATH=/bin
+ENV_PATH          PATH=/bin
+MOTD_FILE         /etc/motd
+HUSHLOGIN_FILE    .hushlogin
+TTYGROUP          tty
+TTYPERM           0620
+ERASECHAR         0177
+KILLCHAR          025
+UMASK             022
+DEFAULT_HOME      yes
+
+# Attempts and waiting times, in seconds
+LOGIN_RETRIES     5
+LOGIN_TIMEOUT     60
+FAIL_DELAY        2
+FAILLOG_ENAB      no
+LOG_UNKFAIL_ENAB  no
+LASTLOG_ENAB      no
+MAIL_CHECK_ENAB   no
+
+# The image comes with a root account that has no password
+PREVENT_NO_AUTH   no
+
+# New accounts: each gets a home directory, and a group of the same name
+CREATE_HOME       yes
+HOME_MODE         0700
+USERGROUPS_ENAB   yes
+UID_MIN           1000
+UID_MAX           60000
+SYS_UID_MIN       101
+SYS_UID_MAX       999
+GID_MIN           1000
+GID_MAX           60000
+SYS_GID_MIN       101
+SYS_GID_MAX       999
+
+# Passwords
+ENCRYPT_METHOD    SHA512
+PASS_MAX_DAYS     99999
+PASS_MIN_DAYS     0
+PASS_WARN_AGE     7
+PASS_MIN_LEN      5
+CHFN_RESTRICT     rwh

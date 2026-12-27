@@ -11,6 +11,7 @@ The image starts into Bash and has these programs:
 | [GNU binutils](https://www.gnu.org/software/binutils/) | 2.46.1 | `as`, `ld`, `objdump`, `readelf` and so on |
 | [TinyCC](https://github.com/TinyCC/tinycc) | 0.9.28rc | A small C compiler, `tcc` or `cc` |
 | [Lua](https://www.lua.org) | 5.4.9 | `lua` and `luac` |
+| [shadow](https://github.com/shadow-maint/shadow) | 4.21.1 | Users: `login`, `su`, `useradd`, `passwd` and so on |
 | [musl](https://musl.libc.org) | 1.2.6 | The C library, with headers for `tcc` |
 | [BusyBox](https://busybox.net) | 1.35.0 | Everything still missing, such as `init`, `mount`, `ps`, `grep` and `vi` |
 
@@ -49,6 +50,18 @@ You need a 64-bit PC with UEFI, and a USB stick. **Everything on the stick will 
 3. Restart, and choose the stick in the boot menu.
 
 Cytosol runs from memory. It installs nothing and does not mount your disks, and all files are gone after `poweroff`.
+
+## Users
+
+The first console is logged in as `root`. Alt+F2 to Alt+F6 lead to five more that ask for a name. `root` has no password until you set one with `passwd`.
+
+```sh
+useradd anna        # creates the account, a group of the same name, and /home/anna
+passwd anna         # without a password, nobody can log in as anna
+su - anna           # or log in on another console
+```
+
+`usermod`, `userdel -r`, `groupadd` and the others work as on Linux. The defaults for new accounts are in `target/etc/login.defs` and `target/etc/default/useradd`, and the files that each home directory starts with in `target/etc/skel/`.
 
 ## Adding an app
 
@@ -92,4 +105,4 @@ Programs of others are described in `build_scripts/ports.mk`: version, address, 
 
 ## License
 
-Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils and binutils are under the GPL version 3, BusyBox under the GPL version 2, TinyCC under the LGPL, and Lua and musl under the MIT License. If you give the image to others, the GPL requires you to offer them the sources, too.
+Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils and binutils are under the GPL version 3, BusyBox under the GPL version 2, TinyCC under the LGPL, and Lua and musl under the MIT License, and shadow under the BSD License. If you give the image to others, the GPL requires you to offer them the sources, too.

@@ -1,5 +1,4 @@
-export HOME=/root USER=root PATH=/bin EDITOR=vi PAGER=less
-PS1='\h:\w\$ '
-alias ls='ls --color=auto' ll='ls -l'
-cd
-cat /etc/motd
+# Read by login shells. HOME, USER, SHELL and PATH come from login.
+export PATH="${PATH:-/bin}" LANG="${LANG:-C.UTF-8}" EDITOR=vi PAGER=less
+
+[ -z "$BASH" ] || [ -z "$PS1" ] || . /etc/bash.bashrc

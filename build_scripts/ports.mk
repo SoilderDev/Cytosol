@@ -3,7 +3,7 @@
 # Each one is installed into build/ports/<name>, which is then copied into the image.
 # To add one: its version, URL and checksum, its name in PORTS, and a rule like below.
 
-PORTS = musl coreutils binutils bash tcc lua
+PORTS = musl coreutils binutils bash tcc lua shadow
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
 
 MUSL_VERSION = 1.2.6
@@ -30,6 +30,10 @@ TCC_SHA256 = 2ec0af349db3f884080e94e2a9819946ae5016bc423766a7d943394658a3af61
 LUA_VERSION = 5.4.9
 LUA_URL = https://www.lua.org/ftp/lua-$(LUA_VERSION).tar.gz
 LUA_SHA256 = 2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6
+
+SHADOW_VERSION = 4.21.1
+SHADOW_URL = https://github.com/shadow-maint/shadow/releases/download/$(SHADOW_VERSION)/shadow-$(SHADOW_VERSION).tar.gz
+SHADOW_SHA256 = dd059558f688829ab536d865c88ef312ec583dfa41ef5c3550cbf14996ce720a
 
 # Everything that is still missing: init, mount, ps, grep, vi and so on. The same
 # binary as in the tests of the kernel.
@@ -74,6 +78,7 @@ $(eval $(call port,binutils,BINUTILS))
 $(eval $(call port,bash,BASH,_))
 $(eval $(call port,tcc,TCC))
 $(eval $(call port,lua,LUA))
+$(eval $(call port,shadow,SHADOW))
 
 # Begins and ends the commands of a port
 define begin
@@ -146,7 +151,9 @@ $(BUILD)/ports/.binutils:
 
 $(BUILD)/ports/.bash:
 	$(begin)
-	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" CC_FOR_BUILD=gcc \
+	@# Settings for all interactive shells, as in most distributions
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS='-O2 $(STATIC) -DSYS_BASHRC="\"/etc/bash.bashrc\""' \
+		LDFLAGS="$(STATIC)" CC_FOR_BUILD=gcc \
 		./configure $(DIRS) --disable-nls --enable-static-link --without-bash-malloc --without-curses $(LOG)
 	@$(MAKE) -C $(SRC) $(LOG)
 	@cp $(SRC)/bash $(DEST)/bin/bash
@@ -176,4 +183,19 @@ $(BUILD)/ports/.lua:
 	@$(MAKE) -C $(SRC)/src all CC=$(MUSL_CC) SYSCFLAGS=-DLUA_USE_LINUX SYSLIBS="-Wl,-E" $(LOG)
 	@$(MAKE) -C $(SRC) install INSTALL_TOP=$(DEST)/usr INSTALL_BIN=$(DEST)/bin $(LOG)
 	@strip $(DEST)/bin/lua $(DEST)/bin/luac
+	$(end)
+
+# Users and groups: useradd, passwd, su, login and so on
+$(BUILD)/ports/.shadow:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" \
+		./configure $(DIRS) --sysconfdir=/etc --disable-nls --disable-shared --disable-logind --disable-syslog \
+		--disable-subordinate-ids --without-libpam --without-selinux --without-acl --without-audit \
+		--without-btrfs --without-libbsd --without-nscd --without-sssd --without-tcb --with-su $(LOG)
+	@$(MAKE) -C $(SRC) LDFLAGS=-all-static $(LOG)
+	@$(MAKE) -C $(SRC)/src install DESTDIR=$(DEST) $(LOG)
+	@# All programs are in /bin here, and the settings in target/etc
+	@mv $(DEST)/usr/bin/* $(DEST)/usr/sbin/* $(DEST)/bin/
+	@rm -rf $(DEST)/etc $(DEST)/usr
+	@strip $(DEST)/bin/*
 	$(end)

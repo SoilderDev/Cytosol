@@ -1,2 +1,7 @@
 root:x:0:
 tty:x:5:
+disk:x:6:
+wheel:x:10:
+input:x:97:
+users:x:100:
+nogroup:x:65534:

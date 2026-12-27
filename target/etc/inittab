@@ -1,9 +1,12 @@
 # Read by BusyBox init, until there is a bin/init: <terminal>::<when>:<program>
+# A "-" in front of the program gives it the terminal, which getty does itself.
 ::sysinit:/etc/rcS
-tty1::respawn:-/bin/bash
-tty2::respawn:-/bin/bash
-tty3::respawn:-/bin/bash
-tty4::respawn:-/bin/bash
+tty1::respawn:-/bin/login -f root
+tty2::respawn:/bin/getty 0 tty2 linux
+tty3::respawn:/bin/getty 0 tty3 linux
+tty4::respawn:/bin/getty 0 tty4 linux
+tty5::respawn:/bin/getty 0 tty5 linux
+tty6::respawn:/bin/getty 0 tty6 linux
 ::ctrlaltdel:/bin/reboot
 ::shutdown:/bin/sync
 ::shutdown:/bin/umount -a -r
