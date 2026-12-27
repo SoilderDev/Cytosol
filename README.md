@@ -51,6 +51,8 @@ You need a 64-bit PC with UEFI, and a USB stick. **Everything on the stick will 
 
 Cytosol runs from memory. It installs nothing and does not mount your disks, and all files are gone after `poweroff`.
 
+SATA and IDE disks appear as `/dev/sda` and so on. `root` can write to them, so use `mount -o ro /dev/sda1 /mnt` if you only want to look at your files. ext2 and FAT work. Mice are in `/dev/input/mice`.
+
 ## Users
 
 The first console is logged in as `root`. Alt+F2 to Alt+F6 lead to five more that ask for a name. `root` has no password until you set one with `passwd`.
