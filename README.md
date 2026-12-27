@@ -51,7 +51,15 @@ You need a 64-bit PC with UEFI, and a USB stick. **Everything on the stick will 
 
 Cytosol runs from memory. It installs nothing and does not mount your disks, and all files are gone after `poweroff`.
 
-SATA and IDE disks appear as `/dev/sda` and so on. `root` can write to them, so use `mount -o ro /dev/sda1 /mnt` if you only want to look at your files. ext2 and FAT work. Mice are in `/dev/input/mice`.
+| Device | Name |
+|---|---|
+| SATA and IDE disks, USB sticks, card readers | `/dev/sda`, `/dev/sdb` and so on |
+| NVMe SSDs | `/dev/nvme0n1`, partitions `/dev/nvme0n1p1` |
+| CD drives | `/dev/sr0` |
+
+`cat /proc/partitions` lists them, and `blkid` shows what is on them. The stick you booted from is one of them, too. `root` can write to disks, so use `mount -o ro /dev/sda1 /mnt` if you only want to look at your files. ext2, FAT and CDs work. Sticks and SATA disks can be plugged in at any time; call `umount` before you pull one out.
+
+Mice are in `/dev/input/mice`.
 
 ## Users
 
