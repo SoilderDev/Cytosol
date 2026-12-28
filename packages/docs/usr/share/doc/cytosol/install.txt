@@ -1,6 +1,8 @@
 INSTALLING CYTOSOL
 
-Everything you need is on this image; the network is not used.
+The large image has all packages. The small one, cytosol-net.iso, gets
+them from the internet, and needs a network card that Cytosol has a
+driver for: "ping -c 1 example.org" shows whether it works.
 
   Space, b       scroll this text down and up
   F12            go to the command line on the right, and back
@@ -86,6 +88,9 @@ these need:
 These three are necessary. "packs available" lists all packages. You
 can run "packs strap" again to add more, and add others when the new
 system runs.
+
+The small image downloads them now. If that is interrupted, repeat the
+command.
 
 
 5. SET UP THE BOOT PARTITION

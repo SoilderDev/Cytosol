@@ -6,7 +6,7 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 
 | Program | Version | |
 |---|---|---|
-| [packs](#packages) | 1.0.0 | The package manager |
+| [packs](#packages) | 1.1.0 | The package manager |
 | [Bash](https://www.gnu.org/software/bash/) | 5.3 | The shell, also as `sh` |
 | [GNU coreutils](https://www.gnu.org/software/coreutils/) | 9.13 | `ls`, `cp`, `sort` and so on |
 | [GNU binutils](https://www.gnu.org/software/binutils/) | 2.46.1 | `as`, `ld`, `objdump`, `readelf` and so on |
@@ -21,13 +21,14 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 | [htop](https://htop.dev) | 3.5.3 | Processes, memory and CPUs, live |
 | [tmux](https://github.com/tmux/tmux) | 3.8a | Several command lines on one screen |
 | [nano](https://www.nano-editor.org) | 9.4 | A simple text editor |
+| [curl](https://curl.se) | 8.24.0 | Downloads over HTTPS and other protocols |
 | [Limine](https://github.com/limine-bootloader/limine) | 10.6.6 | The bootloader |
 | [musl](https://musl.libc.org) | 1.2.6 | The C library, with headers for `tcc` |
 | [BusyBox](https://busybox.net) | 1.35.0 | Everything still missing, such as `init`, `mount`, `ps`, `grep`, `vi`, `ip`, `ping` and `wget` |
 
 ## Building
 
-You need an x86_64 Linux with GCC, G++, GNU Make, Git, NASM, xorriso, cpio, curl, wget, Bison, Flex, and the development files of GMP, MPFR and MPC. `make run` also needs QEMU.
+You need an x86_64 Linux with GCC, G++, GNU Make, Git, NASM, xorriso, cpio, curl, wget, OpenSSL, Bison, Flex, and the development files of GMP, MPFR and MPC. `make run` also needs QEMU.
 
 ```sh
 git clone --recurse-submodules <this repository>
@@ -39,10 +40,13 @@ This creates `out/cytosol.iso`. The first time, it downloads the sources of all 
 
 | Target | Result |
 |---|---|
-| `make` | `out/cytosol.iso` |
-| `make run` | Builds it and starts it in QEMU; `QEMUFLAGS="..."` adds options |
+| `make` | `out/cytosol.iso`, 104 MB: has all packages, and needs no network |
+| `make net` | `out/cytosol-net.iso`, 44 MB: has what an installation needs, and gets packages from the internet |
+| `make run`, `make run-net` | Builds one of them and starts it in QEMU; `QEMUFLAGS="..."` adds options |
+| `make repository` | `out/repository/`, all packages [for a web server](#packages-on-the-internet) |
+| `make publish` | The same, and puts it on GitHub |
 | `tests/packs.sh` | Tests packs on your Linux, in a temporary directory |
-| `make clean` | Removes the image, the packages, your apps and the built kernel |
+| `make clean` | Removes the images, the packages, your apps and the built kernel |
 | `make distclean` | Also removes the ports, but not the downloads and the cross-compiler |
 
 If something fails, the end of its log is shown. The complete logs are in `build/logs/`.
@@ -84,7 +88,7 @@ make run HOSTFWD=tcp::8080-:80        # http://localhost:8080 leads to port 80
 
 ## Installing
 
-Start the image, and type `guide`. It shows the [installation guide](packages/docs/usr/share/doc/cytosol/install.txt) on the left and a command line on the right; F12 changes sides. No network is needed, as the image has all packages. In short:
+Start the image, and type `guide`. It shows the [installation guide](packages/docs/usr/share/doc/cytosol/install.txt) on the left and a command line on the right; F12 changes sides. `cytosol.iso` has all packages, so no network is needed. `cytosol-net.iso` downloads them, which so far only works in virtual machines. In short:
 
 1. Make a boot and a root partition with `cfdisk`, format them, and mount them in `/mnt/root`.
 2. `packs strap /mnt/root base nucleus limine ...` installs the packages with their default settings.
@@ -95,13 +99,13 @@ This works on PCs with and without UEFI.
 
 ## Packages
 
-`packs` installs, updates and removes packages, from a folder or an archive:
+`packs` installs, updates and removes packages, from the internet, a folder or an archive:
 
 ```sh
-packs available             # what is in /packages
+packs available             # what there is in /packages and on the internet
 packs install htop          # by name, with everything it needs
 packs install ./hello.tar.gz
-packs update                # everything that is newer in /packages
+packs update                # everything that is newer there
 packs remove htop
 ```
 
@@ -117,6 +121,23 @@ packs remove htop
 | `docs` | The guides |
 
 Files in `packages/<name>/` are added to the package of that name, for example `packages/tmux/etc/tmux.conf`. Versions and dependencies are in `build_scripts/packages.mk`. `packs update` only sees a package as newer if its version is higher, so raise `CYTOSOL_VERSION` when you change `target/` or the guides.
+
+### Packages on the internet
+
+Systems get their packages from the [release `packages`](https://github.com/SoilderDev/Cytosol/releases/tag/packages) of this repository. To put new ones there, raise their versions, log in once with `gh auth login`, and run:
+
+```sh
+make publish
+```
+
+It only uploads packages that have changed. They can also be on any other web server: copy the contents of `out/repository/` there, and change the address in `bin/packs/packs.conf`.
+
+The list of packages is signed, and has the checksum of each one. `packs` only accepts what fits to the key in `/etc/packs.conf`, so the server does not have to be trusted. The secret half is in `~/.config/cytosol/repository.key`:
+
+- **Never publish it**, as it can sign packages for every system with Cytosol.
+- **Keep a copy.** Without it, installed systems cannot get updates until someone changes the key on each of them.
+
+`make key` creates a new one, for a repository of your own. Put the public half that it shows into `bin/packs/packs.conf`.
 
 ## Users
 
@@ -155,7 +176,7 @@ Apps replace other programs of the same name. `bin/init/`, for example, takes ov
 
 Everything in `target/` gets into the package `base`: `target/etc/motd` becomes `/etc/motd`. Files that belong to a port go into `packages/<port>/` instead, as a file can only be in one package.
 
-`live/` is copied over that, but only in the image and not in installed systems. It logs in `root` on the first console.
+`live/` is copied over that, but only in the images and not in installed systems. It logs in `root` on the first console.
 
 All programs are in `/bin`; `/sbin`, `/usr/bin` and `/usr/sbin` are links to it, and `/lib` is one to `/usr/lib`. So put files into `bin/` and `usr/lib/`.
 
@@ -169,7 +190,7 @@ Programs of others are described in `build_scripts/ports.mk`: version, address, 
 |---|---|
 | `bin/` | The apps of Cytosol, one folder each |
 | `target/` | Files for the root filesystem |
-| `live/` | Files that only the image has |
+| `live/`, `live-net/` | Files that only the images have; `live-net/` is for the small one |
 | `packages/` | More files for single packages, and the guides |
 | `build_scripts/` | Rules for apps, ports and packages |
 | `tests/` | Tests for packs |
@@ -179,4 +200,4 @@ Programs of others are described in `build_scripts/ports.mk`: version, address, 
 
 ## License
 
-Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; and shadow, libevent and Limine under BSD Licenses. If you give the image to others, the GPL requires you to offer them the sources, too.
+Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; curl under its own, similar to that of MIT; Mbed TLS under the Apache License 2.0; the list of root certificates under the MPL 2.0; and shadow, libevent and Limine under BSD Licenses. If you give the image to others, the GPL requires you to offer them the sources, too.

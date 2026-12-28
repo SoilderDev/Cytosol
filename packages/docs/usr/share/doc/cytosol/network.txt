@@ -19,7 +19,7 @@ makes its own from what the router announces.
   # ip route                       where packets go; "ip -6 route": IPv6
   # ping -c 3 10.0.2.2             the host, in QEMU's user network
   # nslookup example.org           whether names work
-  # wget -O - http://example.org   loads a page
+  # curl https://example.org       loads a page
 
 QEMU's user network answers a ping only from the host itself.
 
@@ -47,8 +47,11 @@ yet. Without DHCP, add a "dns" line.
 
 PROGRAMS
 
-  wget         loads files, over http and https. It does not check who
-               is on the other end of https
+  curl         loads files, over https and much else: "curl -LO URL"
+               saves one. It checks who is on the other end, for which
+               the clock has to be right: "ntpd -q -n -p pool.ntp.org"
+  wget         does this, too, but without that check, and some servers
+               do not talk to it
   nc           connects to a port, or waits at one with "nc -l -p 5000"
   httpd        a small web server: "httpd -f -p 80 -h /some/folder"
   telnet, ftpget, ftpput, tftp

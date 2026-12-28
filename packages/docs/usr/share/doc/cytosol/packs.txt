@@ -13,39 +13,52 @@ PACKS, THE PACKAGE MANAGER
 
 A PACKAGE is one of these:
 
-  nano                    a name; packs looks for it in /packages
+  nano                    a name
   ./nano-9.4.tar.gz       an archive: .tar, .tar.gz or .tgz
   ./nano/                 a folder
 
 Something with a "/" is always a path. Options come first:
 
   -r DIR      change the system in DIR instead of the running one
-  -p FOLDER   look for packages in FOLDER instead of /packages
+  -p FOLDER   look for packages only in FOLDER
+  -o          offline: only look in /packages
   -f          replace files that belong to no package, install again
               what is installed, or remove what others need
 
 
-GETTING PACKAGES
+WHERE PACKAGES COME FROM
 
-The image has all packages in /packages. An installed system does not.
-Mount the stick with the image, or copy the packages to your disk
-while you install. This takes about 30 MB:
+A name is looked up in /packages first, which only the large image has,
+and then on the internet. So these need nothing but a network:
+
+  # packs available
+  # packs install htop
+
+Everything is downloaded and checked before the first file is changed.
+If the network fails, the system stays as it was.
+
+Without a network, use the large image: mount its stick, or copy the
+packages to your disk while you install. This takes about 30 MB:
 
   # cp -r /packages /mnt/root/
 
 
-UPDATING AN INSTALLED SYSTEM
+UPDATING
 
-Boot the new image, mount your partitions, and update from there:
+  # packs update
+
+This takes the newest packages, from /packages or the internet. A new
+kernel is used at the next start. If limine was updated, copy its files
+to the boot partition again; see "guide install", step 5.
+
+Without a network, boot a new large image, mount your partitions, and
+update from there:
 
   # mkdir /mnt/root
   # mount /dev/sda2 /mnt/root
   # mount /dev/sda1 /mnt/root/boot
   # packs -r /mnt/root update
   # umount /mnt/root/boot /mnt/root
-
-The new kernel is used at the next start. If limine was updated, copy
-its files to the boot partition again; see "guide install", step 5.
 
 
 YOUR SETTINGS
@@ -85,8 +98,23 @@ A file can only belong to one package. packs checks this before it
 changes anything.
 
 
+REPOSITORIES
+
+A repository is a folder on a web server. /etc/packs.conf has a line for
+each, with its address and its key:
+
+  repository=https://example.org/packages 0ca16eb238fa...
+
+Its file "index" lists the packages with their checksums, and is signed.
+packs uses nothing that does not fit to the key, so it does not matter
+who runs the server or the network in between. Only add keys of people
+you trust: their packages can change everything in your system.
+
+In the sources of Cytosol, "make repository" creates such a folder.
+
+
 FILES
 
-  /etc/packs.conf    installed_path and package_path
+  /etc/packs.conf    installed_path, package_path and repositories
   /var/lib/packs     what is installed: a folder for each package, with
                      its manifest and the checksums of its settings
