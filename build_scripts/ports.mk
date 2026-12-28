@@ -3,11 +3,12 @@
 # Each one is installed into build/ports/<name>, which is then copied into the image.
 # To add one: its version, URL and checksum, its name in PORTS, and a rule like below.
 
-PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop
+PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop \
+	nano tmux limine
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
 
 # Only for building the others: these do not get into the image
-LIBS = ncurses
+LIBS = ncurses libevent
 LIBS_DONE = $(foreach lib,$(LIBS),$(BUILD)/ports/.$(lib))
 
 MUSL_VERSION = 1.2.6
@@ -67,6 +68,23 @@ NCURSES_VERSION = 6.6
 NCURSES_URL = https://ftp.gnu.org/gnu/ncurses/ncurses-$(NCURSES_VERSION).tar.gz
 NCURSES_SHA256 = 355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11
 
+LIBEVENT_VERSION = 2.1.13
+LIBEVENT_URL = https://github.com/libevent/libevent/releases/download/release-$(LIBEVENT_VERSION)-stable/libevent-$(LIBEVENT_VERSION)-stable.tar.gz
+LIBEVENT_SHA256 = f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c
+
+NANO_VERSION = 9.4
+NANO_URL = https://ftp.gnu.org/gnu/nano/nano-$(NANO_VERSION).tar.xz
+NANO_SHA256 = f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be
+
+TMUX_VERSION = 3.8a
+TMUX_URL = https://github.com/tmux/tmux/releases/download/$(TMUX_VERSION)/tmux-$(TMUX_VERSION).tar.gz
+TMUX_SHA256 = fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9
+
+# The same version as in iso/
+LIMINE_VERSION = 10.6.6
+LIMINE_URL = https://github.com/limine-bootloader/limine/archive/refs/tags/v$(LIMINE_VERSION)-binary.tar.gz
+LIMINE_SHA256 = 846af38b26711e285ec84ae45804f2a31d023eb40e009a0c73bb86af3982116b
+
 # Everything that is still missing: init, mount, ps, grep, vi and so on. The same
 # binary as in the tests of the kernel.
 BUSYBOX_URL = https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox
@@ -118,6 +136,10 @@ $(eval $(call port,exfatprogs,EXFATPROGS))
 $(eval $(call port,pciutils,PCIUTILS))
 $(eval $(call port,htop,HTOP))
 $(eval $(call port,ncurses,NCURSES))
+$(eval $(call port,libevent,LIBEVENT))
+$(eval $(call port,nano,NANO))
+$(eval $(call port,tmux,TMUX))
+$(eval $(call port,limine,LIMINE))
 
 # Begins and ends the commands of a port
 define begin
@@ -249,9 +271,11 @@ $(BUILD)/ports/.ncurses:
 		./configure --prefix=/usr --enable-widec \
 		--without-shared --without-cxx --without-cxx-binding --without-ada --without-progs --without-tests \
 		--without-manpages --without-debug --disable-db-install --with-default-terminfo-dir=/etc/terminfo \
-		--with-fallbacks=linux,vt100,vt102,vt220,ansi,xterm,xterm-256color $(LOG)
+		--with-fallbacks=linux,vt100,vt102,vt220,ansi,screen,screen-256color,xterm,xterm-256color $(LOG)
 	@$(MAKE) -C $(SRC) $(LOG)
 	@$(MAKE) -C $(SRC) install.libs install.includes DESTDIR=$(DEST) $(LOG)
+	@# tmux asks for it by this name
+	@ln -s libncursesw.a $(DEST)/usr/lib/libncurses.a
 	$(end)
 
 # They must not find the ncurses of this machine
@@ -330,4 +354,44 @@ $(BUILD)/ports/.htop: $(LIBS_DONE)
 		--disable-capabilities --disable-delayacct $(LOG)
 	@$(MAKE) -C $(SRC) $(LOG)
 	@$(MAKE) -C $(SRC) install-strip DESTDIR=$(DEST) $(LOG)
+	$(end)
+
+$(BUILD)/ports/.nano: $(LIBS_DONE)
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" $(CURSES_FLAGS) \
+		./configure $(DIRS) --sysconfdir=/etc --disable-nls --enable-utf8 --disable-libmagic $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@$(MAKE) -C $(SRC) install-strip DESTDIR=$(DEST) $(LOG)
+	$(end)
+
+# Several shells on one screen
+$(BUILD)/ports/.libevent:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" ./configure --prefix=/usr --disable-shared \
+		--disable-openssl --disable-samples --disable-libevent-regress --disable-debug-mode $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@$(MAKE) -C $(SRC) install DESTDIR=$(DEST) $(LOG)
+	$(end)
+
+LIBEVENT = $(BUILD)/ports/libevent/usr
+
+$(BUILD)/ports/.tmux: $(LIBS_DONE)
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" PKG_CONFIG=false \
+		CPPFLAGS="-I$(NCURSES)/include -I$(NCURSES)/include/ncursesw -I$(LIBEVENT)/include" \
+		LDFLAGS="$(STATIC) -L$(NCURSES)/lib -L$(LIBEVENT)/lib" \
+		./configure $(DIRS) --sysconfdir=/etc --enable-static --disable-utf8proc $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@$(MAKE) -C $(SRC) install DESTDIR=$(DEST) $(LOG)
+	@strip $(DEST)/bin/tmux
+	$(end)
+
+# The bootloader for installed systems, as it comes from its authors, and the program that
+# writes it to the disk for PCs without UEFI
+$(BUILD)/ports/.limine:
+	$(begin)
+	@$(MUSL_CC) -std=c99 -O2 $(STATIC) -o $(DEST)/bin/limine $(SRC)/limine.c $(LOG)
+	@strip $(DEST)/bin/limine
+	@mkdir -p $(DEST)/usr/lib/limine
+	@cp $(SRC)/BOOTX64.EFI $(SRC)/limine-bios.sys $(DEST)/usr/lib/limine/
 	$(end)
