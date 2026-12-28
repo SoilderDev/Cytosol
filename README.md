@@ -2,10 +2,11 @@
 
 Cytosol is an operating system on top of the [Nucleus](https://github.com/SoilderDev/Nucleus) kernel. This repository contains its userspace, and puts everything together into one image that boots in a virtual machine or on a real computer.
 
-The image starts into Bash and has these programs:
+The image starts into Bash, and has everything to [install Cytosol](#installing) on a disk. All programs are packages:
 
 | Program | Version | |
 |---|---|---|
+| [packs](#packages) | 1.0.0 | The package manager |
 | [Bash](https://www.gnu.org/software/bash/) | 5.3 | The shell, also as `sh` |
 | [GNU coreutils](https://www.gnu.org/software/coreutils/) | 9.13 | `ls`, `cp`, `sort` and so on |
 | [GNU binutils](https://www.gnu.org/software/binutils/) | 2.46.1 | `as`, `ld`, `objdump`, `readelf` and so on |
@@ -18,6 +19,9 @@ The image starts into Bash and has these programs:
 | [exfatprogs](https://github.com/exfatprogs/exfatprogs) | 1.4.5 | exFAT: `mkfs.exfat`, `fsck.exfat`, `exfatlabel` |
 | [pciutils](https://github.com/pciutils/pciutils) | 3.15.0 | `lspci` and `setpci`, with the names of all devices |
 | [htop](https://htop.dev) | 3.5.3 | Processes, memory and CPUs, live |
+| [tmux](https://github.com/tmux/tmux) | 3.8a | Several command lines on one screen |
+| [nano](https://www.nano-editor.org) | 9.4 | A simple text editor |
+| [Limine](https://github.com/limine-bootloader/limine) | 10.6.6 | The bootloader |
 | [musl](https://musl.libc.org) | 1.2.6 | The C library, with headers for `tcc` |
 | [BusyBox](https://busybox.net) | 1.35.0 | Everything still missing, such as `init`, `mount`, `ps`, `grep` and `vi` |
 
@@ -37,7 +41,8 @@ This creates `out/cytosol.iso`. The first time, it downloads the sources of all 
 |---|---|
 | `make` | `out/cytosol.iso` |
 | `make run` | Builds it and starts it in QEMU; `QEMUFLAGS="..."` adds options |
-| `make clean` | Removes the image, your apps and the built kernel |
+| `tests/packs.sh` | Tests packs on your Linux, in a temporary directory |
+| `make clean` | Removes the image, the packages, your apps and the built kernel |
 | `make distclean` | Also removes the ports, but not the downloads and the cross-compiler |
 
 If something fails, the end of its log is shown. The complete logs are in `build/logs/`.
@@ -55,7 +60,7 @@ You need a 64-bit PC with UEFI, and a USB stick. **Everything on the stick will 
 2. Turn off Secure Boot in the firmware settings.
 3. Restart, and choose the stick in the boot menu.
 
-Cytosol runs from memory. It installs nothing and does not mount your disks, and all files are gone after `poweroff`.
+The image runs from memory. It does not touch your disks unless you [install it](#installing), and all files are gone after `poweroff`.
 
 | Device | Name |
 |---|---|
@@ -67,9 +72,45 @@ Cytosol runs from memory. It installs nothing and does not mount your disks, and
 
 Mice are in `/dev/input/mice`.
 
+## Installing
+
+Start the image, and type `guide`. It shows the [installation guide](packages/docs/usr/share/doc/cytosol/install.txt) on the left and a command line on the right; F12 changes sides. No network is needed, as the image has all packages. In short:
+
+1. Make a boot and a root partition with `cfdisk`, format them, and mount them in `/mnt/root`.
+2. `packs strap /mnt/root base nucleus limine ...` installs the packages with their default settings.
+3. Copy the bootloader to the boot partition, and tell it the id of the root partition.
+4. `chroot /mnt/root`, and set up the users.
+
+This works on PCs with and without UEFI.
+
+## Packages
+
+`packs` installs, updates and removes packages, from a folder or an archive:
+
+```sh
+packs available             # what is in /packages
+packs install htop          # by name, with everything it needs
+packs install ./hello.tar.gz
+packs update                # everything that is newer in /packages
+packs remove htop
+```
+
+`guide packs` shows [its manual](packages/docs/usr/share/doc/cytosol/packs.txt), which also explains how to make a package and how to update an installed system.
+
+`make` creates a package of each port and app in `build/packages/`, and four more:
+
+| Package | Contents |
+|---|---|
+| `base` | The directories, and everything in `target/` |
+| `nucleus` | The kernel and the console font |
+| `busybox` | BusyBox, for all programs that no other package has |
+| `docs` | The guides |
+
+Files in `packages/<name>/` are added to the package of that name, for example `packages/tmux/etc/tmux.conf`. Versions and dependencies are in `build_scripts/packages.mk`. `packs update` only sees a package as newer if its version is higher, so raise `CYTOSOL_VERSION` when you change `target/` or the guides.
+
 ## Users
 
-The first console is logged in as `root`. Alt+F2 to Alt+F6 lead to five more that ask for a name. `root` has no password until you set one with `passwd`.
+The first console of the image is logged in as `root`. Alt+F2 to Alt+F6 lead to five more that ask for a name. `root` has no password until you set one with `passwd`.
 
 ```sh
 useradd anna        # creates the account, a group of the same name, and /home/anna
@@ -96,17 +137,21 @@ $(OUT): main.c
 	$(CC) $(CFLAGS) -o $@ $<
 ```
 
+The program becomes a package of the same name, with version 0.1.0. For other files or a version, put a [`manifest`](packages/docs/usr/share/doc/cytosol/packs.txt) into the folder, as in `bin/packs/`.
+
 Apps replace other programs of the same name. `bin/init/`, for example, takes over from the init of BusyBox as the first program that the kernel starts. It then has to do what `target/etc/inittab` and `target/etc/rcS` do now.
 
 ## Adding files
 
-Everything in `target/` is copied into the root filesystem as it is: `target/etc/motd` becomes `/etc/motd`. These files replace all others.
+Everything in `target/` gets into the package `base`: `target/etc/motd` becomes `/etc/motd`. Files that belong to a port go into `packages/<port>/` instead, as a file can only be in one package.
 
-All programs are in `/bin`; `/sbin`, `/usr/bin` and `/usr/sbin` are links to it, and `/lib` is one to `/usr/lib`. So put files into `target/bin/` and `target/usr/lib/`.
+`live/` is copied over that, but only in the image and not in installed systems. It logs in `root` on the first console.
+
+All programs are in `/bin`; `/sbin`, `/usr/bin` and `/usr/sbin` are links to it, and `/lib` is one to `/usr/lib`. So put files into `bin/` and `usr/lib/`.
 
 ## Adding a port
 
-Programs of others are described in `build_scripts/ports.mk`: version, address, checksum, and the commands that build them. They are compiled with musl, and statically if possible.
+Programs of others are described in `build_scripts/ports.mk`: version, address, checksum, and the commands that build them. They are compiled with musl, and statically if possible. Add the name to `PORTS`, and the version and dependencies to `build_scripts/packages.mk`.
 
 ## Layout
 
@@ -114,11 +159,14 @@ Programs of others are described in `build_scripts/ports.mk`: version, address, 
 |---|---|
 | `bin/` | The apps of Cytosol, one folder each |
 | `target/` | Files for the root filesystem |
-| `build_scripts/` | Rules for apps and ports |
+| `live/` | Files that only the image has |
+| `packages/` | More files for single packages, and the guides |
+| `build_scripts/` | Rules for apps, ports and packages |
+| `tests/` | Tests for packs |
 | `iso/` | The Limine bootloader, its configuration, and the console font |
 | `kernel/` | Nucleus, as a Git submodule |
 | `build/`, `downloads/`, `out/` | Generated; ignored by Git |
 
 ## License
 
-Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils and dosfstools are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; and shadow under the BSD License. If you give the image to others, the GPL requires you to offer them the sources, too.
+Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; and shadow, libevent and Limine under BSD Licenses. If you give the image to others, the GPL requires you to offer them the sources, too.
