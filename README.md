@@ -57,7 +57,7 @@ Cytosol runs from memory. It installs nothing and does not mount your disks, and
 | NVMe SSDs | `/dev/nvme0n1`, partitions `/dev/nvme0n1p1` |
 | CD drives | `/dev/sr0` |
 
-`cat /proc/partitions` lists them, and `blkid` shows what is on them. The stick you booted from is one of them, too. `root` can write to disks, so use `mount -o ro /dev/sda1 /mnt` if you only want to look at your files. ext2, FAT and CDs work. Sticks and SATA disks can be plugged in at any time; call `umount` before you pull one out.
+`cat /proc/partitions` lists them, and `blkid` shows what is on them. The stick you booted from is one of them, too. `root` can write to disks, so use `mount -o ro /dev/sda1 /mnt` if you only want to look at your files. ext2, ext3, ext4, exFAT, FAT and CDs work. Sticks and SATA disks can be plugged in at any time; call `umount` before you pull one out.
 
 Mice are in `/dev/input/mice`.
 
