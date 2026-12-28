@@ -13,6 +13,7 @@ struct plan
     struct pack_index index;
     size_t *steps;
     size_t count;
+    bool has_remote;                // whether the index has the packages on the internet, too
 };
 
 // Whether another package gives a file away, as its new version is without it
@@ -168,8 +169,8 @@ static void remove_target(const struct installed *pack, const char *target) {
     free(parent);
 }
 
-static bool apply(const char *path, const struct plan *plan) {
-    struct pack *pack = pack_open(path);
+static bool apply(const struct index_entry *entry, const struct plan *plan) {
+    struct pack *pack = pack_open(entry);
 
     if (!pack) return false;
 
@@ -223,6 +224,29 @@ static const char *package_path(void) {
     return options.package_path ? options.package_path : config.package_path;
 }
 
+static bool add_remote(struct plan *plan) {
+    if (plan->has_remote) return true;
+
+    plan->has_remote = true;
+
+    return remote_add(&plan->index);
+}
+
+// The internet is only asked if the package is not here. This can move the index in memory.
+static const struct index_entry *find(struct plan *plan, const char *name) {
+    const struct index_entry *entry = index_find(&plan->index, name);
+
+    if (entry || !remote_enabled()) return entry;
+
+    add_remote(plan);
+
+    return index_find(&plan->index, name);
+}
+
+static const char *places(void) {
+    return remote_enabled() ? " or on the internet" : "";
+}
+
 static bool is_planned(const struct plan *plan, const char *name) {
     for (size_t i = 0; i < plan->count; i++) {
         if (!strcmp(plan->index.entries[plan->steps[i]].manifest.name, name)) return true;
@@ -233,16 +257,16 @@ static bool is_planned(const struct plan *plan, const char *name) {
 
 static bool plan_add(struct plan *plan, size_t entry);
 
-static bool plan_depends(struct plan *plan, const struct pack_manifest *manifest) {
-    for (size_t i = 0; i < manifest->dependc; i++) {
-        const char *name = manifest->depends[i];
+static bool plan_depends(struct plan *plan, struct pack_manifest manifest) {
+    for (size_t i = 0; i < manifest.dependc; i++) {
+        const char *name = manifest.depends[i];
 
         if (installed_find(name) || is_planned(plan, name)) continue;
 
-        const struct index_entry *found = index_find(&plan->index, name);
+        const struct index_entry *found = find(plan, name);
 
         if (!found) {
-            error("%s needs %s, which is not in %s", manifest->name, name, package_path());
+            error("%s needs %s, which is not in %s%s", manifest.name, name, package_path(), places());
             return false;
         }
 
@@ -261,22 +285,26 @@ static bool plan_add(struct plan *plan, size_t entry) {
     plan->steps = resize(plan->steps, (plan->count + 1) * sizeof(*plan->steps));
     plan->steps[plan->count++] = entry;
 
-    return plan_depends(plan, manifest);
+    return plan_depends(plan, *manifest);
 }
 
 // Finds the packages for names and paths. Each entry of `found` is a number in the index.
-static bool find_packages(struct plan *plan, char **names, size_t count, size_t *found) {
-    bool good = true;
+// With `newest`, those on the internet are compared, too.
+static bool find_packages(struct plan *plan, char **names, size_t count, size_t *found, bool newest) {
+    bool good = true, by_name = false;
 
     for (size_t i = 0; i < count; i++) {
         found[i] = SIZE_MAX;
 
-        if (!is_pack(names[i]) && !strchr(names[i], '/')) continue;
+        if (!is_pack(names[i]) && !strchr(names[i], '/')) {
+            by_name = true;
+            continue;
+        }
 
         found[i] = plan->index.count;
 
         if (!index_pack(&plan->index, names[i])) {
-            pack_close(pack_open(names[i]));    // says why
+            pack_close(pack_open(&(struct index_entry) { .path = names[i] }));     // says why
             return false;
         }
 
@@ -297,15 +325,18 @@ static bool find_packages(struct plan *plan, char **names, size_t count, size_t 
 
     index_add(&plan->index, package_path());
 
+    if (by_name && newest)
+        add_remote(plan);
+
     for (size_t i = 0; i < count; i++) {
         if (found[i] != SIZE_MAX) continue;
 
-        const struct index_entry *entry = index_find(&plan->index, names[i]);
+        const struct index_entry *entry = find(plan, names[i]);
 
         if (entry) {
             found[i] = entry - plan->index.entries;
         } else {
-            error("there is no package %s in %s", names[i], package_path());
+            error("there is no package %s in %s%s", names[i], package_path(), places());
             good = false;
         }
     }
@@ -313,11 +344,25 @@ static bool find_packages(struct plan *plan, char **names, size_t count, size_t 
     return good;
 }
 
-static int run(const struct plan *plan) {
-    bool good = true;
+// Everything is downloaded and checked before the first change
+static bool get_remote(struct plan *plan) {
+    for (size_t i = 0; i < plan->count; i++) {
+        struct index_entry *entry = &plan->index.entries[plan->steps[i]];
+
+        if (entry->is_remote && !remote_get(entry)) {
+            error("nothing was changed");
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static int run(struct plan *plan) {
+    bool good = get_remote(plan);
 
     for (size_t i = 0; good && i < plan->count; i++)
-        good = apply(plan->index.entries[plan->steps[i]].path, plan);
+        good = apply(&plan->index.entries[plan->steps[i]], plan);
 
     if (!geteuid())
         sync();
@@ -330,7 +375,7 @@ static int run(const struct plan *plan) {
 static int install(char **names, size_t count, bool skip_installed) {
     struct plan plan = { 0 };
     size_t found[count];
-    bool good = find_packages(&plan, names, count, found);
+    bool good = find_packages(&plan, names, count, found, false);
 
     for (size_t i = 0; good && i < count; i++) {
         const struct pack_manifest *manifest = &plan.index.entries[found[i]].manifest;
@@ -382,16 +427,20 @@ int command_strap(const char *directory, char **names, size_t count) {
 
 static int update_all(char **folders, size_t count) {
     struct plan plan = { 0 };
-    bool good = true;
+    bool good = true, complete = true;
 
     for (size_t i = 0; i < count; i++)
         index_add(&plan.index, folders[i]);
 
-    if (!count)
+    if (!count) {
         index_add(&plan.index, package_path());
+        complete = add_remote(&plan);
+    }
 
     if (!plan.index.count) {
-        error("there are no packages in %s", count ? folders[0] : package_path());
+        if (complete)
+            error("there are no packages in %s", count ? folders[0] : package_path());
+
         return 1;
     }
 
@@ -400,6 +449,12 @@ static int update_all(char **folders, size_t count) {
 
         if (entry && (entry->manifest.intversion > installed[i].manifest.intversion || options.force))
             good = plan_add(&plan, entry - plan.index.entries);
+    }
+
+    // Without an answer from the internet, nobody knows
+    if (good && !plan.count && !complete) {
+        error("there is nothing newer in %s", package_path());
+        return 1;
     }
 
     if (good && !plan.count)
@@ -425,7 +480,7 @@ int command_update(char **names, size_t count) {
 
     struct plan plan = { 0 };
     size_t found[count];
-    bool good = find_packages(&plan, names, count, found);
+    bool good = find_packages(&plan, names, count, found, true);
 
     for (size_t i = 0; good && i < count; i++) {
         const struct pack_manifest *manifest = &plan.index.entries[found[i]].manifest;

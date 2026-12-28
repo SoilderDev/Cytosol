@@ -122,6 +122,24 @@ uint32_t crc32(const void *data, size_t size) {
     return ~crc;
 }
 
+// "<address> <key>"
+static void read_repository(const char *path, char *value) {
+    struct repository new;
+    char *key = strchr(value, ' ');
+
+    if (key)
+        *key++ = 0;
+
+    if (strncmp(value, "http://", 7) && strncmp(value, "https://", 8))
+        die("%s: the address of a repository must start with http:// or https://", path);
+    if (!key || strlen(key) != 2 * KEY_SIZE || !read_hex(key, new.key, KEY_SIZE))
+        die("%s: behind the address of a repository, its key is needed: %d hexadecimal digits", path, 2 * KEY_SIZE);
+
+    new.url = copy_text(value);
+    config.repositories = resize(config.repositories, (config.repositoryc + 1) * sizeof(new));
+    config.repositories[config.repositoryc++] = new;
+}
+
 void config_read(const char *path) {
     size_t size;
     char *text = (char *)read_file(path, &size), *save;
@@ -143,6 +161,11 @@ void config_read(const char *path) {
 
         if (value)
             *value++ = 0;
+
+        if (value && !strcmp(line, "repository")) {
+            read_repository(path, value);
+            continue;
+        }
 
         char *field = !value ? NULL : !strcmp(line, "installed_path") ? config.installed_path :
                       !strcmp(line, "package_path") ? config.package_path : NULL;

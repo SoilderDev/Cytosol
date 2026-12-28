@@ -6,10 +6,22 @@
 #include <stdint.h>
 #include <sys/types.h>
 
+#define HASH_SIZE 64
+#define KEY_SIZE 32
+#define SIGNATURE_SIZE 64
+
+struct repository
+{
+    char *url;
+    uint8_t key[KEY_SIZE];          // which its list of packages has to be signed with
+};
+
 struct packs_config
 {
     char installed_path[4096];      // what is installed; inside of the root directory
     char package_path[4096];        // where packages are found by their name
+    struct repository *repositories;    // and where else, on the internet
+    size_t repositoryc;
 };
 
 struct pack_manifest
@@ -60,8 +72,13 @@ struct pack_index
 {
     struct index_entry
     {
-        char *path;
+        char *path;                 // or its address
         struct pack_manifest manifest;
+
+        bool is_remote;             // then the manifest has no files until it is downloaded
+        uint8_t hash[HASH_SIZE];
+        uint8_t *data;
+        size_t size;
     } *entries;
     size_t count;
 };
@@ -69,6 +86,7 @@ struct pack_index
 struct options
 {
     bool force;
+    bool offline;
     const char *package_path;       // instead of the one of the configuration
 };
 
@@ -99,13 +117,24 @@ void manifest_free(struct pack_manifest *manifest);
 
 // pack.c
 bool is_pack(const char *path);
-struct pack *pack_open(const char *path);
+struct pack *pack_open(const struct index_entry *entry);
 void pack_close(struct pack *pack);
 bool pack_read(struct pack *pack, const char *name, struct pack_item *item);
 void item_free(struct pack_item *item);
 bool index_pack(struct pack_index *index, const char *path);
 void index_add(struct pack_index *index, const char *folder);
 const struct index_entry *index_find(const struct pack_index *index, const char *name);     // the newest
+
+// signature.c
+void sha512(const uint8_t *data, size_t size, uint8_t hash[HASH_SIZE]);
+bool signature_check(const uint8_t signature[SIGNATURE_SIZE], const uint8_t key[KEY_SIZE],
+                     const uint8_t *data, size_t size);
+
+// remote.c: packages on the internet
+bool read_hex(const char *text, uint8_t *out, size_t size);
+bool remote_enabled(void);
+bool remote_add(struct pack_index *index);          // all that there are; false if a repository fails
+bool remote_get(struct index_entry *entry);         // downloads and checks one
 
 // root.c: paths of the system that is changed. Links in it cannot lead out of it.
 bool root_path(const char *path, bool create, char *out, size_t size);

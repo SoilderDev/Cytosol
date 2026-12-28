@@ -3,8 +3,10 @@
 set -u
 cd "$(dirname "$0")/.."
 T=$(mktemp -d)
-trap 'rm -rf "$T"' EXIT
-gcc -std=gnu11 -g -Wall -Wextra -Werror -fsanitize=address,undefined -o "$T/packs" bin/packs/*.c || exit 1
+server=
+trap '[ -z "$server" ] || kill $server; rm -rf "$T"' EXIT
+scripts=$PWD/build_scripts
+gcc -DCONFIG_FILE='"packs.conf"' -std=gnu11 -g -Wall -Wextra -Werror -fsanitize=address,undefined -o "$T/packs" bin/packs/*.c || exit 1
 export ASAN_OPTIONS=detect_leaks=0
 cd "$T"
 R=$T/root
@@ -122,6 +124,78 @@ for n in a b packs; do tar -C src/$n -czf repo/$n-1.tar.gz .; done
 strap() { ./packs -p repo strap "$@" >out 2>&1; }
 ok 'strap $R a && [ -e $R/bin/packs ] && [ -e $R/bin/b ] && strap $R a b && grep -q "already" out'
 ok '! strap / a && ! strap $T/none a && [ "$(ls $R/var/lib/packs | wc -l)" = 3 ]'
+
+# From the internet: a web server on this computer that is asked for its log, too
+fresh; mkdir web store
+curl=$scripts/../build/ports/curl/bin/curl      # the one in the image
+[ ! -e "$curl" ] || { mkdir path; ln -s "$(realpath "$curl")" path/curl; PATH=$T/path:$PATH; }
+python3 -I -u -c 'import http.server as h
+class H(h.SimpleHTTPRequestHandler):
+    def __init__(s, *a): super().__init__(*a, directory="web")
+s = h.ThreadingHTTPServer(("127.0.0.1", 0), H); print(s.server_port, flush=True); s.serve_forever()' >port 2>log & server=$!
+for i in $(seq 50); do [ -s port ] && break; sleep 0.1; done
+url=http://127.0.0.1:$(cat port)
+newkey() { openssl genpkey -algorithm ed25519 -out "$1"; openssl pkey -in "$1" -pubout -outform DER | tail -c 32 | od -An -v -tx1 | tr -d ' \n'; }
+public=$(newkey key); other=$(newkey other)
+conf() { printf 'package_path=%s\n' "$T/repo" >packs.conf; printf 'repository=%s\n' "$@" >>packs.conf; }
+conf "$url/r $public"
+publish() { sh "$scripts/repository.sh" "${KEY:-key}" packs.conf web/r store/*.tar.gz; }
+net() { : >log; ./packs -r "$R" "$@" >out 2>&1; local code=$?; ! grep -q "Sanitizer\|runtime error" out || { cat out; failed=$((failed + 1)); }; return $code; }
+store() { for n in "$@"; do tar -C src/$n -czf store/$n.tar.gz $(ls src/$n); done; }
+pack a 1.0 100 "b c" "f>/bin/a" "s>/etc/a"; pack b 1.0 100 "" "f>/bin/b"; pack c 1.0 100 a "f>/bin/c"
+for n in a b c; do echo $n >src/$n/f; done; echo s >src/a/s; store a b c; cp store/c.tar.gz repo
+ok publish
+ok 'net available && [ $(wc -l <out) = 3 ] && [ $(grep -c GET log) = 1 ]'
+ok 'net install a && [ "$(cat $R/bin/a $R/bin/b $R/bin/c | tr -d "\n")" = abc ] && [ $(grep -c GET log) = 3 ] && ! grep -q "GET /r/c" log'
+ok 'net update && grep -q "up to date" out && net remove c a b'
+ok 'net install c && ! net remove a && net remove a b c'
+ok 'net -o install c; ! grep -q GET log && grep -q "needs a" out && [ ! -e $R/bin/c ]'
+ok '! net -p repo install b && ! grep -q GET log && ! net install nope && grep -q "or on the internet" out'
+
+# Updates, also with new dependencies and settings, and the newest of both places
+ok 'net install a'
+pack a 1.1 110 "b c d" "f>/bin/a" "s>/etc/a"; pack d 1 1 "" "f>/bin/d"; echo a2 >src/a/f; echo d >src/d/f; echo s2 >src/a/s; echo mine >$R/etc/a; store a d
+ok 'publish && net available && grep -q "^a .*1.1 .*older" out && net update'
+ok '[ "$(cat $R/bin/a $R/bin/d $R/etc/a $R/etc/a.new | tr -d "\n")" = a2dmines2 ]'
+pack b 1.1 110 "" "f>/bin/b"; echo b2 >src/b/f; store b; pack b 1.2 120 "" "f>/bin/b"; echo b3 >src/b/f; tar -C src/b -czf repo/b.tar.gz .
+ok 'publish && net update b && [ $(cat $R/bin/b) = b3 ] && ! grep -q "GET /r/b" log'
+pack b 1.3 130 "" "f>/bin/b"; echo b4 >src/b/f; store b
+ok 'publish && net -o update && [ $(cat $R/bin/b) = b3 ] && net update b && [ $(cat $R/bin/b) = b4 ]'
+ok 'net remove a b c d'
+
+# Nothing that was changed on the way gets in, and one bad package stops all of them
+rm -f repo/*
+cp -r web/r good
+again() { rm -rf web/r; cp -r good web/r; }
+refused() { ! net install a && [ ! -e $R/bin/a ] && [ ! -e $R/bin/b ] && [ -s out ]; }
+bad=$(cd web/r && ls c.*)
+printf X | dd of=web/r/$bad bs=1 seek=50 conv=notrunc status=none; ok 'refused && grep -q "nothing was changed" out'
+again; truncate -s -1 web/r/$bad; ok refused
+again; echo more >>web/r/$bad; ok 'refused && grep -q larger out'
+again; rm web/r/$bad; ok 'refused && grep -q 404 out'
+again; cp web/r/a.* web/r/$bad; ok refused
+again; sed -i 's/^b 1.3 130/b 1.3 999/' web/r/index; ok 'refused && grep -q "signature is wrong" out'
+again; sed -i '1s/^\(.*\)..$/\100/' web/r/index; ok refused
+again; tail -n +2 web/r/index >x; mv x web/r/index; ok refused
+for size in 0 1 100 129 130; do again; truncate -s $size web/r/index; ok refused; done
+again; head -c 6000000 /dev/zero >web/r/index; ok 'refused && grep -q larger out'
+ok '! KEY=other publish >out && grep -q "does not belong" out'
+again; conf "$url/r $other"; ok 'refused && ! net update && ! net available'
+sign() { openssl pkeyutl -sign -rawin -inkey key -in body -out sig; { od -An -v -tx1 sig | tr -d ' \n'; echo; cat body; } >web/r/index; }
+conf "$url/r $public"
+for change in '1s/1/2/' '/^c/s/ c\./ ..\/c./' '/^c/s/ c\./ \//' '/^c/s/^c/..\/c/' '/^c/s/ 100 / -1 /' '/^c/s/ [0-9a-f]\{100\}/ /' '/^c/s/^c .*/c/'; do
+    again; tail -n +2 good/index | sed "$change" >body; sign; ok 'refused && ! cmp -s body <(tail -n +2 good/index)'
+done
+again; tail -n +2 good/index | sed '/^c/s/^c /e /; s/ c\( \|$\)/ e\1/g' >body; sign; ok 'refused && grep -q "another package" out'
+
+# Several repositories, of which one does not answer
+again; conf "http://127.0.0.1:1/x $public" "$url/r $public"
+ok 'net install a && grep -q "127.0.0.1:1" out && [ -e $R/bin/c ]'
+ok '! net update && ! grep -q "up to date" out && ! net available && grep -q "^a .*installed" out'
+kill $server; wait $server 2>/dev/null; server=
+ok '! net update; ! net install nope'
+cp store/b.tar.gz repo; ok 'net remove a c b d && net install b && [ -e $R/bin/b ]'
+for line in "ftp://x/ $public" "$url" "$url ${public%?}" "$url ${public%?}g"; do conf "$line"; ok '! net list'; done
 
 echo "packs: $count checks, $failed failed"
 [ $failed = 0 ]

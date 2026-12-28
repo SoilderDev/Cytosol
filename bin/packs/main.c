@@ -7,7 +7,9 @@
 #include <unistd.h>
 #include "packs.h"
 
+#ifndef CONFIG_FILE
 #define CONFIG_FILE "/etc/packs.conf"
+#endif
 
 struct packs_config config;
 struct options options;
@@ -27,10 +29,12 @@ static void usage(FILE *out) {
           "  available                       what can be installed\n"
           "  files NAME                      the files of an installed package\n"
           "\n"
+          "Packages are looked up by their name in /packages, and then on the internet.\n"
           "A PACKAGE is a name, a folder with a manifest, or an archive of one (.tar, .tar.gz).\n"
           "\n"
           "  -r DIRECTORY    change the system in this directory instead of the running one\n"
-          "  -p FOLDER       look for packages in this folder\n"
+          "  -p FOLDER       look for packages only in this folder\n"
+          "  -o              offline: do not use the internet\n"
           "  -f              replace files that belong to no package, install again, and\n"
           "                  remove what others need\n"
           "  -h              this help\n", out);
@@ -56,8 +60,14 @@ static int command_available(void) {
     installed_open(false);
     index_add(&index, folder);
 
-    if (!index.count)
-        die("there are no packages in %s", folder);
+    bool complete = remote_add(&index);
+
+    if (!index.count) {
+        if (complete)
+            error("there are no packages in %s", folder);
+
+        return 1;
+    }
 
     qsort(index.entries, index.count, sizeof(*index.entries), by_name);
 
@@ -65,11 +75,14 @@ static int command_available(void) {
         const struct pack_manifest *manifest = &index.entries[i].manifest;
         const struct installed *old = installed_find(manifest->name);
 
+        // The same package can be in several places
+        if (index_find(&index, manifest->name) != &index.entries[i]) continue;
+
         printf("%-14s %-14s %s%s\n", manifest->name, manifest->version, !old ? "" : "installed",
                old && old->manifest.intversion < manifest->intversion ? ", older" : "");
     }
 
-    return 0;
+    return !complete;
 }
 
 static int command_files(const char *name) {
@@ -91,7 +104,7 @@ int main(int argc, char **argv) {
 
     umask(022);
 
-    while ((option = getopt(argc, argv, "r:p:fh")) != -1) {
+    while ((option = getopt(argc, argv, "r:p:ofh")) != -1) {
         switch (option) {
         case 'r':
             root = realpath(optarg, NULL);
@@ -102,6 +115,7 @@ int main(int argc, char **argv) {
                 root = "";
             break;
         case 'p': options.package_path = optarg; break;
+        case 'o': options.offline = true; break;
         case 'f': options.force = true; break;
         case 'h': usage(stdout); return 0;
         default: usage(stderr); return 2;

@@ -245,9 +245,9 @@ static bool unpack(struct pack *pack, const uint8_t *data, size_t size, size_t l
     return pack->contents && read_tar(pack, length, *complete);
 }
 
-static bool open_archive(struct pack *pack, bool only_manifest) {
-    size_t size;
-    uint8_t *data = read_file(pack->path, &size);
+static bool open_archive(struct pack *pack, const uint8_t *memory, size_t size, bool only_manifest) {
+    uint8_t *file = memory ? NULL : read_file(pack->path, &size);
+    const uint8_t *data = memory ? memory : file;
     bool complete, good;
 
     if (!data) {
@@ -262,7 +262,7 @@ static bool open_archive(struct pack *pack, bool only_manifest) {
         good = unpack(pack, data, size, 0, &complete);
     }
 
-    free(data);
+    free(file);
 
     if (!good && !only_manifest)
         error("%s: this is no tar archive, or it is damaged", pack->path);
@@ -273,14 +273,14 @@ static bool open_archive(struct pack *pack, bool only_manifest) {
 // Both kinds ------------------------------------------------------------------
 
 // Folders can also have archives of other kinds, so these are no errors with `only_manifest`
-static struct pack *open_pack(const char *path, bool only_manifest) {
+static struct pack *open_pack(const char *path, const uint8_t *data, size_t size, bool only_manifest) {
     struct pack *pack = allocate(sizeof(*pack));
     struct pack_item item;
 
     pack->path = copy_text(path);
-    pack->is_archive = !is_folder(path);
+    pack->is_archive = data || !is_folder(path);
 
-    if (pack->is_archive && !open_archive(pack, only_manifest)) {
+    if (pack->is_archive && !open_archive(pack, data, size, only_manifest)) {
         pack_close(pack);
         return NULL;
     }
@@ -310,8 +310,8 @@ static struct pack *open_pack(const char *path, bool only_manifest) {
     return pack;
 }
 
-struct pack *pack_open(const char *path) {
-    return open_pack(path, false);
+struct pack *pack_open(const struct index_entry *entry) {
+    return open_pack(entry->path, entry->data, entry->size, false);
 }
 
 void pack_close(struct pack *pack) {
@@ -371,12 +371,12 @@ void item_free(struct pack_item *item) {
 }
 
 bool index_pack(struct pack_index *index, const char *path) {
-    struct pack *pack = open_pack(path, true);
+    struct pack *pack = open_pack(path, NULL, 0, true);
 
     if (!pack) return false;
 
     index->entries = resize(index->entries, (index->count + 1) * sizeof(*index->entries));
-    index->entries[index->count++] = (struct index_entry) { copy_text(path), pack->manifest };
+    index->entries[index->count++] = (struct index_entry) { .path = copy_text(path), .manifest = pack->manifest };
     memset(&pack->manifest, 0, sizeof(pack->manifest));     // the index has it now
     pack_close(pack);
 
