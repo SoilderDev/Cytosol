@@ -3,8 +3,12 @@
 # Each one is installed into build/ports/<name>, which is then copied into the image.
 # To add one: its version, URL and checksum, its name in PORTS, and a rule like below.
 
-PORTS = musl coreutils binutils bash tcc lua shadow
+PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
+
+# Only for building the others: these do not get into the image
+LIBS = ncurses
+LIBS_DONE = $(foreach lib,$(LIBS),$(BUILD)/ports/.$(lib))
 
 MUSL_VERSION = 1.2.6
 MUSL_URL = https://musl.libc.org/releases/musl-$(MUSL_VERSION).tar.gz
@@ -34,6 +38,34 @@ LUA_SHA256 = 2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6
 SHADOW_VERSION = 4.21.1
 SHADOW_URL = https://github.com/shadow-maint/shadow/releases/download/$(SHADOW_VERSION)/shadow-$(SHADOW_VERSION).tar.gz
 SHADOW_SHA256 = dd059558f688829ab536d865c88ef312ec583dfa41ef5c3550cbf14996ce720a
+
+UTIL_LINUX_VERSION = 2.42.4
+UTIL_LINUX_URL = https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-$(UTIL_LINUX_VERSION).tar.xz
+UTIL_LINUX_SHA256 = fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec
+
+E2FSPROGS_VERSION = 1.47.4
+E2FSPROGS_URL = https://www.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v$(E2FSPROGS_VERSION)/e2fsprogs-$(E2FSPROGS_VERSION).tar.xz
+E2FSPROGS_SHA256 = fd5bf388cbdbe006a3d3b318d983b2948382440acc85a87f1e7d108653e8db0b
+
+DOSFSTOOLS_VERSION = 4.2
+DOSFSTOOLS_URL = https://github.com/dosfstools/dosfstools/releases/download/v$(DOSFSTOOLS_VERSION)/dosfstools-$(DOSFSTOOLS_VERSION).tar.gz
+DOSFSTOOLS_SHA256 = 64926eebf90092dca21b14259a5301b7b98e7b1943e8a201c7d726084809b527
+
+EXFATPROGS_VERSION = 1.4.5
+EXFATPROGS_URL = https://github.com/exfatprogs/exfatprogs/releases/download/$(EXFATPROGS_VERSION)/exfatprogs-$(EXFATPROGS_VERSION).tar.xz
+EXFATPROGS_SHA256 = 68464a07d90e9fda5475df68800b88eac2bc76076d157fd13cd8d936e0c369b0
+
+PCIUTILS_VERSION = 3.15.0
+PCIUTILS_URL = https://www.kernel.org/pub/software/utils/pciutils/pciutils-$(PCIUTILS_VERSION).tar.xz
+PCIUTILS_SHA256 = c02940f430841ecf158d5d9a50007afc4d5353c8678a2455003ca0b2c4e9f5ff
+
+HTOP_VERSION = 3.5.3
+HTOP_URL = https://github.com/htop-dev/htop/releases/download/$(HTOP_VERSION)/htop-$(HTOP_VERSION).tar.xz
+HTOP_SHA256 = a8b164386494cb85bb255a415a3f5f80afe7a0c4491da5d113b3a0f951087e65
+
+NCURSES_VERSION = 6.6
+NCURSES_URL = https://ftp.gnu.org/gnu/ncurses/ncurses-$(NCURSES_VERSION).tar.gz
+NCURSES_SHA256 = 355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11
 
 # Everything that is still missing: init, mount, ps, grep, vi and so on. The same
 # binary as in the tests of the kernel.
@@ -79,6 +111,13 @@ $(eval $(call port,bash,BASH,_))
 $(eval $(call port,tcc,TCC))
 $(eval $(call port,lua,LUA))
 $(eval $(call port,shadow,SHADOW))
+$(eval $(call port,util-linux,UTIL_LINUX))
+$(eval $(call port,e2fsprogs,E2FSPROGS))
+$(eval $(call port,dosfstools,DOSFSTOOLS))
+$(eval $(call port,exfatprogs,EXFATPROGS))
+$(eval $(call port,pciutils,PCIUTILS))
+$(eval $(call port,htop,HTOP))
+$(eval $(call port,ncurses,NCURSES))
 
 # Begins and ends the commands of a port
 define begin
@@ -123,7 +162,7 @@ $(BUILD)/ports/.musl:
 
 DIRS = --prefix=/usr --bindir=/bin --sbindir=/bin
 
-$(filter-out $(CC_DONE),$(PORTS_DONE)): $(CC_DONE)
+$(filter-out $(CC_DONE),$(PORTS_DONE)) $(LIBS_DONE): $(CC_DONE)
 
 # All in one program, with links to it
 $(BUILD)/ports/.coreutils:
@@ -198,4 +237,97 @@ $(BUILD)/ports/.shadow:
 	@mv $(DEST)/usr/bin/* $(DEST)/usr/sbin/* $(DEST)/bin/
 	@rm -rf $(DEST)/etc $(DEST)/usr
 	@strip $(DEST)/bin/*
+	$(end)
+
+# Full-screen programs. The descriptions of the usual terminals are part of the library, so
+# that it needs no files.
+NCURSES = $(BUILD)/ports/ncurses/usr
+
+$(BUILD)/ports/.ncurses:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" \
+		./configure --prefix=/usr --enable-widec \
+		--without-shared --without-cxx --without-cxx-binding --without-ada --without-progs --without-tests \
+		--without-manpages --without-debug --disable-db-install --with-default-terminfo-dir=/etc/terminfo \
+		--with-fallbacks=linux,vt100,vt102,vt220,ansi,xterm,xterm-256color $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@$(MAKE) -C $(SRC) install.libs install.includes DESTDIR=$(DEST) $(LOG)
+	$(end)
+
+# They must not find the ncurses of this machine
+CURSES_FLAGS = PKG_CONFIG=false CPPFLAGS="-I$(NCURSES)/include -I$(NCURSES)/include/ncursesw" LDFLAGS="$(STATIC) -L$(NCURSES)/lib"
+
+# Only the programs for disks, mounts and hardware, and what BusyBox does not have. Its
+# mount, dmesg and so on are not needed twice, and login and su belong to shadow.
+UTIL_LINUX_PROGRAMS = lsblk findmnt blkid lscpu lsirq blockdev wipefs partx fdisk sfdisk cfdisk \
+	mkfs fsck column prlimit uuidgen
+BLKID = $(BUILD)/blkid
+
+$(BUILD)/ports/.util-linux: $(LIBS_DONE)
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" $(CURSES_FLAGS) \
+		./configure $(DIRS) --disable-shared --disable-nls --without-python --without-udev --without-systemd \
+		--without-readline --without-tinfo --without-cap-ng $(LOG)
+	@$(MAKE) -C $(SRC) LDFLAGS="-all-static -L$(NCURSES)/lib" $(UTIL_LINUX_PROGRAMS) $(LOG)
+	@cp $(addprefix $(SRC)/,$(UTIL_LINUX_PROGRAMS)) $(DEST)/bin/
+	@# For exfatprogs
+	@rm -rf $(BLKID)
+	@mkdir -p $(BLKID)/include/blkid
+	@cp $(SRC)/.libs/libblkid.a $(BLKID)/
+	@cp $(SRC)/libblkid/src/blkid.h $(BLKID)/include/blkid/
+	@strip $(DEST)/bin/*
+	$(end)
+
+# ext2, ext3 and ext4: mkfs.ext4, e2fsck, tune2fs and so on
+$(BUILD)/ports/.e2fsprogs:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" \
+		./configure $(DIRS) --sysconfdir=/etc --disable-nls --disable-fuse2fs --disable-uuidd --disable-e2initrd-helper \
+		--without-libarchive --with-udev-rules-dir=no --with-crond-dir=no --with-systemd-unit-dir=no $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@$(MAKE) -C $(SRC) install DESTDIR=$(DEST) $(LOG)
+	@# Some are in util-linux, too, the scripts are for LVM, and Nucleus cannot do what the last ones need
+	@cd $(DEST)/bin && rm -f blkid findfs fsck uuidgen compile_et mk_cmds e2scrub e2scrub_all \
+		filefrag e4defrag e4crypt
+	@rm -rf $(DEST)/usr $(DEST)/etc/e2scrub.conf
+	@strip $(DEST)/bin/* 2>/dev/null || true
+	$(end)
+
+$(BUILD)/ports/.dosfstools:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" \
+		./configure $(DIRS) --enable-compat-symlinks --without-iconv $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@$(MAKE) -C $(SRC) install-strip DESTDIR=$(DEST) $(LOG)
+	$(end)
+
+$(BUILD)/ports/.exfatprogs: $(BUILD)/ports/.util-linux
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" CPPFLAGS=-I$(BLKID)/include LDFLAGS="$(STATIC) -L$(BLKID)" \
+		./configure $(DIRS) $(LOG)
+	@$(MAKE) -C $(SRC) LDFLAGS="-all-static -L$(BLKID)" $(LOG)
+	@$(MAKE) -C $(SRC) install-strip LDFLAGS="-all-static -L$(BLKID)" DESTDIR=$(DEST) $(LOG)
+	@rm -f $(DEST)/bin/exfat-uctbl2bin*
+	$(end)
+
+# With the names of all devices, in a file that lspci looks for
+PCIUTILS_FLAGS = CC=$(MUSL_CC) OPT="-O2 $(STATIC)" LDFLAGS="$(STATIC)" HOST=x86_64-linux PREFIX=/usr SBINDIR=/bin \
+	LSPCIDIR=/bin IDSDIR=/usr/lib/hwdata SHARED=no ZLIB=no DNS=no LIBKMOD=no HWDB=no
+
+$(BUILD)/ports/.pciutils:
+	$(begin)
+	@$(MAKE) -C $(SRC) $(PCIUTILS_FLAGS) lspci setpci pci.ids $(LOG)
+	@mkdir -p $(DEST)/usr/lib/hwdata
+	@cp $(SRC)/lspci $(SRC)/setpci $(DEST)/bin/
+	@cp $(SRC)/pci.ids $(DEST)/usr/lib/hwdata/
+	@strip $(DEST)/bin/*
+	$(end)
+
+$(BUILD)/ports/.htop: $(LIBS_DONE)
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" $(CURSES_FLAGS) \
+		./configure $(DIRS) --sysconfdir=/etc --enable-static --enable-unicode --disable-hwloc --disable-sensors \
+		--disable-capabilities --disable-delayacct $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@$(MAKE) -C $(SRC) install-strip DESTDIR=$(DEST) $(LOG)
 	$(end)
