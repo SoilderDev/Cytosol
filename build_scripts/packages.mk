@@ -7,7 +7,7 @@ PACKAGES = base busybox nucleus docs $(PORTS) $(APPS)
 PACKAGES_DONE = $(foreach package,$(PACKAGES),$(BUILD)/packages/.$(package))
 
 # Versions of the ports are in ports.mk
-CYTOSOL_VERSION = 1.1.0
+CYTOSOL_VERSION = 1.2.0
 VERSION_base = $(CYTOSOL_VERSION)
 VERSION_docs = $(CYTOSOL_VERSION)
 VERSION_busybox = 1.35.0
@@ -28,6 +28,7 @@ VERSION_pciutils = $(PCIUTILS_VERSION)
 VERSION_htop = $(HTOP_VERSION)
 VERSION_nano = $(NANO_VERSION)
 VERSION_tmux = $(TMUX_VERSION)
+VERSION_curl = $(CURL_VERSION)
 VERSION_limine = $(LIMINE_VERSION)
 
 # What does not work without another package. Most programs are static and need nothing.

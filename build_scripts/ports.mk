@@ -4,7 +4,7 @@
 # To add one: its version, URL and checksum, its name in PORTS, and a rule like below.
 
 PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop \
-	nano tmux limine
+	nano tmux curl limine
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
 
 # Only for building the others: these do not get into the image
@@ -80,6 +80,21 @@ TMUX_VERSION = 3.8a
 TMUX_URL = https://github.com/tmux/tmux/releases/download/$(TMUX_VERSION)/tmux-$(TMUX_VERSION).tar.gz
 TMUX_SHA256 = fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9
 
+CURL_VERSION = 8.24.0
+CURL_URL = https://curl.se/download/curl-$(CURL_VERSION).tar.xz
+CURL_SHA256 = fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174
+
+# Encryption for curl. 3.6 is the branch that gets fixes for a long time.
+MBEDTLS_VERSION = 3.6.8
+MBEDTLS_URL = https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-$(MBEDTLS_VERSION)/mbedtls-$(MBEDTLS_VERSION).tar.bz2
+MBEDTLS_SHA256 = bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b
+
+# Whom curl trusts: the list of Mozilla
+CACERT_VERSION = 2026-12-03
+CACERT_URL = https://curl.se/ca/cacert-$(CACERT_VERSION).pem
+CACERT_SHA256 = e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12
+CACERT = downloads/cacert-$(CACERT_VERSION).pem
+
 # The same version as in iso/
 LIMINE_VERSION = 10.6.6
 LIMINE_URL = https://github.com/limine-bootloader/limine/archive/refs/tags/v$(LIMINE_VERSION)-binary.tar.gz
@@ -103,6 +118,9 @@ endef
 $(BUSYBOX):
 	$(call download,$@,$(BUSYBOX_URL),$(BUSYBOX_SHA256))
 	@chmod 755 $@
+
+$(CACERT):
+	$(call download,$@,$(CACERT_URL),$(CACERT_SHA256))
 
 # $(call port,name,NAME): downloads and unpacks it, and gives its rule these variables:
 # SRC (where it is unpacked), DEST (where to install), LOG (put it behind each command)
@@ -139,6 +157,8 @@ $(eval $(call port,ncurses,NCURSES))
 $(eval $(call port,libevent,LIBEVENT))
 $(eval $(call port,nano,NANO))
 $(eval $(call port,tmux,TMUX))
+$(eval $(call port,mbedtls,MBEDTLS))
+$(eval $(call port,curl,CURL))
 $(eval $(call port,limine,LIMINE))
 
 # Begins and ends the commands of a port
@@ -384,6 +404,31 @@ $(BUILD)/ports/.tmux: $(LIBS_DONE)
 	@$(MAKE) -C $(SRC) $(LOG)
 	@$(MAKE) -C $(SRC) install DESTDIR=$(DEST) $(LOG)
 	@strip $(DEST)/bin/tmux
+	$(end)
+
+# Downloads over HTTPS. BusyBox has a wget, but that cannot talk to all servers, and does not
+# check who they are.
+MBEDTLS = $(BUILD)/ports/mbedtls/usr
+
+$(BUILD)/ports/.mbedtls: $(CC_DONE)
+	$(begin)
+	@$(MAKE) -C $(SRC) lib CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" $(LOG)
+	@mkdir -p $(DEST)/usr/lib
+	@cp -R $(SRC)/include $(DEST)/usr/
+	@cp $(SRC)/library/*.a $(DEST)/usr/lib/
+	$(end)
+
+$(BUILD)/ports/.curl: $(BUILD)/ports/.mbedtls $(CACERT)
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" PKG_CONFIG=false \
+		./configure $(DIRS) --disable-shared --with-mbedtls=$(MBEDTLS) --with-ca-bundle=/etc/ssl/cert.pem \
+		--without-ca-path --without-zlib --without-brotli --without-zstd --without-libpsl --without-libidn2 \
+		--without-nghttp2 --without-libssh2 --disable-ldap --disable-manual --disable-docs $(LOG)
+	@$(MAKE) -C $(SRC) LDFLAGS="-all-static -L$(MBEDTLS)/lib" $(LOG)
+	@cp $(SRC)/src/curl $(DEST)/bin/
+	@strip $(DEST)/bin/curl
+	@mkdir -p $(DEST)/etc/ssl
+	@cp $(CACERT) $(DEST)/etc/ssl/cert.pem
 	$(end)
 
 # The bootloader for installed systems, as it comes from its authors, and the program that
