@@ -1,0 +1,74 @@
+TOOLS
+
+The large image has all of these. Elsewhere, "packs install NAME" gets
+them. "NAME --help" shows what each of them can do.
+
+
+SUDO: RUN SOMETHING AS ROOT
+
+Users in the group "wheel" may use it. As root, add somebody:
+
+  # usermod -aG wheel anna
+
+This counts from the next login on. Then, with the own password:
+
+  $ sudo packs update
+  $ sudo -i                      a shell as root
+  $ sudoedit /etc/fstab          change a file
+
+sudo asks again after 5 minutes. What was run is in /var/log/sudo.log.
+To allow somebody less than everything, change the settings with
+"visudo". This line lets bob shut down, and nothing else:
+
+  bob  ALL=(root) /bin/poweroff, /bin/reboot
+
+
+OPENSSH: OTHER COMPUTERS
+
+  $ ssh anna@192.168.1.30        a shell there
+  $ scp file anna@192.168.1.30:  copies a file there
+  $ rsync -av folder anna@192.168.1.30:
+                                 only what has changed (package rsync)
+
+A key instead of the password:
+
+  $ ssh-keygen
+  $ cat ~/.ssh/id_ed25519.pub | ssh anna@192.168.1.30 \
+        "mkdir -p -m 700 .ssh; cat >> .ssh/authorized_keys"
+
+To let others log in here, make keys for this computer once, and start
+the server:
+
+  # ssh-keygen -A
+  # /bin/sshd
+
+To start it at each boot, add it to /etc/rc.local, which runs then:
+
+  # echo /bin/sshd >> /etc/rc.local
+
+root can only log in with a key, and nobody without a password. This
+OpenSSH has no RSA keys. Use Ed25519, which "ssh-keygen" makes.
+
+
+FILES AND DISKS
+
+  nnn          a file manager: arrows, Enter, "?" for help, "q" to quit.
+               Ctrl+L shows what others have changed.
+  ncdu /       what takes up the space
+  tree -L 2    folders as a tree, two levels deep
+  jq           reads JSON: curl -s URL | jq .name
+
+
+PROGRAMMING
+
+  make         builds what is described in a Makefile
+  strace ls    shows all system calls of a program; "-f" also those of
+               its children, "-e openat" only these
+
+
+AND
+
+  fastfetch    this system at a glance
+  cmatrix      green rain; "q" ends it
+  htop         processes
+  iperf3       the speed of the network; see "guide network"

@@ -57,6 +57,9 @@ PROGRAMS
                do not talk to it
   nc           connects to a port, or waits at one with "nc -l -p 5000"
   httpd        a small web server: "httpd -f -p 80 -h /some/folder"
+  ssh, scp, rsync   other computers; see "guide tools"
+  iperf3       measures the speed between two computers: "iperf3 -s" on
+               one of them, "iperf3 -c ADDRESS" on the other
   telnet, ftpget, ftpput, tftp
   ping, ping6, traceroute, traceroute6, arping
   netstat      "netstat -tulpn" lists the ports that programs wait at

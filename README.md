@@ -22,6 +22,18 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 | [tmux](https://github.com/tmux/tmux) | 3.8a | Several command lines on one screen |
 | [nano](https://www.nano-editor.org) | 9.4 | A simple text editor |
 | [curl](https://curl.se) | 8.24.0 | Downloads over HTTPS and other protocols |
+| [sudo](https://www.sudo.ws) | 1.9.17p2 | Runs programs as root, for users in the group `wheel` |
+| [OpenSSH](https://www.openssh.com) | 10.7p2 | `ssh`, `scp`, `sftp`, and the server `sshd` |
+| [rsync](https://rsync.samba.org) | 3.5.3 | Copies only what has changed, also over SSH |
+| [strace](https://strace.io) | 7.4 | Shows the system calls of a program |
+| [GNU Make](https://www.gnu.org/software/make/) | 4.4.1 | Builds programs, together with `tcc` |
+| [nnn](https://github.com/jarun/nnn) | 5.3 | A file manager |
+| [ncdu](https://dev.yorhel.nl/ncdu) | 1.22 | What takes up space on a disk |
+| [tree](https://github.com/Old-Man-Programmer/tree) | 2.3.2 | Folders as a tree |
+| [jq](https://jqlang.org) | 1.8.2 | Reads and changes JSON |
+| [iperf3](https://software.es.net/iperf/) | 3.22.2 | Measures the speed of a network |
+| [fastfetch](https://github.com/fastfetch-cli/fastfetch) | 2.73.1 | Shows the system at a glance |
+| [cmatrix](https://github.com/abishekvashok/cmatrix) | 2.0 | Green rain |
 | [IceWM](https://ice-wm.org) | 4.2.0 | The [desktop](#the-desktop): windows, taskbar and menu |
 | [Xorg](https://www.x.org) | 21.1.26 | The X server, with the drivers `fbdev` and `evdev` |
 | [xterm](https://invisible-island.net/xterm/) | 415 | A terminal for the desktop |
@@ -44,7 +56,7 @@ This creates `out/cytosol.iso`. The first time, it downloads the sources of all 
 
 | Target | Result |
 |---|---|
-| `make` | `out/cytosol.iso`, 151 MB: has all packages, and needs no network |
+| `make` | `out/cytosol.iso`, 177 MB: has all packages, and needs no network |
 | `make net` | `out/cytosol-net.iso`, 44 MB: has what an installation needs, and gets packages from the internet |
 | `make run`, `make run-net` | Builds one of them and starts it in QEMU; `QEMUFLAGS="..."` adds options |
 | `make repository` | `out/repository/`, all packages [for a web server](#packages-on-the-internet) |
@@ -162,6 +174,8 @@ passwd anna         # without a password, nobody can log in as anna
 su - anna           # or log in on another console
 ```
 
+`useradd -G wheel anna` also lets anna run commands as root with `sudo`; `visudo` changes who may do what. `guide tools` explains this, and [the other tools](packages/docs/usr/share/doc/cytosol/tools.txt) such as `ssh`.
+
 `usermod`, `userdel -r`, `groupadd` and the others work as on Linux. The defaults for new accounts are in `target/etc/login.defs` and `target/etc/default/useradd`, and the files that each home directory starts with in `target/etc/skel/`.
 
 ## Adding an app
@@ -213,4 +227,4 @@ Programs of others are described in `build_scripts/ports.mk`: version, address, 
 
 ## License
 
-Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; curl under its own, similar to that of MIT; Mbed TLS under the Apache License 2.0; the list of root certificates under the MPL 2.0; shadow, libevent and Limine under BSD Licenses; IceWM under the LGPL; and Xorg, xterm and most libraries of the desktop under the MIT License or similar ones. If you give the image to others, the GPL requires you to offer them the sources, too.
+Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; curl under its own, similar to that of MIT; Mbed TLS under the Apache License 2.0; the list of root certificates under the MPL 2.0; shadow, libevent and Limine under BSD Licenses; IceWM and strace under the LGPL; rsync, GNU Make and cmatrix under the GPL version 3, and tree under version 2; sudo under the ISC License; OpenSSH, iperf3 and nnn under BSD Licenses; jq, ncdu and fastfetch under the MIT License; and Xorg, xterm and most libraries of the desktop under the MIT License or similar ones. If you give the image to others, the GPL requires you to offer them the sources, too.

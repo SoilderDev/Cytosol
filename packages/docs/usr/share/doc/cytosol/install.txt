@@ -79,7 +79,7 @@ of 1M with the type "BIOS boot", which stays empty.
 these need:
 
   # packs strap /mnt/root base nucleus limine docs util-linux \
-        e2fsprogs dosfstools nano tmux
+        e2fsprogs dosfstools nano tmux sudo
 
   base        directories, settings, the shell and basic programs
   nucleus     the kernel
@@ -160,9 +160,12 @@ can log in:
 
 Create an account for yourself, and leave the new system:
 
-  # useradd -c "Anna Smith" anna
+  # useradd -c "Anna Smith" -G wheel anna
   # passwd anna
   # exit
+
+"-G wheel" allows anna to run commands as root with "sudo". Leave it
+out for people who should not.
 
 
 8. RESTART

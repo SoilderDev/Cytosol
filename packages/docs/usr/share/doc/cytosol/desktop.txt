@@ -38,7 +38,7 @@ In a terminal, selected text is copied, and the middle button of the
 mouse pastes it. Shift+PageUp scrolls back.
 
 Only root can restart and shut down from the menu. As another user, type
-"su -" in a terminal, and then "poweroff".
+"sudo poweroff" in a terminal, or "su -" and then "poweroff".
 
 
 THE KEYBOARD
