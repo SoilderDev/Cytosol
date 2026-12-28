@@ -26,6 +26,7 @@ endif
 
 include build_scripts/ports.mk
 include build_scripts/apps.mk
+include build_scripts/packages.mk
 
 all: $(ISO)
 	@echo "Ready: out/cytosol.iso"
@@ -47,28 +48,18 @@ kernel: $(KERNEL_CC)
 
 # Root filesystem -------------------------------------------------------------------------
 
-# Later layers replace files of earlier ones: ports, BusyBox for what is still missing,
-# apps from bin/, and target/ at the end. All programs are in /bin.
-root: $(PORTS_DONE) $(BUSYBOX) $(APPS_DONE)
-	@echo "  ROOT      $(words $(PORTS)) ports, $(words $(APPS)) apps, target/"
+# The image is installed by packs, like a system on a disk, so it knows its packages; only the
+# kernel is beside it. After that come the settings that only the image has, and the
+# packages for installing another system.
+root: $(PACKAGES_DONE)
+	@echo "  ROOT      $(words $(PACKAGES)) packages"
 	@rm -rf $(ROOT)
-	@mkdir -p $(addprefix $(ROOT)/,bin dev etc home mnt proc root run sys tmp usr/lib var/log var/tmp)
-	@chmod 1777 $(ROOT)/tmp $(ROOT)/var/tmp
-	@ln -s ../run $(ROOT)/var/run
-	@ln -s usr/lib $(ROOT)/lib
-	@ln -s bin $(ROOT)/sbin
-	@ln -s ../bin $(ROOT)/usr/bin
-	@ln -s ../bin $(ROOT)/usr/sbin
-	@for port in $(PORTS); do cp -dR --preserve=mode $(BUILD)/ports/$$port/. $(ROOT) || exit 1; done
-	@cp $(BUSYBOX) $(ROOT)/bin/busybox
-	@chmod 755 $(ROOT)/bin/busybox
-	@for name in $$($(ROOT)/bin/busybox --list); do \
-		[ -e $(ROOT)/bin/$$name ] || ln -s busybox $(ROOT)/bin/$$name; done
-	@for app in $(APPS); do cp --remove-destination $(BUILD)/apps/$$app $(ROOT)/bin/$$app || exit 1; done
-	@cp -dR --remove-destination --preserve=mode target/. $(ROOT)
-	@# Git does not store these permissions
-	@chmod 600 $(ROOT)/etc/shadow $(ROOT)/etc/gshadow
-	@chmod 700 $(ROOT)/root
+	@mkdir -p $(ROOT)
+	@$(BUILD)/apps/packs -p $(BUILD)/packages strap $(ROOT) $(filter-out nucleus,$(PACKAGES)) >$(BUILD)/logs/root.log 2>&1 || \
+		{ tail -30 $(BUILD)/logs/root.log; exit 1; }
+	@cp -dR --remove-destination --preserve=mode live/. $(ROOT)
+	@mkdir $(ROOT)/packages
+	@cp $(foreach package,$(PACKAGES),$(BUILD)/packages/$(package)-[0-9]*.tar.gz) $(ROOT)/packages/
 
 # Image -----------------------------------------------------------------------------------
 
@@ -91,7 +82,7 @@ run: $(ISO)
 		-debugcon file:$(BUILD)/kernel.log -cdrom $(ISO) -boot d $(QEMUFLAGS)
 
 clean:
-	@rm -rf $(OUT) $(ROOT) $(BUILD)/iso $(BUILD)/apps
+	@rm -rf $(OUT) $(ROOT) $(BUILD)/iso $(BUILD)/apps $(BUILD)/packages $(BUILD)/stage
 	@$(MAKE) --no-print-directory -C kernel clean
 
 distclean: clean

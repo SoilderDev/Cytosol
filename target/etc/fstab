@@ -1,4 +1,5 @@
-# No disks: they belong to whoever starts this image
+# What is mounted at boot. A disk is best named by its UUID, which "blkid" shows:
+#   UUID=...  /  ext4  defaults  0 1
 proc    /proc     proc    defaults                 0 0
 sysfs   /sys      sysfs   defaults                 0 0
 devpts  /dev/pts  devpts  mode=620,ptmxmode=666    0 0

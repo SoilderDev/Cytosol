@@ -1,0 +1,92 @@
+PACKS, THE PACKAGE MANAGER
+
+  packs list                     what is installed
+  packs available                what can be installed
+  packs files NAME               the files of an installed package
+
+  packs install PACKAGE...       installs packages, and what they need
+  packs remove NAME...           removes them
+  packs update                   updates everything
+  packs update FOLDER            the same, from the packages in FOLDER
+  packs update PACKAGE...        updates only these
+  packs strap DIR [PACKAGE...]   makes a new system in DIR
+
+A PACKAGE is one of these:
+
+  nano                    a name; packs looks for it in /packages
+  ./nano-9.4.tar.gz       an archive: .tar, .tar.gz or .tgz
+  ./nano/                 a folder
+
+Something with a "/" is always a path. Options come first:
+
+  -r DIR      change the system in DIR instead of the running one
+  -p FOLDER   look for packages in FOLDER instead of /packages
+  -f          replace files that belong to no package, install again
+              what is installed, or remove what others need
+
+
+GETTING PACKAGES
+
+The image has all packages in /packages. An installed system does not.
+Mount the stick with the image, or copy the packages to your disk
+while you install. This takes about 30 MB:
+
+  # cp -r /packages /mnt/root/
+
+
+UPDATING AN INSTALLED SYSTEM
+
+Boot the new image, mount your partitions, and update from there:
+
+  # mkdir /mnt/root
+  # mount /dev/sda2 /mnt/root
+  # mount /dev/sda1 /mnt/root/boot
+  # packs -r /mnt/root update
+  # umount /mnt/root/boot /mnt/root
+
+The new kernel is used at the next start. If limine was updated, copy
+its files to the boot partition again; see "guide install", step 5.
+
+
+YOUR SETTINGS
+
+packs never overwrites or removes a file in /etc that you have changed.
+If an update has a new version of it, that is saved beside it with
+".new" at the end, and packs tells you.
+
+
+MAKING A PACKAGE
+
+A package is a folder with a file named "manifest", or an archive of
+that folder:
+
+  name=test_package
+  version=1.0.0
+  intversion=100
+  depends=bash lua
+  files=
+  testpkg>/bin/testpkg
+  testconftemp>/etc/testconftemp
+
+  version      is only shown to people
+  intversion   is a number, and higher in each new version
+  depends      names packages that this one needs; can be left out
+  files        comes last. Each line has a file in the package, and
+               where it belongs in the system.
+
+Permissions are kept, and everything belongs to root. Links and empty
+directories can be in the list, too. Directories on the way to a file
+are created without being named.
+
+  # packs install ./test_package
+  # tar -czf test_package.tar.gz -C test_package .
+
+A file can only belong to one package. packs checks this before it
+changes anything.
+
+
+FILES
+
+  /etc/packs.conf    installed_path and package_path
+  /var/lib/packs     what is installed: a folder for each package, with
+                     its manifest and the checksums of its settings

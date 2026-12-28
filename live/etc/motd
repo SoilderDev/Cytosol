@@ -1,8 +1,8 @@
 Welcome to Cytosol!
 
+  guide             how to install it, with a command line beside the text
   examples/         small programs in C and Lua to try
   lsblk, lspci      show your disks and devices; htop shows what is running
-  useradd NAME      creates a user; then set a password with passwd NAME
   Alt+F1 .. Alt+F6  switch between consoles
   poweroff          shuts down. All files are in memory and will be gone.
 

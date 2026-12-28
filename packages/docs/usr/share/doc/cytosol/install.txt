@@ -1,0 +1,185 @@
+INSTALLING CYTOSOL
+
+Everything you need is on this image; no network is used.
+
+  Space, b       scroll this text down and up
+  F12            go to the command line on the right, and back
+  exit, q        close the command line, and this text
+
+Lines that begin with "#" are commands. Type them without the "#".
+The examples use the disk /dev/sda. Yours can have another name; an
+NVMe disk is /dev/nvme0n1, and its partitions are /dev/nvme0n1p1 and
+so on.
+
+  1. Find the disk
+  2. Make partitions
+  3. Format and mount them
+  4. Install packages
+  5. Set up the boot partition
+  6. Settings
+  7. Users
+  8. Restart
+
+
+1. FIND THE DISK
+
+  # lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL
+
+This shows all disks. The stick you booted from is one of them.
+
+ALL FILES ON THE DISK YOU CHOOSE WILL BE LOST if you erase it, so
+check its size and model twice.
+
+You also need to know whether the computer has UEFI. Nearly all since
+2012 do. Its firmware settings (often F2 or Del at power on) tell: with
+UEFI, they mention "UEFI" or "Secure Boot".
+
+
+2. MAKE PARTITIONS
+
+  # wipefs -a /dev/sda             (erases what is there)
+  # cfdisk /dev/sda
+
+With UEFI, choose "gpt" and make these:
+
+  Size             Type                 For
+  300M             EFI System           /boot
+  all the rest     Linux filesystem     /
+
+Without UEFI, choose "dos" and make these:
+
+  Size             Type                      For
+  300M, bootable   c  W95 FAT32 (LBA)        /boot
+  all the rest     83 Linux                  /
+
+"Write" saves them. Then "Quit".
+
+An old PC can use a "gpt" disk, too. It then needs a third partition
+of 1M with the type "BIOS boot", which stays empty.
+
+
+3. FORMAT AND MOUNT THEM
+
+  # mkfs.fat -F 32 /dev/sda1
+  # mkfs.ext4 /dev/sda2
+
+  # mkdir /mnt/root
+  # mount /dev/sda2 /mnt/root
+  # mkdir /mnt/root/boot
+  # mount /dev/sda1 /mnt/root/boot
+
+"lsblk" shows whether both are where they belong.
+
+
+4. INSTALL PACKAGES
+
+"packs strap" installs packs itself, the packages you name, and what
+these need:
+
+  # packs strap /mnt/root base nucleus limine docs util-linux \
+        e2fsprogs dosfstools nano tmux
+
+  base        directories, settings, the shell and basic programs
+  nucleus     the kernel
+  limine      the bootloader
+
+These three are necessary. "packs available" lists all packages. You
+can run "packs strap" again to add more, and add others when the new
+system runs.
+
+
+5. SET UP THE BOOT PARTITION
+
+The kernel is in /mnt/root/boot already. Copy the settings of the
+bootloader, and tell it which partition is the root. "blkid" shows
+the id of a partition, which stays the same if disks are added:
+
+  # cd /mnt/root
+  # cp usr/lib/limine/limine.conf boot
+  # blkid -s PARTUUID -o value /dev/sda2
+  # nano boot/limine.conf
+
+Replace the "ID" behind "root=PARTUUID=" with what "blkid" has shown.
+In nano, Ctrl+O and Enter save, and Ctrl+X closes. Or let the shell
+do it:
+
+  # ID=$(blkid -s PARTUUID -o value /dev/sda2)
+  # sed -i "s/PARTUUID=ID/PARTUUID=$ID/" boot/limine.conf
+  # cat boot/limine.conf
+
+The last line has to look like this:
+
+  cmdline: root=PARTUUID=1f2e3d4c-... rw loglevel=5
+
+With UEFI:
+
+  # mkdir -p boot/EFI/BOOT
+  # cp usr/lib/limine/BOOTX64.EFI boot/EFI/BOOT
+
+Without UEFI. This names the disk, not a partition:
+
+  # cp usr/lib/limine/limine-bios.sys boot
+  # limine bios-install /dev/sda
+
+
+6. SETTINGS
+
+The file etc/fstab says what is mounted at boot. Add both partitions,
+again with their ids. ">>" adds a line; a single ">" would replace the
+whole file:
+
+  # ROOT=$(blkid -s UUID -o value /dev/sda2)
+  # BOOT=$(blkid -s UUID -o value /dev/sda1)
+  # echo "UUID=$ROOT  /      ext4  defaults  0 1" >> etc/fstab
+  # echo "UUID=$BOOT  /boot  vfat  defaults  0 2" >> etc/fstab
+  # cat etc/fstab
+
+Give the computer a name:
+
+  # echo mycomputer > etc/hostname
+
+
+7. USERS
+
+Go into the new system. Programs there need /dev:
+
+  # cd
+  # mount -t devtmpfs dev /mnt/root/dev
+  # chroot /mnt/root
+
+Set the password of root. Until you do, root has none, and anyone
+can log in:
+
+  # passwd
+
+Create an account for yourself, and leave the new system:
+
+  # useradd -c "Anna Smith" anna
+  # passwd anna
+  # exit
+
+
+8. RESTART
+
+  # umount /mnt/root/dev /mnt/root/boot /mnt/root
+  # reboot
+
+Remove the stick. The computer now starts Cytosol from its disk, and
+you can log in. "guide packs" explains how to install more there.
+
+
+IF IT DOES NOT START
+
+Boot from the stick again, and mount both partitions as in step 3.
+
+  The firmware finds nothing to start
+      Step 5. Look for boot/EFI/BOOT/BOOTX64.EFI, or repeat "limine
+      bios-install". Secure Boot has to be off.
+
+  "unable to find the root filesystem"
+      The id in boot/limine.conf is wrong. The kernel shows the ids
+      that exist above that message.
+
+  Something else
+      Change "loglevel=5" to "loglevel=7" in boot/limine.conf to see
+      all messages of the kernel.

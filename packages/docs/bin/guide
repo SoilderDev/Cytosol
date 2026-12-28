@@ -1,0 +1,16 @@
+#!/bin/sh
+# Shows a text of the documentation beside a command line:  guide [NAME]
+docs=/usr/share/doc/cytosol
+text=$docs/${1:-install}.txt
+
+if [ ! -e "$text" ]; then
+    echo "There is no $text. These exist:"
+    ls "$docs" | sed 's/\.txt$//'
+    exit 1
+fi
+
+if [ -n "$TMUX" ]; then
+    exec tmux split-window -hb -l 76 "less '$text'"
+fi
+
+exec tmux -u new-session "less '$text'" \; split-window -hd \; resize-pane -x 76

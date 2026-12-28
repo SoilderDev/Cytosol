@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs once before poweroff and reboot. Disks can only be closed when nobody writes to them,
+# so all programs have to end first: they are asked to, and forced after a while.
+killall5 -15
+sleep 1
+killall5 -9
+
+sync
+umount -a -r

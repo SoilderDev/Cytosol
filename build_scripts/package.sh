@@ -1,0 +1,45 @@
+#!/bin/sh
+# Makes a package for packs:  package.sh NAME VERSION "DEPENDS" FOLDER OUT
+#
+# FOLDER has the files as they will be in the system. If it has a manifest already, that is
+# used, and says where the files belong. The archive is the same each time.
+set -e
+
+name=$1 version=$2 depends=$3 folder=$4 out=$5
+
+if [ ! -e "$folder/manifest" ]; then
+    # 1.2.3 becomes 1002003, and a letter behind it the last digits: 3.8a is 3008001
+    number=$(echo "$version" | awk '{
+        letter = match($0, /[a-z]$/) ? index("abcdefghijklmnopqrstuvwxyz", substr($0, RSTART)) : 0
+        split($0, part, /[^0-9]+/)
+        printf "%d", part[1] * 1000000 + part[2] * 1000 + part[3] + letter
+    }')
+
+    # Programs with several names: one file, and links to it
+    find "$folder" -type f -links +1 -printf '%i %p\n' | sort | while read -r inode path; do
+        if [ "$inode" = "$last" ] && [ "${path%/*}" = "${first%/*}" ]; then
+            ln -sf "${first##*/}" "$path"
+        else
+            last=$inode first=$path
+        fi
+    done
+
+    {
+        echo "name=$name"
+        echo "version=$version"
+        echo "intversion=$number"
+        [ -z "$depends" ] || echo "depends=$depends"
+        echo "files="
+        # Directories are only needed if they are empty, or not like others
+        cd "$folder"
+        find . -mindepth 1 \( ! -type d -o -empty -o ! -perm 755 \) -printf '%P\n' | LC_ALL=C sort |
+            sed 's#.*#&>/&#'
+    } >"$out.tmp"
+    mv "$out.tmp" "$folder/manifest"
+fi
+
+{ echo manifest; sed '1,/^files=/d; s/>[^>]*$//' "$folder/manifest"; } |
+    tar -C "$folder" -cf - --no-recursion --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu -T - >"$out.tar"
+gzip -9n <"$out.tar" >"$out.tmp"
+rm "$out.tar"
+mv "$out.tmp" "$out"
