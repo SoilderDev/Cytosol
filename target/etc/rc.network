@@ -55,7 +55,15 @@ stop() {
         pid=/run/udhcpc.$card.pid
 
         if [ -e "$pid" ]; then
-            kill "$(cat "$pid")" 2>/dev/null
+            # It gives its address back, and turns the card on for that
+            number=$(cat "$pid")
+            kill "$number" 2>/dev/null
+
+            for try in 1 2 3 4 5 6 7 8 9 10; do
+                kill -0 "$number" 2>/dev/null || break
+                usleep 100000
+            done
+
             rm -f "$pid"
         fi
 
