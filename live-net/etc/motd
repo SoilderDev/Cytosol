@@ -1,0 +1,9 @@
+Welcome to Cytosol! This image gets its packages from the internet.
+
+  guide             how to install it, with a command line beside the text
+  packs available   shows all packages; "packs install htop" gets one of them
+  guide network     how to use the network; "ip addr" shows your addresses
+  lsblk, lspci      show your disks and devices
+  Alt+F1 .. Alt+F6  switch between consoles
+  poweroff          shuts down. All files are in memory and will be gone.
+
