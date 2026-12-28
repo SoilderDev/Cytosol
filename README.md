@@ -12,6 +12,12 @@ The image starts into Bash and has these programs:
 | [TinyCC](https://github.com/TinyCC/tinycc) | 0.9.28rc | A small C compiler, `tcc` or `cc` |
 | [Lua](https://www.lua.org) | 5.4.9 | `lua` and `luac` |
 | [shadow](https://github.com/shadow-maint/shadow) | 4.21.1 | Users: `login`, `su`, `useradd`, `passwd` and so on |
+| [util-linux](https://github.com/util-linux/util-linux) | 2.42.4 | Disks and hardware: `lsblk`, `findmnt`, `blkid`, `lscpu`, `lsirq`, `fdisk`, `cfdisk`, `wipefs` and so on |
+| [e2fsprogs](https://e2fsprogs.sourceforge.net) | 1.47.4 | ext2, ext3 and ext4: `mkfs.ext4`, `e2fsck`, `resize2fs`, `tune2fs` and so on |
+| [dosfstools](https://github.com/dosfstools/dosfstools) | 4.2 | FAT: `mkfs.fat`, `fsck.fat`, `fatlabel` |
+| [exfatprogs](https://github.com/exfatprogs/exfatprogs) | 1.4.5 | exFAT: `mkfs.exfat`, `fsck.exfat`, `exfatlabel` |
+| [pciutils](https://github.com/pciutils/pciutils) | 3.15.0 | `lspci` and `setpci`, with the names of all devices |
+| [htop](https://htop.dev) | 3.5.3 | Processes, memory and CPUs, live |
 | [musl](https://musl.libc.org) | 1.2.6 | The C library, with headers for `tcc` |
 | [BusyBox](https://busybox.net) | 1.35.0 | Everything still missing, such as `init`, `mount`, `ps`, `grep` and `vi` |
 
@@ -57,7 +63,7 @@ Cytosol runs from memory. It installs nothing and does not mount your disks, and
 | NVMe SSDs | `/dev/nvme0n1`, partitions `/dev/nvme0n1p1` |
 | CD drives | `/dev/sr0` |
 
-`cat /proc/partitions` lists them, and `blkid` shows what is on them. The stick you booted from is one of them, too. `root` can write to disks, so use `mount -o ro /dev/sda1 /mnt` if you only want to look at your files. ext2, ext3, ext4, exFAT, FAT and CDs work. Sticks and SATA disks can be plugged in at any time; call `umount` before you pull one out.
+`lsblk` lists them, and `lsblk -f` shows what is on them. The stick you booted from is one of them, too. `root` can write to disks, so use `mount -o ro /dev/sda1 /mnt` if you only want to look at your files. ext2, ext3, ext4, exFAT, FAT and CDs work. Sticks and SATA disks can be plugged in at any time; call `umount` before you pull one out.
 
 Mice are in `/dev/input/mice`.
 
@@ -115,4 +121,4 @@ Programs of others are described in `build_scripts/ports.mk`: version, address, 
 
 ## License
 
-Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils and binutils are under the GPL version 3, BusyBox under the GPL version 2, TinyCC under the LGPL, and Lua and musl under the MIT License, and shadow under the BSD License. If you give the image to others, the GPL requires you to offer them the sources, too.
+Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils and dosfstools are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; and shadow under the BSD License. If you give the image to others, the GPL requires you to offer them the sources, too.
