@@ -1,7 +1,7 @@
 # The menu of the desktop. To change it, copy this file to ~/.icewm/menu.
 # prog NAME ICON PROGRAM; programs that are not installed do not appear.
 prog Terminal xterm xterm
-prog "Files" folder xterm -T Files -e bash -c "cd; ls -la --color=auto; exec bash"
+prog "Files" folder xterm -T Files -e bash -c "cd; command -v nnn >/dev/null && exec nnn; ls -la --color=auto; exec bash"
 prog "Text editor" file xterm -T Nano -e nano
 prog "Processes" app xterm -T Processes -e htop
 prog "Lua" - xterm -T Lua -e lua

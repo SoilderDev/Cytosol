@@ -1,0 +1,12 @@
+// What fastfetch shows. Your own settings go into ~/.config/fastfetch/config.jsonc.
+{
+    "logo": {
+        "type": "file",
+        "source": "/usr/share/fastfetch/cytosol.txt",
+        "color": { "1": "cyan", "2": "green", "3": "blue" }
+    },
+    "modules": [
+        "title", "separator", "os", "host", "kernel", "uptime", "shell", "terminal", "cpu", "gpu", "memory", "swap",
+        "disk", "localip", "break", "colors"
+    ]
+}

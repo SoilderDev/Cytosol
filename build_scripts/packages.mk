@@ -7,7 +7,7 @@ PACKAGES = base busybox nucleus docs $(PORTS) $(APPS)
 PACKAGES_DONE = $(foreach package,$(PACKAGES),$(BUILD)/packages/.$(package))
 
 # Versions of the ports are in ports.mk
-CYTOSOL_VERSION = 1.4.0
+CYTOSOL_VERSION = 1.5.0
 VERSION_base = $(CYTOSOL_VERSION)
 VERSION_docs = $(CYTOSOL_VERSION)
 VERSION_busybox = 1.35.0
@@ -31,17 +31,30 @@ VERSION_nano = $(NANO_VERSION)
 VERSION_tmux = $(TMUX_VERSION)
 VERSION_curl = $(CURL_VERSION)
 VERSION_limine = $(LIMINE_VERSION)
+VERSION_sudo = $(SUDO_VERSION)
+VERSION_openssh = $(OPENSSH_VERSION)
+VERSION_rsync = $(RSYNC_VERSION)
+VERSION_strace = $(STRACE_VERSION)
+VERSION_make = $(GNU_MAKE_VERSION)
+VERSION_tree = $(TREE_VERSION)
+VERSION_jq = $(JQ_VERSION)
+VERSION_ncdu = $(NCDU_VERSION)
+VERSION_nnn = $(NNN_VERSION)
+VERSION_iperf3 = $(IPERF3_VERSION)
+VERSION_fastfetch = $(FASTFETCH_VERSION)
+VERSION_cmatrix = $(CMATRIX_VERSION)
 VERSION_xlibs = $(XLIBS_VERSION)
 VERSION_xorg = $(xorg-server_VERSION)
 VERSION_xterm = $(xterm_VERSION)
 VERSION_dejavu = $(dejavu_VERSION)
-VERSION_icewm = $(icewm_VERSION)
+VERSION_icewm = $(icewm_VERSION)-1
 
 # What does not work without another package. Most programs are static and need nothing.
 DEPENDS_base = bash busybox coreutils shadow
 DEPENDS_docs = busybox tmux
 DEPENDS_lua = musl
 DEPENDS_tcc = musl
+DEPENDS_rsync = openssh
 DEPENDS_xlibs = musl
 DEPENDS_xorg = xlibs
 DEPENDS_xterm = xlibs dejavu
@@ -57,6 +70,8 @@ endef
 
 define package_end
 	@[ ! -d packages/$* ] || cp -dR --preserve=mode packages/$*/. $(STAGE)
+	@# Git does not store this
+	@[ ! -e $(STAGE)/etc/sudoers ] || chmod 440 $(STAGE)/etc/sudoers
 	@rm -f $(@D)/$*-[0-9]*.tar.gz
 	@sh build_scripts/package.sh $* "$(or $(VERSION_$*),0.1.0)" "$(DEPENDS_$*)" $(STAGE) \
 		$(@D)/$*-$(if $(filter $*,$(APPS)),$$(sh -c 'sed -n s/^version=//p bin/$*/manifest 2>/dev/null || echo 0.1.0'),$(VERSION_$*)).tar.gz

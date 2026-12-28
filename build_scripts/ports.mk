@@ -5,7 +5,8 @@
 # To add one: its version, URL and checksum, its name in PORTS, and a rule like below.
 
 PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop \
-	nano tmux curl limine xlibs xorg xterm dejavu icewm
+	nano tmux curl limine sudo openssh rsync strace make tree jq ncdu nnn iperf3 fastfetch cmatrix \
+	xlibs xorg xterm dejavu icewm
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
 
 # Only for building the others: these do not get into the image
@@ -101,6 +102,55 @@ LIMINE_VERSION = 10.6.6
 LIMINE_URL = https://github.com/limine-bootloader/limine/archive/refs/tags/v$(LIMINE_VERSION)-binary.tar.gz
 LIMINE_SHA256 = 846af38b26711e285ec84ae45804f2a31d023eb40e009a0c73bb86af3982116b
 
+SUDO_VERSION = 1.9.17p2
+SUDO_URL = https://www.sudo.ws/dist/sudo-$(SUDO_VERSION).tar.gz
+SUDO_SHA256 = 4a38a1ab3adb1199257edc2a7c4a2bd714665eb605b04368843b06dada2cfcfb
+
+OPENSSH_VERSION = 10.7p2
+OPENSSH_URL = https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-$(OPENSSH_VERSION).tar.gz
+OPENSSH_SHA256 = 16f91007ae0b9730bafaa2d5f2ecf085e03e815d2c4283c325b4bfbb20d12460
+
+RSYNC_VERSION = 3.5.3
+RSYNC_URL = https://download.samba.org/pub/rsync/src/rsync-$(RSYNC_VERSION).tar.gz
+RSYNC_SHA256 = 5e7bf581746e89bceb8f07ee0737e8e507ce8502a939354a24da1411c4dc8446
+
+STRACE_VERSION = 7.4
+STRACE_URL = https://github.com/strace/strace/releases/download/v$(STRACE_VERSION)/strace-$(STRACE_VERSION).tar.xz
+STRACE_SHA256 = 0f25f761009ddf1da342570ee30ebcda48306a30a88c3689aa99f7ee8f4ec2b4
+
+# make has a variable with the name that this would get
+GNU_MAKE_VERSION = 4.4.1
+GNU_MAKE_URL = https://ftp.gnu.org/gnu/make/make-$(GNU_MAKE_VERSION).tar.gz
+GNU_MAKE_SHA256 = dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3
+
+TREE_VERSION = 2.3.2
+TREE_URL = https://github.com/Old-Man-Programmer/tree/archive/refs/tags/$(TREE_VERSION).tar.gz
+TREE_SHA256 = 22cf32e84e3eb508d97a9e991c2c3cc006b9dcf4afed201d96311c5c57d08fcf
+
+JQ_VERSION = 1.8.2
+JQ_URL = https://github.com/jqlang/jq/releases/download/jq-$(JQ_VERSION)/jq-$(JQ_VERSION).tar.gz
+JQ_SHA256 = 71b8d6e8f5fe81f6c6d0d110e3892251f6ce76ed095abd315e26e6e1193af3af
+
+NCDU_VERSION = 1.22
+NCDU_URL = https://dev.yorhel.nl/download/ncdu-$(NCDU_VERSION).tar.gz
+NCDU_SHA256 = 0ad6c096dc04d5120581104760c01b8f4e97d4191d6c9ef79654fa3c691a176b
+
+NNN_VERSION = 5.3
+NNN_URL = https://github.com/jarun/nnn/archive/refs/tags/v$(NNN_VERSION).tar.gz
+NNN_SHA256 = 79ee69f3ced7c0778d207df76b4d4d680636975ccda002eeb19d0917fcba3d36
+
+IPERF3_VERSION = 3.22.2
+IPERF3_URL = https://github.com/esnet/iperf/releases/download/$(IPERF3_VERSION)/iperf-$(IPERF3_VERSION).tar.gz
+IPERF3_SHA256 = b9c1cc6c7e16152e0fff7921bd3a88d9d242c4670edf4df6ef815e89d9b260a4
+
+FASTFETCH_VERSION = 2.73.1
+FASTFETCH_URL = https://github.com/fastfetch-cli/fastfetch/archive/refs/tags/$(FASTFETCH_VERSION).tar.gz
+FASTFETCH_SHA256 = 56c00419319b5d5ea33c927da7977c08fcbf52e4a330d83cbd146d653482d71e
+
+CMATRIX_VERSION = 2.0
+CMATRIX_URL = https://github.com/abishekvashok/cmatrix/archive/refs/tags/v$(CMATRIX_VERSION).tar.gz
+CMATRIX_SHA256 = ad93ba39acd383696ab6a9ebbed1259ecf2d3cf9f49d6b97038c66f80749e99a
+
 # Everything that is still missing: init, mount, ps, grep, vi and so on. The same
 # binary as in the tests of the kernel.
 BUSYBOX_URL = https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox
@@ -161,6 +211,18 @@ $(eval $(call port,tmux,TMUX))
 $(eval $(call port,mbedtls,MBEDTLS))
 $(eval $(call port,curl,CURL))
 $(eval $(call port,limine,LIMINE))
+$(eval $(call port,sudo,SUDO))
+$(eval $(call port,openssh,OPENSSH))
+$(eval $(call port,rsync,RSYNC))
+$(eval $(call port,strace,STRACE))
+$(eval $(call port,make,GNU_MAKE))
+$(eval $(call port,tree,TREE))
+$(eval $(call port,jq,JQ))
+$(eval $(call port,ncdu,NCDU))
+$(eval $(call port,nnn,NNN))
+$(eval $(call port,iperf3,IPERF3))
+$(eval $(call port,fastfetch,FASTFETCH))
+$(eval $(call port,cmatrix,CMATRIX))
 
 # Begins and ends the commands of a port
 define begin
@@ -440,4 +502,146 @@ $(BUILD)/ports/.limine:
 	@strip $(DEST)/bin/limine
 	@mkdir -p $(DEST)/usr/lib/limine
 	@cp $(SRC)/BOOTX64.EFI $(SRC)/limine-bios.sys $(DEST)/usr/lib/limine/
+	$(end)
+
+# Lets users run programs as root. The settings are in packages/sudo/etc.
+$(BUILD)/ports/.sudo:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" PKG_CONFIG=false \
+		./configure $(DIRS) --sysconfdir=/etc --libexecdir=/usr/lib --with-rundir=/run/sudo --with-vardir=/var/lib/sudo \
+		--disable-shared --enable-static-sudoers --disable-intercept --without-noexec --disable-log-server \
+		--disable-log-client --disable-nls --disable-openssl --disable-zlib --without-pam --without-sendmail \
+		--with-logging=file --with-logpath=/var/log/sudo.log --with-editor=/bin/nano:/bin/vi --with-env-editor $(LOG)
+	@$(MAKE) -C $(SRC) SUDO_LDFLAGS="-all-static" LDFLAGS="-all-static" $(LOG)
+	@cp $(SRC)/src/sudo $(SRC)/plugins/sudoers/visudo $(DEST)/bin/
+	@ln -s sudo $(DEST)/bin/sudoedit
+	@strip $(DEST)/bin/sudo $(DEST)/bin/visudo
+	@chmod 4755 $(DEST)/bin/sudo
+	$(end)
+
+# Without OpenSSL it only has the modern keys and ciphers, which every current server knows.
+# The kernel has no seccomp. The part of sshd that talks to strangers still runs as nobody, in
+# an empty folder.
+$(BUILD)/ports/.openssh:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" PKG_CONFIG=false \
+		./configure $(DIRS) --sysconfdir=/etc/ssh --libexecdir=/usr/lib/ssh --without-openssl --without-zlib \
+		--without-pie --with-sandbox=no --with-privsep-user=nobody --with-privsep-path=/var/empty \
+		--with-pid-dir=/run --with-default-path=/bin --with-superuser-path=/bin --with-xauth=/bin/xauth \
+		--disable-pkcs11 --disable-security-key --disable-lastlog --disable-utmp --disable-utmpx --disable-wtmp \
+		--disable-wtmpx --disable-libutil $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@$(MAKE) -C $(SRC) install-nokeys DESTDIR=$(DEST) $(LOG)
+	@chmod 755 $(DEST)/var/empty
+	@# For keys and methods that need OpenSSL, or devices that the kernel does not know
+	@rm -f $(DEST)/etc/ssh/moduli $(DEST)/usr/lib/ssh/ssh-keysign $(DEST)/usr/lib/ssh/ssh-pkcs11-helper \
+		$(DEST)/usr/lib/ssh/ssh-sk-helper
+	$(end)
+
+$(BUILD)/ports/.rsync:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" PKG_CONFIG=false \
+		./configure $(DIRS) --sysconfdir=/etc --disable-openssl --disable-xxhash --disable-zstd --disable-lz4 --disable-idn \
+		--disable-md2man --disable-iconv --disable-iconv-open --disable-acl-support --disable-xattr-support \
+		--with-included-popt --with-included-zlib $(LOG)
+	@$(MAKE) -C $(SRC) rsync $(LOG)
+	@cp $(SRC)/rsync $(DEST)/bin/
+	@strip $(DEST)/bin/rsync
+	$(end)
+
+$(BUILD)/ports/.strace:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" PKG_CONFIG=false \
+		./configure $(DIRS) --enable-bundled=yes --enable-mpers=no --disable-gcc-Werror --without-libdw --without-libunwind \
+		--without-libselinux $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@cp $(SRC)/src/strace $(DEST)/bin/
+	@strip $(DEST)/bin/strace
+	$(end)
+
+$(BUILD)/ports/.make:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 -std=gnu17 $(STATIC)" LDFLAGS="$(STATIC)" PKG_CONFIG=false \
+		./configure $(DIRS) --disable-nls --disable-load --without-guile $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@cp $(SRC)/make $(DEST)/bin/
+	@strip $(DEST)/bin/make
+	$(end)
+
+$(BUILD)/ports/.tree:
+	$(begin)
+	@$(MAKE) -C $(SRC) tree CC=$(MUSL_CC) CFLAGS="-O2 -std=c11 $(STATIC)" LDFLAGS="$(STATIC)" $(LOG)
+	@cp $(SRC)/tree $(DEST)/bin/
+	@strip $(DEST)/bin/tree
+	$(end)
+
+$(BUILD)/ports/.jq:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" \
+		./configure $(DIRS) --disable-shared --enable-all-static --disable-docs --with-oniguruma=builtin $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@cp $(SRC)/jq $(DEST)/bin/
+	@strip $(DEST)/bin/jq
+	$(end)
+
+$(BUILD)/ports/.ncdu: $(LIBS_DONE)
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" $(CURSES_FLAGS) PKG_CONFIG=true \
+		NCURSES_CFLAGS=-I$(NCURSES)/include/ncursesw NCURSES_LIBS=-lncursesw ./configure $(DIRS) $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@cp $(SRC)/ncdu $(DEST)/bin/
+	@strip $(DEST)/bin/ncdu
+	$(end)
+
+$(BUILD)/ports/.nnn: $(LIBS_DONE)
+	$(begin)
+	@# musl does not have this header, and nnn does not use it
+	@sed -i '/include <fts.h>/d' $(SRC)/src/nnn.c
+	@# The kernel has no inotify, so nnn does not see changes by itself. Ctrl+L looks for them.
+	@sed -i 's/^#define LINUX_INOTIFY/#undef LINUX_INOTIFY/' $(SRC)/src/nnn.c
+	@$(MAKE) -C $(SRC) nnn CC=$(MUSL_CC) O_NORL=1 O_NOMOUSE= CFLAGS_OPTIMIZATION=-O2 PKG_CONFIG=false \
+		CFLAGS_CURSES="-I$(NCURSES)/include -I$(NCURSES)/include/ncursesw" \
+		LDLIBS_CURSES="$(STATIC) -L$(NCURSES)/lib -lncursesw" $(LOG)
+	@cp $(SRC)/nnn $(DEST)/bin/
+	@strip $(DEST)/bin/nnn
+	$(end)
+
+$(BUILD)/ports/.iperf3:
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" \
+		./configure $(DIRS) --disable-shared --enable-static-bin --without-openssl --without-sctp $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@cp $(SRC)/src/iperf3 $(DEST)/bin/
+	@strip $(DEST)/bin/iperf3
+	$(end)
+
+# It would load libraries for graphics cards, desktops and so on, which are not here. Its
+# picture of Cytosol is in packages/fastfetch/.
+FASTFETCH_WITHOUT = VULKAN WAYLAND XCB_RANDR XRANDR DRM VADRM VAX11 VDPAU GIO DCONF EET DBUS SQLITE3 RPM EGL GLX OPENCL \
+	FREETYPE ELF IMAGE_LOGO ZLIB LUA LIBZFS PULSE DDCUTIL
+
+$(BUILD)/ports/.fastfetch:
+	$(begin)
+	@rm -rf $(SRC)/build
+	@# After it has found the best route, it would wait for an answer that has come already
+	@sed -i '/stopping further processing/{n;s/break;/goto exit;/}' $(SRC)/src/common/impl/netif_linux.c
+	@cmake -S $(SRC) -B $(SRC)/build -DCMAKE_C_COMPILER=$(MUSL_CC) -DCMAKE_BUILD_TYPE=Release -DIS_MUSL=ON \
+		-DCMAKE_C_FLAGS="$(STATIC)" -DCMAKE_EXE_LINKER_FLAGS="$(STATIC)" -DBINARY_LINK_TYPE=static -DSET_TWEAK=OFF \
+		-DBUILD_FLASHFETCH=OFF -DENABLE_LTO=OFF -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_SYSCONFDIR=/etc -DCUSTOM_PCI_IDS_PATH=/usr/lib/hwdata/pci.ids \
+		$(foreach option,$(FASTFETCH_WITHOUT),-DENABLE_$(option)=OFF) $(LOG)
+	@$(MAKE) -C $(SRC)/build fastfetch $(LOG)
+	@cp $(SRC)/build/fastfetch $(DEST)/bin/
+	@strip $(DEST)/bin/fastfetch
+	$(end)
+
+# One file, so its build system is not needed
+$(BUILD)/ports/.cmatrix: $(LIBS_DONE)
+	$(begin)
+	@touch $(SRC)/config.h
+	@$(MUSL_CC) -O2 $(STATIC) -I$(SRC) -DHAVE_NCURSES_H -DHAVE_USE_DEFAULT_COLORS -DHAVE_SYS_IOCTL_H -DHAVE_UNISTD_H \
+		-DHAVE_FCNTL_H -DHAVE_TERMIOS_H -DHAVE_SETLOCALE -DVERSION='"$(CMATRIX_VERSION)"' \
+		-I$(NCURSES)/include -I$(NCURSES)/include/ncursesw -o $(DEST)/bin/cmatrix $(SRC)/cmatrix.c \
+		-L$(NCURSES)/lib -lncursesw $(LOG)
+	@strip $(DEST)/bin/cmatrix
 	$(end)

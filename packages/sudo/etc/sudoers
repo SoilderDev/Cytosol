@@ -1,0 +1,10 @@
+# Who may run what as whom with sudo. Change this file only with "visudo", which checks it:
+# with a mistake in it, sudo does not work at all.
+
+Defaults secure_path="/bin"
+Defaults !log_year
+
+root    ALL=(ALL:ALL) ALL
+
+# Everybody in the group wheel:  usermod -aG wheel anna
+%wheel  ALL=(ALL:ALL) ALL

@@ -1,4 +1,6 @@
 # Read by login shells. HOME, USER, SHELL and PATH come from login.
 export PATH="${PATH:-/bin}" LANG="${LANG:-C.UTF-8}" EDITOR=vi PAGER=less
+# Cyan folders in nnn, as its blue is hard to read on black
+export NNN_COLORS=6666
 
 [ -z "$BASH" ] || [ -z "$PS1" ] || . /etc/bash.bashrc
