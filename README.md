@@ -80,7 +80,7 @@ Mice are in `/dev/input/mice`.
 
 Cytosol has IPv4 and IPv6. At boot, each network card asks for an address with DHCP, and makes its own for IPv6. `/etc/network.conf` can set fixed addresses instead, and `guide network` shows [how to use it](packages/docs/usr/share/doc/cytosol/network.txt).
 
-The only driver so far is for the virtio network card of virtual machines, so **there is no network on real computers yet**. `make run` starts QEMU with this card. To reach a server in Cytosol from your computer, let it pass on a port:
+It works with a cable on most computers: there are drivers for [cards from Realtek and Intel](https://github.com/SoilderDev/Nucleus/blob/main/docs/networking.md#network-cards) with up to 2.5 Gbit/s, and for the virtio card of virtual machines. There is no WiFi yet. `make run` starts QEMU with a network card. To reach a server in Cytosol from your computer, let it pass on a port:
 
 ```sh
 make run HOSTFWD=tcp::8080-:80        # http://localhost:8080 leads to port 80

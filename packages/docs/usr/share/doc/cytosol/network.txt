@@ -1,13 +1,16 @@
 THE NETWORK
 
-So far there is one driver, for the "virtio" network card of virtual
-machines. On a real computer, "ip link" shows only "lo", which leads
-back to the computer itself. QEMU has the card with:
+You need a cable: there is no WiFi yet. These network cards work, and
+most mainboards have one of them:
+
+  Realtek   RTL8125 (2.5 Gbit/s), RTL8111, RTL8168, RTL8169, RTL810x
+  Intel     82540 to 82583, I210, I211, I217, I218, I219, I350,
+            I225, I226 (2.5 Gbit/s)
+
+Virtual machines have an Intel card or "virtio", which is faster. For
+QEMU:
 
   -nic user,model=virtio-net-pci
-
-"make run" does that. In other programs, choose "virtio" as the type of
-the network card.
 
 
 WHAT WORKS WITHOUT SETTINGS
@@ -68,7 +71,9 @@ To reach a server in QEMU from the host, let it pass on a port:
 IF IT DOES NOT WORK
 
   Only "lo" is there
-      No driver for the card. "lspci" shows its name.
+      No driver for the card, or it did not start. "lspci" shows its
+      name, and this what the driver says:
+      # dmesg | grep -i -e eth0 -e r8169 -e e1000 -e igb
 
   The card is there, but has no address
       # cat /sys/class/net/eth0/carrier      0: no cable
