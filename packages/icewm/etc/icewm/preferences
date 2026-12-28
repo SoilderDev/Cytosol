@@ -1,0 +1,14 @@
+# Settings of IceWM for everybody. Your own ones go into ~/.icewm/preferences.
+# /usr/share/icewm/preferences lists and explains all of them.
+TerminalCommand="xterm"
+ClockCommand=""
+CPUStatusCommand="xterm -T Processes -e htop"
+NetStatusCommand="xterm -T Network -hold -e netstat -tupn"
+TaskBarShowMailboxStatus=0
+TimeFormat="%H:%M"
+
+# Only root may do these. Others have to use "su -" in a terminal.
+ShutdownCommand="poweroff"
+RebootCommand="reboot"
+SuspendCommand=""
+HibernateCommand=""

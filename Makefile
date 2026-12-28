@@ -26,6 +26,7 @@ $(error kernel/ is empty. Run: git submodule update --init)
 endif
 
 include build_scripts/ports.mk
+include build_scripts/x11.mk
 include build_scripts/apps.mk
 include build_scripts/packages.mk
 

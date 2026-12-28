@@ -1,0 +1,8 @@
+#!/bin/sh
+# What startx starts. When this ends, so does the desktop. ~/.xinitrc is used instead of it,
+# if there is one.
+if command -v icewm-session >/dev/null; then
+    exec icewm-session
+fi
+
+exec xterm

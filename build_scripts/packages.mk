@@ -7,7 +7,7 @@ PACKAGES = base busybox nucleus docs $(PORTS) $(APPS)
 PACKAGES_DONE = $(foreach package,$(PACKAGES),$(BUILD)/packages/.$(package))
 
 # Versions of the ports are in ports.mk
-CYTOSOL_VERSION = 1.3.0
+CYTOSOL_VERSION = 1.4.0
 VERSION_base = $(CYTOSOL_VERSION)
 VERSION_docs = $(CYTOSOL_VERSION)
 VERSION_busybox = 1.35.0
@@ -16,7 +16,8 @@ VERSION_nucleus := $(shell awk '$$2 == "=" { v[$$1] = $$3 } END { printf "%d.%d.
 VERSION_musl = $(MUSL_VERSION)
 VERSION_coreutils = $(COREUTILS_VERSION)
 VERSION_binutils = $(BINUTILS_VERSION)
-VERSION_bash = $(BASH_VERSION_)
+# The number behind the version counts changes that are only here
+VERSION_bash = $(BASH_VERSION_)-1
 VERSION_tcc = 0.9.28
 VERSION_lua = $(LUA_VERSION)
 VERSION_shadow = $(SHADOW_VERSION)
@@ -30,12 +31,21 @@ VERSION_nano = $(NANO_VERSION)
 VERSION_tmux = $(TMUX_VERSION)
 VERSION_curl = $(CURL_VERSION)
 VERSION_limine = $(LIMINE_VERSION)
+VERSION_xlibs = $(XLIBS_VERSION)
+VERSION_xorg = $(xorg-server_VERSION)
+VERSION_xterm = $(xterm_VERSION)
+VERSION_dejavu = $(dejavu_VERSION)
+VERSION_icewm = $(icewm_VERSION)
 
 # What does not work without another package. Most programs are static and need nothing.
 DEPENDS_base = bash busybox coreutils shadow
 DEPENDS_docs = busybox tmux
 DEPENDS_lua = musl
 DEPENDS_tcc = musl
+DEPENDS_xlibs = musl
+DEPENDS_xorg = xlibs
+DEPENDS_xterm = xlibs dejavu
+DEPENDS_icewm = xorg xterm dejavu
 
 STAGE = $(BUILD)/stage/$*
 

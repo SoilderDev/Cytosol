@@ -1,10 +1,11 @@
 # Ports: programs of others, built from source against musl for the root filesystem
 #
 # Each one is installed into build/ports/<name>, which is then copied into the image.
+# The last five are the desktop; their rules are in x11.mk.
 # To add one: its version, URL and checksum, its name in PORTS, and a rule like below.
 
 PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop \
-	nano tmux curl limine
+	nano tmux curl limine xlibs xorg xterm dejavu icewm
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
 
 # Only for building the others: these do not get into the image
@@ -312,12 +313,12 @@ $(BUILD)/ports/.util-linux: $(LIBS_DONE)
 	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" $(CURSES_FLAGS) \
 		./configure $(DIRS) --disable-shared --disable-nls --without-python --without-udev --without-systemd \
 		--without-readline --without-tinfo --without-cap-ng $(LOG)
-	@$(MAKE) -C $(SRC) LDFLAGS="-all-static -L$(NCURSES)/lib" $(UTIL_LINUX_PROGRAMS) $(LOG)
+	@$(MAKE) -C $(SRC) LDFLAGS="-all-static -L$(NCURSES)/lib" $(UTIL_LINUX_PROGRAMS) mcookie $(LOG)
 	@cp $(addprefix $(SRC)/,$(UTIL_LINUX_PROGRAMS)) $(DEST)/bin/
-	@# For exfatprogs
+	@# For exfatprogs, and mcookie for xorg
 	@rm -rf $(BLKID)
 	@mkdir -p $(BLKID)/include/blkid
-	@cp $(SRC)/.libs/libblkid.a $(BLKID)/
+	@cp $(SRC)/.libs/libblkid.a $(SRC)/mcookie $(BLKID)/
 	@cp $(SRC)/libblkid/src/blkid.h $(BLKID)/include/blkid/
 	@strip $(DEST)/bin/*
 	$(end)
