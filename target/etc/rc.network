@@ -1,0 +1,82 @@
+#!/bin/sh
+# Sets up the network as /etc/network.conf says:  rc.network start|stop|restart
+conf=/etc/network.conf
+
+# The settings for one card, a line for each address
+settings() {
+    awk -v card="$1" '
+        /^[ \t]*(#|$)/ || $1 == "dns" { next }
+        $1 == card { own = own $2 " " $3 "\n" }
+        $1 == "*" { all = all $2 " " $3 "\n" }
+        END { printf "%s", own != "" ? own : all }' "$conf"
+}
+
+cards() {
+    for path in /sys/class/net/*; do
+        [ "${path##*/}" = lo ] || [ ! -e "$path" ] || echo "${path##*/}"
+    done
+}
+
+start_card() {
+    settings "$1" | while read -r address gateway; do
+        case $address in
+        off) ;;
+        dhcp)
+            # Waits for an answer in the background, also if a cable is plugged in later
+            udhcpc -b -R -i "$1" -x "hostname:$(hostname)" -p "/run/udhcpc.$1.pid" >/dev/null 2>&1 </dev/null &
+            ;;
+        *:*)
+            ip link set "$1" up
+            ip addr add "$address" dev "$1"
+            [ -z "$gateway" ] || ip -6 route add default via "$gateway" dev "$1"
+            ;;
+        *)
+            ip link set "$1" up
+            ip addr add "$address" broadcast + dev "$1"
+            [ -z "$gateway" ] || ip route add default via "$gateway" dev "$1"
+            ;;
+        esac
+    done
+}
+
+start() {
+    ip link set lo up
+
+    servers=$(awk '$1 == "dns" { print "nameserver " $2 }' "$conf")
+    [ -z "$servers" ] || printf '# From %s\n%s\n' "$conf" "$servers" >/etc/resolv.conf
+
+    for card in $(cards); do
+        start_card "$card"
+    done
+}
+
+stop() {
+    for card in $(cards); do
+        pid=/run/udhcpc.$card.pid
+
+        if [ -e "$pid" ]; then
+            kill "$(cat "$pid")" 2>/dev/null
+            rm -f "$pid"
+        fi
+
+        ip addr flush dev "$card"
+        ip link set "$card" down
+    done
+}
+
+# A kernel can be built without a network
+[ -d /sys/class/net/lo ] || exit 0
+
+case $1 in
+start) start ;;
+stop) stop ;;
+restart)
+    stop
+    sleep 1
+    start
+    ;;
+*)
+    echo "usage: $0 start|stop|restart"
+    exit 1
+    ;;
+esac

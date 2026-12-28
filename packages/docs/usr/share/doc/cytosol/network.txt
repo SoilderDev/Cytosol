@@ -1,0 +1,75 @@
+THE NETWORK
+
+So far there is one driver, for the "virtio" network card of virtual
+machines. On a real computer, "ip link" shows only "lo", which leads
+back to the computer itself. QEMU has the card with:
+
+  -nic user,model=virtio-net-pci
+
+"make run" does that. In other programs, choose "virtio" as the type of
+the network card.
+
+
+WHAT WORKS WITHOUT SETTINGS
+
+At boot, each card asks the router for an address (DHCP). For IPv6 it
+makes its own from what the router announces.
+
+  # ip addr                        your addresses
+  # ip route                       where packets go; "ip -6 route": IPv6
+  # ping -c 3 10.0.2.2             the host, in QEMU's user network
+  # nslookup example.org           whether names work
+  # wget -O - http://example.org   loads a page
+
+QEMU's user network answers a ping only from the host itself.
+
+
+FIXED ADDRESSES
+
+/etc/network.conf has a line for each address, and explains them:
+
+  eth0 192.168.1.20/24 192.168.1.1
+  dns 192.168.1.1
+
+  # nano /etc/network.conf
+  # /etc/rc.network restart
+
+For a short test, change them by hand. This is gone after a restart:
+
+  # ip link set eth0 up
+  # ip addr add 192.168.1.20/24 dev eth0
+  # ip route add default via 192.168.1.1
+  # echo nameserver 192.168.1.1 > /etc/resolv.conf
+
+An IPv6 router can announce a name server as well, but that is not used
+yet. Without DHCP, add a "dns" line.
+
+
+PROGRAMS
+
+  wget         loads files, over http and https. It does not check who
+               is on the other end of https
+  nc           connects to a port, or waits at one with "nc -l -p 5000"
+  httpd        a small web server: "httpd -f -p 80 -h /some/folder"
+  telnet, ftpget, ftpput, tftp
+  ping, ping6, traceroute, traceroute6, arping
+  netstat      "netstat -tulpn" lists the ports that programs wait at
+  ifconfig, route, arp    the older forms of "ip"
+  ntpd         "ntpd -q -n -p pool.ntp.org" sets the clock
+
+To reach a server in QEMU from the host, let it pass on a port:
+
+  -nic user,model=virtio-net-pci,hostfwd=tcp::8080-:80
+
+
+IF IT DOES NOT WORK
+
+  Only "lo" is there
+      No driver for the card. "lspci" shows its name.
+
+  The card is there, but has no address
+      # cat /sys/class/net/eth0/carrier      0: no cable
+      # udhcpc -i eth0 -n -q                 asks again, and shows how
+
+  Addresses work, but names do not
+      Look at /etc/resolv.conf.

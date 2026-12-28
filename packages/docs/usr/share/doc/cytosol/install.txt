@@ -1,6 +1,6 @@
 INSTALLING CYTOSOL
 
-Everything you need is on this image; no network is used.
+Everything you need is on this image; the network is not used.
 
   Space, b       scroll this text down and up
   F12            go to the command line on the right, and back

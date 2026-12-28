@@ -8,11 +8,14 @@ set -e
 name=$1 version=$2 depends=$3 folder=$4 out=$5
 
 if [ ! -e "$folder/manifest" ]; then
-    # 1.2.3 becomes 1002003, and a letter behind it the last digits: 3.8a is 3008001
+    # 1.2.3 becomes 1002003, and a letter behind it the last digits: 3.8a is 3008001.
+    # Candidates for 2.0.0 come before it: 2.0.0-rc1 is 1999901.
     number=$(echo "$version" | awk '{
         letter = match($0, /[a-z]$/) ? index("abcdefghijklmnopqrstuvwxyz", substr($0, RSTART)) : 0
+        candidate = match($0, /-rc[0-9]+$/) ? substr($0, RSTART + 3) : 0
         split($0, part, /[^0-9]+/)
-        printf "%d", part[1] * 1000000 + part[2] * 1000 + part[3] + letter
+        number = part[1] * 1000000 + part[2] * 1000 + part[3] + letter
+        printf "%d", candidate && !part[3] ? number - 100 + candidate : number
     }')
 
     # Programs with several names: one file, and links to it

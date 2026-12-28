@@ -10,6 +10,7 @@ ln -s fd/1 /dev/stdout
 ln -s fd/2 /dev/stderr
 
 hostname -F /etc/hostname
+/etc/rc.network start
 
 # From here on only warnings and errors on the screen. dmesg still shows everything.
 dmesg -n 5
