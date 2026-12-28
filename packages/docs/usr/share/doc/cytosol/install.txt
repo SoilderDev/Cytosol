@@ -142,6 +142,7 @@ whole file:
 Give the computer a name:
 
   # echo mycomputer > etc/hostname
+  # sed -i "s/cytosol/mycomputer/" etc/hosts
 
 
 7. USERS
@@ -170,7 +171,8 @@ Create an account for yourself, and leave the new system:
   # reboot
 
 Remove the stick. The computer now starts Cytosol from its disk, and
-you can log in. "guide packs" explains how to install more there.
+you can log in. "guide packs" explains how to install more there, and
+"guide desktop" how to get windows and a mouse pointer.
 
 
 IF IT DOES NOT START

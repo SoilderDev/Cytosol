@@ -22,13 +22,17 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 | [tmux](https://github.com/tmux/tmux) | 3.8a | Several command lines on one screen |
 | [nano](https://www.nano-editor.org) | 9.4 | A simple text editor |
 | [curl](https://curl.se) | 8.24.0 | Downloads over HTTPS and other protocols |
+| [IceWM](https://ice-wm.org) | 4.2.0 | The [desktop](#the-desktop): windows, taskbar and menu |
+| [Xorg](https://www.x.org) | 21.1.26 | The X server, with the drivers `fbdev` and `evdev` |
+| [xterm](https://invisible-island.net/xterm/) | 415 | A terminal for the desktop |
+| [DejaVu](https://dejavu-fonts.github.io) | 2.37 | Fonts for the desktop |
 | [Limine](https://github.com/limine-bootloader/limine) | 10.6.6 | The bootloader |
 | [musl](https://musl.libc.org) | 1.2.6 | The C library, with headers for `tcc` |
 | [BusyBox](https://busybox.net) | 1.35.0 | Everything still missing, such as `init`, `mount`, `ps`, `grep`, `vi`, `ip`, `ping` and `wget` |
 
 ## Building
 
-You need an x86_64 Linux with GCC, G++, GNU Make, Git, NASM, xorriso, cpio, curl, wget, OpenSSL, Bison, Flex, and the development files of GMP, MPFR and MPC. `make run` also needs QEMU.
+You need an x86_64 Linux with GCC, G++, GNU Make, Git, NASM, xorriso, cpio, curl, wget, OpenSSL, Bison, Flex, Python, pkg-config, and for the desktop also Meson, Ninja and CMake, and the development files of GMP, MPFR and MPC. `make run` also needs QEMU.
 
 ```sh
 git clone --recurse-submodules <this repository>
@@ -36,11 +40,11 @@ cd Cytosol
 make
 ```
 
-This creates `out/cytosol.iso`. The first time, it downloads the sources of all programs and builds them, together with a cross-compiler for the kernel. That takes several minutes. After that, only what has changed is built.
+This creates `out/cytosol.iso`. The first time, it downloads the sources of all programs and builds them, together with two cross-compilers: one for the kernel, and one for the desktop. That can take a quarter of an hour or more. After that, only what has changed is built.
 
 | Target | Result |
 |---|---|
-| `make` | `out/cytosol.iso`, 104 MB: has all packages, and needs no network |
+| `make` | `out/cytosol.iso`, 151 MB: has all packages, and needs no network |
 | `make net` | `out/cytosol-net.iso`, 44 MB: has what an installation needs, and gets packages from the internet |
 | `make run`, `make run-net` | Builds one of them and starts it in QEMU; `QEMUFLAGS="..."` adds options |
 | `make repository` | `out/repository/`, all packages [for a web server](#packages-on-the-internet) |
@@ -86,9 +90,17 @@ It works with a cable on most computers: there are drivers for [cards from Realt
 make run HOSTFWD=tcp::8080-:80        # http://localhost:8080 leads to port 80
 ```
 
+## The desktop
+
+Type `startx` for IceWM. `guide desktop` shows [how to use and change it](packages/docs/usr/share/doc/cytosol/desktop.txt). The small image does not include it, but `packs install icewm` gets it with everything it needs.
+
+Xorg draws into the framebuffer of the kernel, `/dev/fb0`. So it needs no driver for the graphics card, but has no 3D acceleration, and keeps the resolution that the bootloader has set.
+
+The X server loads its drivers while it runs, which static programs cannot do. So the programs of the desktop are the only ones with shared libraries. These are in the package `xlibs`, and `build_scripts/x11.mk` builds everything, with its own GCC for C++ and musl.
+
 ## Installing
 
-Start the image, and type `guide`. It shows the [installation guide](packages/docs/usr/share/doc/cytosol/install.txt) on the left and a command line on the right; F12 changes sides. `cytosol.iso` has all packages, so no network is needed. `cytosol-net.iso` downloads them, which so far only works in virtual machines. In short:
+Start the image, and type `guide`. It shows the [installation guide](packages/docs/usr/share/doc/cytosol/install.txt) on the left and a command line on the right; F12 changes sides. `cytosol.iso` has all packages, so no network is needed. `cytosol-net.iso` downloads them. In short:
 
 1. Make a boot and a root partition with `cfdisk`, format them, and mount them in `/mnt/root`.
 2. `packs strap /mnt/root base nucleus limine ...` installs the packages with their default settings.
@@ -111,7 +123,7 @@ packs remove htop
 
 `guide packs` shows [its manual](packages/docs/usr/share/doc/cytosol/packs.txt), which also explains how to make a package and how to update an installed system.
 
-`make` creates a package of each port and app in `build/packages/`, and four more:
+`make` creates a package of each port and app in `build/packages/`. These have no program of their own name:
 
 | Package | Contents |
 |---|---|
@@ -119,6 +131,7 @@ packs remove htop
 | `nucleus` | The kernel and the console font |
 | `busybox` | BusyBox, for all programs that no other package has |
 | `docs` | The guides |
+| `xlibs` | The shared libraries of the desktop |
 
 Files in `packages/<name>/` are added to the package of that name, for example `packages/tmux/etc/tmux.conf`. Versions and dependencies are in `build_scripts/packages.mk`. `packs update` only sees a package as newer if its version is higher, so raise `CYTOSOL_VERSION` when you change `target/` or the guides.
 
@@ -182,7 +195,7 @@ All programs are in `/bin`; `/sbin`, `/usr/bin` and `/usr/sbin` are links to it,
 
 ## Adding a port
 
-Programs of others are described in `build_scripts/ports.mk`: version, address, checksum, and the commands that build them. They are compiled with musl, and statically if possible. Add the name to `PORTS`, and the version and dependencies to `build_scripts/packages.mk`.
+Programs of others are described in `build_scripts/ports.mk`: version, address, checksum, and the commands that build them. They are compiled with musl, and statically if possible. Those for the desktop are in `build_scripts/x11.mk`. Add the name to `PORTS`, and the version and dependencies to `build_scripts/packages.mk`.
 
 ## Layout
 
@@ -200,4 +213,4 @@ Programs of others are described in `build_scripts/ports.mk`: version, address, 
 
 ## License
 
-Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; curl under its own, similar to that of MIT; Mbed TLS under the Apache License 2.0; the list of root certificates under the MPL 2.0; and shadow, libevent and Limine under BSD Licenses. If you give the image to others, the GPL requires you to offer them the sources, too.
+Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; curl under its own, similar to that of MIT; Mbed TLS under the Apache License 2.0; the list of root certificates under the MPL 2.0; shadow, libevent and Limine under BSD Licenses; IceWM under the LGPL; and Xorg, xterm and most libraries of the desktop under the MIT License or similar ones. If you give the image to others, the GPL requires you to offer them the sources, too.

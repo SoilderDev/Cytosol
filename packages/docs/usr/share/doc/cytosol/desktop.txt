@@ -1,0 +1,122 @@
+THE DESKTOP
+
+IceWM shows windows, a taskbar and a menu. It runs on Xorg, which draws
+on the screen and reads the keyboard and the mouse.
+
+
+INSTALL AND START IT
+
+The large image has it already. Elsewhere, this gets it with all that
+it needs:
+
+  # packs install icewm
+
+Log in on a console, as root or better as a user of your own, and type:
+
+  $ startx
+
+To leave, choose "Logout..." in the menu, and OK. You are back on the
+console.
+
+
+KEYS
+
+  Ctrl+Alt+T            a terminal
+  Ctrl+Esc              the menu; also a click on the desktop with the
+                        right button
+  Alt+Tab               the next window
+  Alt+F4                close the window
+  Alt+F7, Alt+F8        move it, change its size
+  Alt+F9, Alt+F10       minimize, maximize
+  Ctrl+Alt+Left, Right  the workspace beside this one
+  Ctrl+Alt+Del          log out, restart or shut down
+  Ctrl+Alt+F2           console 2, while the desktop keeps running.
+                        Alt+F1 leads back, if you typed startx on
+                        console 1.
+
+In a terminal, selected text is copied, and the middle button of the
+mouse pastes it. Shift+PageUp scrolls back.
+
+Only root can restart and shut down from the menu. As another user, type
+"su -" in a terminal, and then "poweroff".
+
+
+THE KEYBOARD
+
+It is a US keyboard at first. To try another layout, in a terminal:
+
+  $ setxkbmap de
+
+To keep it for everybody, change "us" in this file:
+
+  # nano /etc/X11/xorg.conf.d/20-keyboard.conf
+
+/usr/share/X11/xkb/rules/base.lst lists all layouts.
+
+
+HOW IT LOOKS
+
+The menu has themes in "Settings". IceWM remembers your choice in
+~/.icewm/theme. For your own picture in the background, a PNG or JPEG:
+
+  $ mkdir -p ~/.icewm
+  $ nano ~/.icewm/prefoverride
+
+  DesktopBackgroundImage="/home/anna/picture.jpg"
+  DesktopBackgroundScaled=1
+
+Log out and start the desktop again to see it.
+
+
+YOUR OWN SETTINGS
+
+Files in ~/.icewm take the place of those for everybody:
+
+  preferences   settings; /usr/share/icewm/preferences explains them
+  menu          the menu; copy /usr/share/icewm/menu and change it
+  toolbar       the buttons in the taskbar; the same
+  keys          keys that start programs; the same
+  startup       a script that runs at the start, for example with
+                "xterm &" in it. Make it executable: "chmod +x".
+
+A bigger font in new terminals:
+
+  $ echo "XTerm*faceSize: 14" >> ~/.Xdefaults
+
+startx runs ~/.xinitrc if there is one, and /etc/X11/xinit/xinitrc if
+not. When that script ends, so does the desktop.
+
+
+THE RESOLUTION
+
+The bootloader sets it, and Xorg cannot change it. Without a setting,
+it takes what the screen prefers. For another one, add a line to the
+entry in /boot/limine.conf and restart:
+
+  resolution: 1920x1080x32
+
+
+WHAT IT CANNOT DO
+
+There is no 3D (OpenGL), and the processor draws everything, so very
+large screens can feel slow. This works with every graphics card. There
+is no web browser yet, and no sound.
+
+
+IF IT DOES NOT START
+
+  $ grep EE /var/log/Xorg.0.log
+
+This shows the errors of Xorg. "Unable to find a valid framebuffer
+device" and "Screen 0 deleted" are normal, and so are the warnings of
+xkbcomp on the console.
+
+  "no screens found"
+      The kernel has no screen: "ls /dev/fb0" finds nothing.
+
+  "Server is already active for display 0"
+      It runs on another console; try Alt+F1 to Alt+F6. If it does not:
+      # rm /tmp/.X0-lock
+
+  The keyboard or the mouse does nothing
+      "cat /proc/bus/input/devices" shows what the kernel has found.

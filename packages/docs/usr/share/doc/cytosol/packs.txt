@@ -38,7 +38,7 @@ Everything is downloaded and checked before the first file is changed.
 If the network fails, the system stays as it was.
 
 Without a network, use the large image: mount its stick, or copy the
-packages to your disk while you install. This takes about 30 MB:
+packages to your disk while you install. This takes about 40 MB:
 
   # cp -r /packages /mnt/root/
 
