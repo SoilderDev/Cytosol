@@ -23,7 +23,7 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 | [nano](https://www.nano-editor.org) | 9.4 | A simple text editor |
 | [Limine](https://github.com/limine-bootloader/limine) | 10.6.6 | The bootloader |
 | [musl](https://musl.libc.org) | 1.2.6 | The C library, with headers for `tcc` |
-| [BusyBox](https://busybox.net) | 1.35.0 | Everything still missing, such as `init`, `mount`, `ps`, `grep` and `vi` |
+| [BusyBox](https://busybox.net) | 1.35.0 | Everything still missing, such as `init`, `mount`, `ps`, `grep`, `vi`, `ip`, `ping` and `wget` |
 
 ## Building
 
@@ -71,6 +71,16 @@ The image runs from memory. It does not touch your disks unless you [install it]
 `lsblk` lists them, and `lsblk -f` shows what is on them. The stick you booted from is one of them, too. `root` can write to disks, so use `mount -o ro /dev/sda1 /mnt` if you only want to look at your files. ext2, ext3, ext4, exFAT, FAT and CDs work. Sticks and SATA disks can be plugged in at any time; call `umount` before you pull one out.
 
 Mice are in `/dev/input/mice`.
+
+## The network
+
+Cytosol has IPv4 and IPv6. At boot, each network card asks for an address with DHCP, and makes its own for IPv6. `/etc/network.conf` can set fixed addresses instead, and `guide network` shows [how to use it](packages/docs/usr/share/doc/cytosol/network.txt).
+
+The only driver so far is for the virtio network card of virtual machines, so **there is no network on real computers yet**. `make run` starts QEMU with this card. To reach a server in Cytosol from your computer, let it pass on a port:
+
+```sh
+make run HOSTFWD=tcp::8080-:80        # http://localhost:8080 leads to port 80
+```
 
 ## Installing
 

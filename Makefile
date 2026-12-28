@@ -76,10 +76,12 @@ $(ISO): kernel root
 		--efi-boot limine-uefi-cd.bin -efi-boot-part --efi-boot-image \
 		$(BUILD)/iso -o $@ >$(BUILD)/logs/iso.log 2>&1 || { cat $(BUILD)/logs/iso.log; exit 1; }
 
-# QEMUFLAGS="..." adds options
+# QEMUFLAGS="..." adds options. HOSTFWD=tcp::8080-:80 leads port 8080 here to port 80 there.
+comma = ,
 run: $(ISO)
 	qemu-system-x86_64 -machine q35 -accel kvm -accel tcg -cpu max -m 1G -smp 4 \
-		-debugcon file:$(BUILD)/kernel.log -cdrom $(ISO) -boot d $(QEMUFLAGS)
+		-debugcon file:$(BUILD)/kernel.log -cdrom $(ISO) -boot d \
+		-nic user,model=virtio-net-pci$(if $(HOSTFWD),$(comma)hostfwd=$(HOSTFWD)) $(QEMUFLAGS)
 
 clean:
 	@rm -rf $(OUT) $(ROOT) $(BUILD)/iso $(BUILD)/apps $(BUILD)/packages $(BUILD)/stage
