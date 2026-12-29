@@ -10,12 +10,11 @@
 #include "packs.h"
 
 static void print(const char *format, va_list args) {
-    fflush(stdout);
-    flockfile(stderr);      // several threads can have something to say
+    progress_hold();        // several threads can have something to say
     fputs("packs: ", stderr);
     vfprintf(stderr, format, args);
     fputc('\n', stderr);
-    funlockfile(stderr);
+    progress_release();
 }
 
 void error(const char *format, ...) {

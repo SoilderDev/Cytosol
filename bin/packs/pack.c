@@ -230,13 +230,14 @@ static void forget_entries(struct pack *pack) {
 }
 
 // With a limit, only as much of it
-static bool unpack(struct pack *pack, const uint8_t *data, size_t size, size_t limit, bool *complete) {
+static bool unpack(struct pack *pack, const uint8_t *data, size_t size, size_t limit, bool *complete,
+                   struct bar *bar) {
     size_t length = size;
 
     *complete = !limit;
 
     if (size > 2 && data[0] == 0x1F && data[1] == 0x8B) {
-        pack->contents = gunzip(data, size, limit, &length, complete);
+        pack->contents = gunzip(data, size, limit, &length, complete, bar);
     } else {
         length = limit && limit < size ? limit : size;
         pack->contents = resize(NULL, length + 1);
@@ -246,7 +247,8 @@ static bool unpack(struct pack *pack, const uint8_t *data, size_t size, size_t l
     return pack->contents && read_tar(pack, length, *complete);
 }
 
-static bool open_archive(struct pack *pack, const uint8_t *memory, size_t size, bool only_manifest) {
+static bool open_archive(struct pack *pack, const uint8_t *memory, size_t size, bool only_manifest,
+                         struct bar *bar) {
     size_t limit = only_manifest ? START_SIZE : 0;
     bool good, complete;
 
@@ -260,7 +262,7 @@ static bool open_archive(struct pack *pack, const uint8_t *memory, size_t size, 
             return false;
         }
 
-        good = unpack(pack, data, size, limit, &complete);
+        good = unpack(pack, data, size, limit, &complete, bar);
         free(file);
 
         if (!limit || (good && find_entry(pack, "manifest"))) break;
@@ -278,14 +280,15 @@ static bool open_archive(struct pack *pack, const uint8_t *memory, size_t size, 
 // Both kinds ------------------------------------------------------------------
 
 // Folders can also have archives of other kinds, so these are no errors with `only_manifest`
-static struct pack *open_pack(const char *path, const uint8_t *data, size_t size, bool only_manifest) {
+static struct pack *open_pack(const char *path, const uint8_t *data, size_t size, bool only_manifest,
+                              struct bar *bar) {
     struct pack *pack = allocate(sizeof(*pack));
     struct pack_item item;
 
     pack->path = copy_text(path);
     pack->is_archive = data || !is_folder(path);
 
-    if (pack->is_archive && !open_archive(pack, data, size, only_manifest)) {
+    if (pack->is_archive && !open_archive(pack, data, size, only_manifest, bar)) {
         pack_close(pack);
         return NULL;
     }
@@ -315,12 +318,12 @@ static struct pack *open_pack(const char *path, const uint8_t *data, size_t size
     return pack;
 }
 
-struct pack *pack_open(const struct index_entry *entry) {
-    return open_pack(entry->path, entry->data, entry->size, false);
+struct pack *pack_open(const struct index_entry *entry, struct bar *bar) {
+    return open_pack(entry->path, entry->data, entry->size, false, bar);
 }
 
 struct pack *pack_peek(const struct index_entry *entry) {
-    return open_pack(entry->path, entry->data, entry->size, true);
+    return open_pack(entry->path, entry->data, entry->size, true, NULL);
 }
 
 void pack_close(struct pack *pack) {
@@ -391,7 +394,7 @@ static bool add_entry(struct pack_index *index, struct pack *pack) {
 }
 
 bool index_pack(struct pack_index *index, const char *path) {
-    return add_entry(index, open_pack(path, NULL, 0, true));
+    return add_entry(index, open_pack(path, NULL, 0, true, NULL));
 }
 
 struct search
@@ -405,7 +408,7 @@ static void open_found(void *context, size_t i) {
     struct search *search = context;
 
     if (is_pack(search->paths[i]))
-        search->packs[i] = open_pack(search->paths[i], NULL, 0, true);
+        search->packs[i] = open_pack(search->paths[i], NULL, 0, true, NULL);
 }
 
 void index_add(struct pack_index *index, const char *folder) {

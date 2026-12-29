@@ -11,6 +11,7 @@
 #define KEY_SIZE 32
 #define SIGNATURE_SIZE 64
 #define MAX_THREADS 16
+#define SIZE_TEXT 32
 
 struct repository
 {
@@ -59,6 +60,15 @@ struct pack_item
     const uint8_t *data;            // of a file; or the target of a link, with a zero at the end
     size_t size;
     void *owned;                    // memory that belongs to it, or NULL
+};
+
+// How far a package is, shown as a line in the terminal
+struct bar
+{
+    char label[600];
+    size_t done, total;             // in bytes, or whatever is counted
+    bool is_download, finished;
+    double start;
 };
 
 struct archive_entry
@@ -129,8 +139,20 @@ uint8_t *read_file(const char *path, size_t limit, size_t *size);   // with a ze
 uint32_t crc32(const void *data, size_t size);
 void config_read(const char *path);
 
+// progress.c: all of it can be used by several threads
+bool progress_visible(void);        // whether there is a terminal
+void progress_hold(void);           // makes room for a message
+void progress_release(void);
+void say(const char *format, ...) __attribute__((format(printf, 1, 2)));    // a line on stdout
+const char *size_text(double size, char out[SIZE_TEXT]);
+void bar_start(struct bar *bar, size_t total, bool is_download, const char *format, ...)
+    __attribute__((format(printf, 4, 5)));  // shows it; 0: `total` is known already
+void bar_add(struct bar *bar, size_t amount);       // the bar can be NULL
+void bar_second_half(struct bar *bar, size_t total);    // begins to count again, from the middle
+void bar_end(struct bar *bar, bool good);           // removes it, or leaves the full one there
+
 // inflate.c: unpacks gzip. With a limit, it may stop when it has that much.
-uint8_t *gunzip(const uint8_t *data, size_t size, size_t limit, size_t *result, bool *complete);
+uint8_t *gunzip(const uint8_t *data, size_t size, size_t limit, size_t *result, bool *complete, struct bar *bar);
 
 // manifest.c
 bool manifest_parse(struct pack_manifest *manifest, char *text, const char *origin);
@@ -140,7 +162,7 @@ bool has_target(const struct pack_manifest *manifest, const char *target);
 
 // pack.c
 bool is_pack(const char *path);
-struct pack *pack_open(const struct index_entry *entry);
+struct pack *pack_open(const struct index_entry *entry, struct bar *bar);    // counts the bytes of the archive
 struct pack *pack_peek(const struct index_entry *entry);    // may leave out what is behind the manifest
 void pack_close(struct pack *pack);
 bool pack_read(struct pack *pack, const char *name, struct pack_item *item);
@@ -162,7 +184,7 @@ bool remote_get(struct index_entry **entries, size_t count);    // downloads and
 
 // root.c: paths of the system that is changed. Links in it cannot lead out of it.
 bool root_path(const char *path, bool create, char *out, size_t size);
-bool root_write(const char *path, const struct pack_item *item, bool fresh);
+bool root_write(const char *path, const struct pack_item *item, bool fresh, struct bar *bar);
 void root_remove(const char *path);
 
 // installed.c

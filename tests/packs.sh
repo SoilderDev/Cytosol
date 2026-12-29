@@ -13,7 +13,7 @@ R=$T/root
 failed=0 count=0
 
 ok() { count=$((count + 1)); eval "$1" || { echo "FAILED (line ${BASH_LINENO[0]}): $1"; failed=$((failed + 1)); }; }
-packs() { ./packs -r "$R" -p "$T/repo" "$@" >out 2>&1; local code=$?; ! grep -q "Sanitizer\|runtime error" out || { cat out; failed=$((failed + 1)); }; return $code; }
+packs() { ./packs -R "$R" -p "$T/repo" "$@" >out 2>&1; local code=$?; ! grep -q "Sanitizer\|runtime error" out || { cat out; failed=$((failed + 1)); }; return $code; }
 # pack NAME VERSION NUMBER DEPENDS [SOURCE>TARGET...] : a manifest for the folder src/NAME
 pack() { local d=src/$1; mkdir -p "$d"; { printf 'name=%s\nversion=%s\nintversion=%s\n' "$1" "$2" "$3"; [ -z "$4" ] || echo "depends=$4"; echo files=; shift 4; printf '%s\n' "$@"; } >"$d/manifest"; }
 fresh() { rm -rf "$R" src repo; mkdir -p "$R" src repo; }
@@ -140,7 +140,7 @@ public=$(newkey key); other=$(newkey other)
 conf() { printf 'package_path=%s\n' "$T/repo" >packs.conf; printf 'repository=%s\n' "$@" >>packs.conf; }
 conf "$url/r $public"
 publish() { sh "$scripts/repository.sh" "${KEY:-key}" packs.conf web/r store/*.tar.gz; }
-net() { : >log; ./packs -r "$R" "$@" >out 2>&1; local code=$?; ! grep -q "Sanitizer\|runtime error" out || { cat out; failed=$((failed + 1)); }; return $code; }
+net() { : >log; ./packs -R "$R" "$@" >out 2>&1; local code=$?; ! grep -q "Sanitizer\|runtime error" out || { cat out; failed=$((failed + 1)); }; return $code; }
 store() { for n in "$@"; do tar -C src/$n -czf store/$n.tar.gz $(ls src/$n); done; }
 pack a 1.0 100 "b c" "f>/bin/a" "s>/etc/a"; pack b 1.0 100 "" "f>/bin/b"; pack c 1.0 100 a "f>/bin/c"
 for n in a b c; do echo $n >src/$n/f; done; echo s >src/a/s; store a b c; cp store/c.tar.gz repo
@@ -203,7 +203,27 @@ rm web/r/m7*; ok '! net install m30 && [ "$(grep -c "nothing was changed" out)" 
 ok '! ./packs install a >out 2>&1 && grep -q "only root" out && [ "$(wc -l <out)" -le 2 ]'
 ok './packs list >out 2>&1; ! grep -q "only root" out'
 mkdir locked; chmod 555 locked
-ok '! ./packs -r locked remove a >out 2>&1 && grep -q "only root" out && ! ./packs strap locked >out 2>&1 && grep -q "only root" out'
+ok '! ./packs -R locked remove a >out 2>&1 && grep -q "only root" out && ! ./packs strap locked >out 2>&1 && grep -q "only root" out'
+
+# Short commands, options at any place, and one command at a time
+again; rm -f repo/*
+ok 'net -i a && [ -e $R/bin/c ] && net -l && grep -q "^a " out && net -F a && grep -qx /bin/a out && net -a && net -u'
+ok '! net -r a && net -rf a && [ ! -e $R/bin/a ] && net install a --force && net remove a b c'
+ok '! net -ir a && grep -q "one command" out && ! net -i && ! net --nope && ! net nope a'
+ok '! net -r /mnt/root update && grep -q "use -R" out'
+
+# In a terminal, each package has a bar while it is downloaded and installed
+if script -qc true /dev/null >/dev/null 2>&1; then
+    term() { script -qec "stty cols ${COLS:-80} rows ${ROWS:-24}; TERM=linux ./packs -R $R $*" /dev/null </dev/null | tr -d '\r' >out; return ${PIPESTATUS[0]}; }
+    bars() { grep "\[.*#.*\] 100%" out | grep -o "$1" | sort -u | wc -l; }
+    ok 'term -i a && [ $(bars "[abc] 1[0-9.]*  *[0-9.]* K\?B ") = 3 ] && [ $(bars "(./3) installing [abc]") = 3 ] && ! grep -q "Sanitizer\|runtime error" out'
+    ok 'term -r a b c && [ $(bars "(./3) removing [abc]") = 3 ] && [ ! -e $R/bin/a ]'
+    for size in "20 3" "50 5" "300 60"; do ok "COLS=${size% *} ROWS=${size#* } term -i a && ! grep -q Sanitizer out && term -r a b c"; done
+    # The last column has to stay free, as some terminals begin a new line there
+    ok 'term -i a && [ "$(sed "s/\x1b\[[0-9]*[A-Za-z]//g" out | grep "\] *[0-9]*%" | awk "{print length}" | sort -u)" = 79 ] && term -r a b c'
+    printf X | dd of=web/r/$bad bs=1 seek=50 conv=notrunc status=none; ok '! term -i a && grep -q "nothing was changed" out && [ ! -e $R/bin/a ]'
+    ok 'net list; TERM=linux net list; ! grep -q "$(printf "\\033")" out'
+fi
 
 # Several repositories, of which one does not answer
 again; conf "http://127.0.0.1:1/x $public" "$url/r $public"

@@ -6,7 +6,7 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 
 | Program | Version | |
 |---|---|---|
-| [packs](#packages) | 1.2.0 | The package manager |
+| [packs](#packages) | 1.3.0 | The package manager |
 | [Bash](https://www.gnu.org/software/bash/) | 5.3 | The shell, also as `sh` |
 | [GNU coreutils](https://www.gnu.org/software/coreutils/) | 9.13 | `ls`, `cp`, `sort` and so on |
 | [GNU binutils](https://www.gnu.org/software/binutils/) | 2.46.1 | `as`, `ld`, `objdump`, `readelf` and so on |
@@ -148,6 +148,8 @@ packs install ./hello.tar.gz
 packs update                # everything that is newer there
 packs remove htop
 ```
+
+The commands also have short forms: `-i` installs, `-r` removes, `-u` updates, `-l` lists.
 
 `guide packs` shows [its manual](packages/docs/usr/share/doc/cytosol/packs.txt), which also explains how to make a package and how to update an installed system.
 

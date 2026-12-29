@@ -7,7 +7,7 @@ PACKAGES = base busybox nucleus docs $(PORTS) $(APPS)
 PACKAGES_DONE = $(foreach package,$(PACKAGES),$(BUILD)/packages/.$(package))
 
 # Versions of the ports are in ports.mk
-CYTOSOL_VERSION = 1.6.0
+CYTOSOL_VERSION = 1.6.1
 VERSION_base = $(CYTOSOL_VERSION)
 VERSION_docs = $(CYTOSOL_VERSION)
 VERSION_busybox = 1.35.0

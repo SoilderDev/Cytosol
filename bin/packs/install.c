@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include "packs.h"
@@ -58,7 +59,8 @@ static bool is_same(const char *path, const struct stat *st, const struct pack_i
 }
 
 // Everything that could be in the way, before the first file is changed
-static bool check_file(struct pack *pack, size_t i, const struct installed *old, const struct plan *plan) {
+static bool check_file(struct pack *pack, size_t i, const struct installed *old, const struct plan *plan,
+                       size_t *size) {
     const char *target = pack->manifest.targets[i], *name = pack->manifest.name;
     struct installed *owner = installed_owner(target);
     struct pack_item item;
@@ -72,6 +74,8 @@ static bool check_file(struct pack *pack, size_t i, const struct installed *old,
     }
 
     if (S_ISDIR(item.mode)) return true;    // can belong to several packages
+
+    *size += item.size;
 
     if (owner && owner != old && !gives_away(plan, owner, target)) {
         error("%s: %s belongs to %s", name, target, owner->manifest.name);
@@ -108,7 +112,7 @@ static bool write_setting(const char *target, const struct pack_item *item, cons
         return false;
     }
 
-    if (lstat(real, &st)) return root_write(target, item, true);
+    if (lstat(real, &st)) return root_write(target, item, true, NULL);
 
     uint8_t *data = S_ISREG(st.st_mode) ? read_file(real, 0, &size) : NULL;
     uint32_t now = data ? crc32(data, size) : 0;
@@ -117,17 +121,17 @@ static bool write_setting(const char *target, const struct pack_item *item, cons
     free(data);
 
     if (readable && now == sum) return true;
-    if (readable && had_before && now == before) return root_write(target, item, false);
+    if (readable && had_before && now == before) return root_write(target, item, false, NULL);
     if (had_before && before == sum) return true;       // only the user has changed it
 
     char *beside = resize(NULL, strlen(target) + 5);
 
     sprintf(beside, "%s.new", target);
 
-    bool good = root_write(beside, item, true);
+    bool good = root_write(beside, item, true, NULL);
 
     if (good)
-        printf("  %s%s was changed and stays; the new version is %s.new\n", root, target, target);
+        say("  %s%s was changed and stays; the new version is %s.new", root, target, target);
 
     free(beside);
 
@@ -151,7 +155,7 @@ static void remove_target(const struct installed *pack, const char *target) {
         free(data);
 
         if (changed) {
-            printf("  %s%s was changed and stays\n", root, target);
+            say("  %s%s was changed and stays", root, target);
             return;
         }
     }
@@ -175,6 +179,7 @@ static void remove_target(const struct installed *pack, const char *target) {
 struct writing
 {
     struct pack *pack;
+    struct bar *bar;
     size_t *files;                  // numbers in the manifest
     size_t count;
     bool fresh, failed;
@@ -189,7 +194,7 @@ static void write_file(void *context, size_t i) {
     if (__atomic_load_n(&writing->failed, __ATOMIC_RELAXED)) return;
 
     bool good = pack_read(writing->pack, manifest->files[file], &item) &&
-                root_write(manifest->targets[file], &item, writing->fresh);
+                root_write(manifest->targets[file], &item, writing->fresh, writing->bar);
 
     item_free(&item);
 
@@ -199,9 +204,9 @@ static void write_file(void *context, size_t i) {
 
 // Settings, directories and links one after the other, as files can be behind them, and then
 // the files in several threads
-static bool write_files(struct pack *pack, const struct installed *old, struct installed *new) {
+static bool write_files(struct pack *pack, const struct installed *old, struct installed *new, struct bar *bar) {
     const struct pack_manifest *manifest = &pack->manifest;
-    struct writing writing = { .pack = pack, .fresh = !old };
+    struct writing writing = { .pack = pack, .bar = bar, .fresh = !old };
     bool good = true;
 
     writing.files = allocate(manifest->filec * sizeof(*writing.files));
@@ -222,7 +227,7 @@ static bool write_files(struct pack *pack, const struct installed *old, struct i
         else if (S_ISREG(item.mode))
             writing.files[writing.count++] = i;
         else
-            good = root_write(target, &item, !old);
+            good = root_write(target, &item, !old, NULL);
 
         item_free(&item);
     }
@@ -235,14 +240,16 @@ static bool write_files(struct pack *pack, const struct installed *old, struct i
     return good && !writing.failed;
 }
 
-static bool apply(struct pack *pack, const struct plan *plan) {
+static bool apply(struct pack *pack, const struct plan *plan, struct bar *bar) {
     struct installed *old = installed_find(pack->manifest.name), new = { 0 };
     bool good = true;
+    size_t size = 0;
 
     for (size_t i = 0; i < pack->manifest.filec; i++)
-        good = check_file(pack, i, old, plan) && good;
+        good = check_file(pack, i, old, plan, &size) && good;
 
-    good = good && write_files(pack, old, &new);
+    bar_second_half(bar, size);
+    good = good && write_files(pack, old, &new, bar);
 
     if (good) {
         // Before the new manifest replaces the old one
@@ -251,7 +258,10 @@ static bool apply(struct pack *pack, const struct plan *plan) {
                 remove_target(old, old->manifest.targets[i]);
         }
 
-        if (old)
+        // With a terminal, its line says so
+        if (progress_visible())
+            ;
+        else if (old)
             printf("updated %s %s to %s\n", old->manifest.name, old->manifest.version, pack->manifest.version);
         else
             printf("installed %s %s\n", pack->manifest.name, pack->manifest.version);
@@ -354,7 +364,7 @@ static bool find_packages(struct plan *plan, char **names, size_t count, size_t 
         found[i] = plan->index.count;
 
         if (!index_pack(&plan->index, names[i])) {
-            pack_close(pack_open(&(struct index_entry) { .path = names[i] }));     // says why
+            pack_close(pack_open(&(struct index_entry) { .path = names[i] }, NULL));     // says why
             return false;
         }
 
@@ -424,6 +434,7 @@ struct queue
     {
         struct pack *pack;
         size_t size;
+        struct bar bar;
         bool ready;
     } *steps;
     size_t next;                    // which nobody has begun to unpack
@@ -433,13 +444,12 @@ struct queue
     pthread_cond_t changed;
 };
 
-static size_t estimate(const struct index_entry *entry) {
+static size_t archive_size(const struct index_entry *entry) {
     struct stat st;
 
-    if (entry->is_remote) return 4 * entry->size;
+    if (entry->is_remote) return entry->size;
 
-    // Folders are read file by file
-    return stat(entry->path, &st) || !S_ISREG(st.st_mode) ? 0 : 4 * (size_t)st.st_size;
+    return stat(entry->path, &st) || !S_ISREG(st.st_mode) ? 0 : (size_t)st.st_size;
 }
 
 // Unpacks the next one. Returns false if there is none. The lock is held before and after.
@@ -452,7 +462,7 @@ static bool unpack_next(struct queue *queue) {
     queue->ahead += step->size;
     pthread_mutex_unlock(&queue->lock);
 
-    struct pack *pack = pack_open(entry);
+    struct pack *pack = pack_open(entry, &step->bar);
 
     // The archive is not needed any more
     free(entry->data);
@@ -482,6 +492,20 @@ static void *unpack_ahead(void *argument) {
     return NULL;
 }
 
+static void show_step(const struct plan *plan, size_t i, struct bar *bar) {
+    const struct pack_manifest *manifest = &plan->index.entries[plan->steps[i]].manifest;
+    const struct installed *old = installed_find(manifest->name);
+
+    if (!old)
+        bar_start(bar, 0, false, "(%zu/%zu) installing %s %s", i + 1, plan->count, manifest->name, manifest->version);
+    else if (old->manifest.intversion == manifest->intversion)
+        bar_start(bar, 0, false, "(%zu/%zu) reinstalling %s %s", i + 1, plan->count, manifest->name,
+                  manifest->version);
+    else
+        bar_start(bar, 0, false, "(%zu/%zu) updating %s %s to %s", i + 1, plan->count, manifest->name,
+                  old->manifest.version, manifest->version);
+}
+
 static bool apply_all(struct plan *plan) {
     struct queue queue = { .plan = plan, .lock = PTHREAD_MUTEX_INITIALIZER, .changed = PTHREAD_COND_INITIALIZER };
     pthread_t threads[MAX_THREADS];
@@ -490,8 +514,13 @@ static bool apply_all(struct plan *plan) {
 
     queue.steps = allocate(plan->count * sizeof(*queue.steps));
 
-    for (size_t i = 0; i < plan->count; i++)
-        queue.steps[i].size = estimate(&plan->index.entries[plan->steps[i]]);
+    // Folders have no size, as they are read file by file
+    for (size_t i = 0; i < plan->count; i++) {
+        size_t size = archive_size(&plan->index.entries[plan->steps[i]]);
+
+        queue.steps[i].size = 4 * size;
+        queue.steps[i].bar.total = 2 * size;    // unpacking is the first half
+    }
 
     while (threadc < wanted && threadc < MAX_THREADS && start_thread(&threads[threadc], unpack_ahead, &queue))
         threadc++;
@@ -499,6 +528,7 @@ static bool apply_all(struct plan *plan) {
     for (size_t i = 0; good && i < plan->count; i++) {
         struct step *step = &queue.steps[i];
 
+        show_step(plan, i, &step->bar);
         pthread_mutex_lock(&queue.lock);
 
         // It can be too large for the limit, or there are no other threads
@@ -510,7 +540,8 @@ static bool apply_all(struct plan *plan) {
 
         pthread_mutex_unlock(&queue.lock);
 
-        good = step->pack && apply(step->pack, plan);
+        good = step->pack && apply(step->pack, plan, &step->bar);
+        bar_end(&step->bar, good);
         pack_close(step->pack);
         step->pack = NULL;
 
@@ -532,11 +563,51 @@ static bool apply_all(struct plan *plan) {
     return good;
 }
 
+// "Packages (2):", and their names in as many lines as they need
+static void show_plan(const struct plan *plan) {
+    struct winsize terminal;
+    size_t columns = ioctl(1, TIOCGWINSZ, &terminal) || !terminal.ws_col ? 80 : terminal.ws_col, size = 0;
+    size_t indent = printf("Packages (%zu):", plan->count), used = indent;
+    char text[SIZE_TEXT];
+
+    for (size_t i = 0; i < plan->count; i++) {
+        const struct index_entry *entry = &plan->index.entries[plan->steps[i]];
+        size_t length = strlen(entry->manifest.name) + strlen(entry->manifest.version) + 3;
+
+        if (used > indent && used + length >= columns)
+            used = printf("\n%*s", (int)indent, "") - 1;
+
+        used += printf("  %s %s", entry->manifest.name, entry->manifest.version);
+        size += entry->is_remote ? entry->size : 0;
+    }
+
+    putchar('\n');
+
+    if (size)
+        printf("Download: %s\n", size_text(size, text));
+
+    putchar('\n');
+}
+
+// The system can still have much in memory that is not on the disk yet
+static void finish(void) {
+    if (geteuid()) return;
+
+    if (progress_visible())
+        say("Waiting for the disk...");
+
+    sync();
+}
+
 static int run(struct plan *plan) {
+    if (!plan->count) return 0;
+
+    if (progress_visible())
+        show_plan(plan);
+
     bool good = get_remote(plan) && apply_all(plan);
 
-    if (!geteuid())
-        sync();
+    finish();
 
     return !good;
 }
@@ -677,7 +748,12 @@ int command_remove(char **names, size_t count) {
 
     for (size_t i = 0; i < count; i++) {
         if (!installed_find(names[i])) {
-            error("%s is not installed", names[i]);
+            // This is what -r was for in the past
+            if (strchr(names[i], '/'))
+                error("%s is no name of a package; to change the system in a directory, use -R", names[i]);
+            else
+                error("%s is not installed", names[i]);
+
             good = false;
         }
     }
@@ -702,24 +778,32 @@ int command_remove(char **names, size_t count) {
 
         if (!pack) continue;    // named twice
 
+        struct bar bar = { 0 };
+
+        bar_start(&bar, 2 * pack->manifest.filec, false, "(%zu/%zu) removing %s %s", i + 1, count, names[i],
+                  pack->manifest.version);
+
         // The contents of a directory before the directory
-        for (size_t j = pack->manifest.filec; j-- > 0;)
+        for (size_t j = pack->manifest.filec; j-- > 0; bar_add(&bar, 1))
             remove_target(pack, pack->manifest.targets[j]);
 
         // Again, if the manifest does not name them in that order
-        for (size_t j = pack->manifest.filec; j-- > 0;) {
+        for (size_t j = pack->manifest.filec; j-- > 0; bar_add(&bar, 1)) {
             uint32_t sum;
 
             if (!installed_checksum(pack, pack->manifest.targets[j], &sum))
                 remove_target(pack, pack->manifest.targets[j]);
         }
 
-        printf("removed %s %s\n", names[i], pack->manifest.version);
+        bar_end(&bar, true);
+
+        if (!progress_visible())
+            printf("removed %s %s\n", names[i], pack->manifest.version);
+
         installed_forget(names[i]);
     }
 
-    if (!geteuid())
-        sync();
+    finish();
 
     return 0;
 }

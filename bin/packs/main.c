@@ -15,29 +15,47 @@ struct packs_config config;
 struct options options;
 const char *root = "";
 
+static const struct option long_options[] = {
+    { "install", no_argument, NULL, 'i' },
+    { "remove", no_argument, NULL, 'r' },
+    { "update", no_argument, NULL, 'u' },
+    { "strap", no_argument, NULL, 's' },
+    { "list", no_argument, NULL, 'l' },
+    { "available", no_argument, NULL, 'a' },
+    { "files", no_argument, NULL, 'F' },
+    { "root", required_argument, NULL, 'R' },
+    { "packages", required_argument, NULL, 'p' },
+    { "offline", no_argument, NULL, 'o' },
+    { "force", no_argument, NULL, 'f' },
+    { "help", no_argument, NULL, 'h' },
+    { NULL, 0, NULL, 0 }
+};
+
+#define COMMANDS 7      // the first ones; they can also be written without "--"
+
 static void usage(FILE *out) {
-    fputs("Usage: packs [OPTIONS] COMMAND\n"
+    fputs("Usage: packs COMMAND [OPTIONS]\n"
           "\n"
-          "  install PACKAGE...              installs packages, and what they need\n"
-          "  remove NAME...                  removes them; changed settings in /etc stay\n"
-          "  update                          updates everything\n"
-          "  update FOLDER                   updates everything from the packages in a folder\n"
-          "  update PACKAGE...               updates only these\n"
-          "  strap DIRECTORY [PACKAGE...]    installs packs and these packages as a new system\n"
+          "  -i, install PACKAGE...              installs packages, and what they need\n"
+          "  -r, remove NAME...                  removes them; changed settings in /etc stay\n"
+          "  -u, update                          updates everything\n"
+          "      update FOLDER                   updates everything from the packages in a folder\n"
+          "      update PACKAGE...               updates only these\n"
+          "  -s, strap DIRECTORY [PACKAGE...]    installs packs and these packages as a new system\n"
           "\n"
-          "  list                            what is installed\n"
-          "  available                       what can be installed\n"
-          "  files NAME                      the files of an installed package\n"
+          "  -l, list                            what is installed\n"
+          "  -a, available                       what can be installed\n"
+          "  -F, files NAME                      the files of an installed package\n"
           "\n"
           "Packages are looked up by their name in /packages, and then on the internet.\n"
           "A PACKAGE is a name, a folder with a manifest, or an archive of one (.tar, .tar.gz).\n"
           "\n"
-          "  -r DIRECTORY    change the system in this directory instead of the running one\n"
-          "  -p FOLDER       look for packages only in this folder\n"
-          "  -o              offline: do not use the internet\n"
-          "  -f              replace files that belong to no package, install again, and\n"
-          "                  remove what others need\n"
-          "  -h              this help\n", out);
+          "  -f, --force               replace files that belong to no package, install again,\n"
+          "                            and remove what others need\n"
+          "  -o, --offline             do not use the internet\n"
+          "  -p, --packages FOLDER     look for packages only in this folder\n"
+          "  -R, --root DIRECTORY      change the system in this directory, not the running one\n"
+          "  -h, --help                this help\n", out);
 }
 
 // Better now than with the first file that cannot be written. A directory for another system
@@ -118,14 +136,15 @@ static int command_files(const char *name) {
 }
 
 int main(int argc, char **argv) {
-    char **all = argv;
-    int option;
+    char *all[argc + 1];        // getopt changes the order
+    int option, command = 0;
 
+    memcpy(all, argv, sizeof(all));
     umask(022);
 
-    while ((option = getopt(argc, argv, "r:p:ofh")) != -1) {
+    while ((option = getopt_long(argc, argv, "iruslaFR:p:ofh", long_options, NULL)) != -1) {
         switch (option) {
-        case 'r':
+        case 'R':
             root = realpath(optarg, NULL);
 
             if (!root)
@@ -137,33 +156,43 @@ int main(int argc, char **argv) {
         case 'o': options.offline = true; break;
         case 'f': options.force = true; break;
         case 'h': usage(stdout); return 0;
-        default: usage(stderr); return 2;
+        case '?': usage(stderr); return 2;
+        default:
+            if (command && command != option)
+                die("only one command at a time; \"packs -h\" shows them");
+
+            command = option;
         }
     }
 
     argv += optind;
     argc -= optind;
+
+    for (size_t i = 0; !command && argc && i < COMMANDS; i++) {
+        if (strcmp(argv[0], long_options[i].name)) continue;
+
+        command = long_options[i].val;
+        argv++;
+        argc--;
+        break;
+    }
+
     config_read(CONFIG_FILE);
 
-    const char *command = argc ? *argv++ : "";
-
-    argc--;
-
-    bool changes = !strcmp(command, "update") || (argc > 0 && (!strcmp(command, "install") ||
-                   !strcmp(command, "remove")));
-
-    if (changes)
+    if (command == 'u' || (argc && (command == 'i' || command == 'r')))
         check_rights(root, all);
-    else if (!strcmp(command, "strap") && argc > 0 && !access(argv[0], F_OK))
+    else if (command == 's' && argc && !access(argv[0], F_OK))
         check_rights(argv[0], all);
 
-    if (!strcmp(command, "install") && argc > 0) return command_install(argv, argc);
-    if (!strcmp(command, "remove") && argc > 0) return command_remove(argv, argc);
-    if (!strcmp(command, "update")) return command_update(argv, argc);
-    if (!strcmp(command, "strap") && argc > 0) return command_strap(argv[0], argv + 1, argc - 1);
-    if (!strcmp(command, "list") && !argc) return command_list();
-    if (!strcmp(command, "available") && !argc) return command_available();
-    if (!strcmp(command, "files") && argc == 1) return command_files(*argv);
+    switch (command) {
+    case 'i': if (argc) return command_install(argv, argc); break;
+    case 'r': if (argc) return command_remove(argv, argc); break;
+    case 'u': return command_update(argv, argc);
+    case 's': if (argc) return command_strap(argv[0], argv + 1, argc - 1); break;
+    case 'l': if (!argc) return command_list(); break;
+    case 'a': if (!argc) return command_available(); break;
+    case 'F': if (argc == 1) return command_files(*argv); break;
+    }
 
     usage(stderr);
 

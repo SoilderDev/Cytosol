@@ -8,6 +8,8 @@
 #include <unistd.h>
 #include "packs.h"
 
+#define WRITE_SIZE (1024 * 1024)     // at once, so that the progress moves in large files
+
 #define MAX_LINKS 40
 
 // Where a path of the other system is for us. Its links count from its own root, so that
@@ -105,15 +107,16 @@ static bool set_attributes(const char *path, mode_t mode, bool link) {
     return link || !chmod(path, mode & 07777) || errno == EPERM;
 }
 
-static bool write_all(int fd, const uint8_t *data, size_t size) {
+static bool write_all(int fd, const uint8_t *data, size_t size, struct bar *bar) {
     while (size) {
-        ssize_t written = write(fd, data, size);
+        ssize_t written = write(fd, data, size < WRITE_SIZE ? size : WRITE_SIZE);
 
         if (written < 0 && errno == EINTR) continue;
         if (written <= 0) return false;
 
         data += written;
         size -= written;
+        bar_add(bar, written);
     }
 
     return true;
@@ -137,7 +140,7 @@ static bool write_directory(const char *path, const struct pack_item *item, bool
 
 // Replaces a file in one step: whoever uses it at the moment keeps the old one, and after a
 // crash there is one of both, but no half of one
-static bool write_item(const char *path, const struct pack_item *item) {
+static bool write_item(const char *path, const struct pack_item *item, struct bar *bar) {
     char *temporary = resize(NULL, strlen(path) + 12);
     bool good, link = S_ISLNK(item->mode);
 
@@ -149,7 +152,7 @@ static bool write_item(const char *path, const struct pack_item *item) {
     } else {
         int fd = open(temporary, O_WRONLY | O_CREAT | O_EXCL, 0600);
 
-        good = fd >= 0 && write_all(fd, item->data, item->size);
+        good = fd >= 0 && write_all(fd, item->data, item->size, bar);
 
         if (fd >= 0 && close(fd))
             good = false;
@@ -169,10 +172,10 @@ static bool write_item(const char *path, const struct pack_item *item) {
     return good;
 }
 
-bool root_write(const char *path, const struct pack_item *item, bool fresh) {
+bool root_write(const char *path, const struct pack_item *item, bool fresh, struct bar *bar) {
     char real[PATH_MAX];
     bool good = root_path(path, true, real, sizeof(real) - 16) &&
-                (S_ISDIR(item->mode) ? write_directory(real, item, fresh) : write_item(real, item));
+                (S_ISDIR(item->mode) ? write_directory(real, item, fresh) : write_item(real, item, bar));
 
     if (!good)
         error("%s%s: %s", root, path, strerror(errno));

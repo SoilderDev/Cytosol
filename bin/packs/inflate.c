@@ -302,7 +302,7 @@ static const uint8_t *skip_header(const uint8_t *in, const uint8_t *end) {
     return in < end ? in : NULL;
 }
 
-uint8_t *gunzip(const uint8_t *data, size_t size, size_t limit, size_t *result, bool *complete) {
+uint8_t *gunzip(const uint8_t *data, size_t size, size_t limit, size_t *result, bool *complete, struct bar *bar) {
     struct stream s = { .in = skip_header(data, data + size), .end = data + size, .limit = limit };
     bool last = false;
 
@@ -317,6 +317,8 @@ uint8_t *gunzip(const uint8_t *data, size_t size, size_t limit, size_t *result, 
     }
 
     while (!last && !s.failed && !full(&s)) {
+        const uint8_t *before = s.in;
+
         last = take(&s, 1);
 
         switch (take(&s, 2)) {
@@ -325,6 +327,8 @@ uint8_t *gunzip(const uint8_t *data, size_t size, size_t limit, size_t *result, 
         case 2: unpack_dynamic(&s); break;
         default: s.failed = true;
         }
+
+        bar_add(bar, s.in - before);
     }
 
     *complete = !full(&s);

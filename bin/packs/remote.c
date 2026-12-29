@@ -52,35 +52,16 @@ static void print_reason(const char *url, FILE *messages) {
     error("%s: %s", url, reason && *reason ? reason : "the download has failed");
 }
 
-// Of all downloads together
+// Several at the same time
 struct downloads
 {
     struct index_entry **entries;
-    size_t count, size, now, shown;
+    struct bar *bars;
     bool failed;
-    pthread_mutex_t lock;
 };
 
-static void show_progress(struct downloads *all, size_t more) {
-    if (!all || !isatty(1)) return;
-
-    pthread_mutex_lock(&all->lock);
-    all->now += more;
-
-    size_t percent = all->size ? all->now * 100 / all->size : 100;
-
-    if (!more || percent != all->shown) {
-        printf("\rdownloading %zu package%s: %zu of %zu KB, %zu%% ", all->count, all->count == 1 ? "" : "s",
-               all->now / 1024, (all->size + 1023) / 1024, percent);
-        fflush(stdout);
-    }
-
-    all->shown = percent;
-    pthread_mutex_unlock(&all->lock);
-}
-
 // Downloads into memory, but never more than `limit`. It can be one of several at the same time.
-static uint8_t *download(const char *url, size_t limit, size_t *size, struct downloads *all) {
+static uint8_t *download(const char *url, size_t limit, size_t *size, struct downloads *all, struct bar *bar) {
     FILE *messages = tmpfile();
     size_t space = all ? limit + 1 : 65536, used = 0;
     uint8_t *data = resize(NULL, space + 1);
@@ -116,7 +97,7 @@ static uint8_t *download(const char *url, size_t limit, size_t *size, struct dow
 
         if (used > limit || (all && __atomic_load_n(&all->failed, __ATOMIC_RELAXED))) break;
 
-        show_progress(all, count);
+        bar_add(bar, count);
 
         if (used == space)
             data = resize(data, (space *= 2) + 1);
@@ -192,7 +173,7 @@ static bool add_repository(struct pack_index *index, const struct repository *re
     uint8_t signature[SIGNATURE_SIZE];
     char *url = join(repository->url, "index"), *save;
     size_t size, start = 2 * SIGNATURE_SIZE + 1;
-    char *text = (char *)download(url, INDEX_LIMIT, &size, NULL);
+    char *text = (char *)download(url, INDEX_LIMIT, &size, NULL, NULL);
     bool good = text;
 
     if (good && (size < start || text[start - 1] != '\n' || !read_hex(text, signature, SIGNATURE_SIZE))) {
@@ -230,17 +211,20 @@ bool remote_enabled(void) {
 bool remote_add(struct pack_index *index) {
     bool good = true;
 
+    if (remote_enabled() && progress_visible())
+        say("Looking for packages...");
+
     for (size_t i = 0; remote_enabled() && i < config.repositoryc; i++)
         good = add_repository(index, &config.repositories[i]) && good;
 
     return good;
 }
 
-static bool get(struct index_entry *entry, struct downloads *all) {
+static bool get(struct index_entry *entry, struct downloads *all, struct bar *bar) {
     uint8_t hash[HASH_SIZE];
     size_t size = 0;
 
-    entry->data = download(entry->path, entry->size, &size, all);
+    entry->data = download(entry->path, entry->size, &size, all, bar);
 
     if (!entry->data) return false;
 
@@ -255,7 +239,7 @@ static bool get(struct index_entry *entry, struct downloads *all) {
     struct pack *pack = pack_peek(entry);
 
     if (!pack) {
-        pack_close(pack_open(entry));       // says why
+        pack_close(pack_open(entry, NULL));       // says why
         return false;
     }
 
@@ -278,24 +262,34 @@ static bool get(struct index_entry *entry, struct downloads *all) {
 static void get_one(void *context, size_t i) {
     struct downloads *all = context;
 
-    if (!__atomic_load_n(&all->failed, __ATOMIC_RELAXED) && !get(all->entries[i], all))
+    struct index_entry *entry = all->entries[i];
+    struct bar *bar = &all->bars[i];
+
+    if (__atomic_load_n(&all->failed, __ATOMIC_RELAXED)) return;
+
+    bar_start(bar, entry->size, true, "%s %s", entry->manifest.name, entry->manifest.version);
+
+    bool good = get(entry, all, bar);
+
+    if (!good)
         __atomic_store_n(&all->failed, true, __ATOMIC_RELAXED);
+
+    bar_end(bar, good);
 }
 
 bool remote_get(struct index_entry **entries, size_t count) {
-    struct downloads all = { .entries = entries, .count = count, .lock = PTHREAD_MUTEX_INITIALIZER };
+    struct downloads all = { .entries = entries };
 
     if (!count) return true;
 
-    for (size_t i = 0; i < count; i++)
-        all.size += entries[i]->size;
+    all.bars = allocate(count * sizeof(*all.bars));
 
     // Mostly waiting for the network, so the number of processors does not matter
-    show_progress(&all, 0);
     parallel(count, DOWNLOADS, get_one, &all);
+    free(all.bars);
 
-    if (isatty(1))
-        putchar('\n');
+    if (progress_visible() && !all.failed)
+        say("%s", "");
 
     return !all.failed;
 }
