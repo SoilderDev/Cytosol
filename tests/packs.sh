@@ -188,6 +188,23 @@ for change in '1s/1/2/' '/^c/s/ c\./ ..\/c./' '/^c/s/ c\./ \//' '/^c/s/^c/..\/c/
 done
 again; tail -n +2 good/index | sed '/^c/s/^c /e /; s/ c\( \|$\)/ e\1/g' >body; sign; ok 'refused && grep -q "another package" out'
 
+# Many at the same time, in the order of the plan, and one that fails stops the others
+names=$(for i in $(seq 30); do echo m$i; done)
+for n in $names; do
+    pack $n 1 1 "$([ $n = m1 ] || echo m$((${n#m} - 1)))" "f>/bin/$n" "d/e>/usr/share/x/$n/e" "s>/etc/$n"
+    mkdir -p src/$n/d; seq ${n#m}000 >src/$n/f; echo $n | tee src/$n/s >src/$n/d/e; store $n
+done
+ok 'publish >out && net install m30 && [ "$(grep -c "^installed" out)" = 30 ] && [ "$(sed -n 1p out)" = "installed m30 1" ]'
+ok 'for n in $names; do cmp $R/bin/$n src/$n/f && cmp $R/etc/$n src/$n/s && cmp $R/usr/share/x/$n/e src/$n/s || break; done'
+ok 'net remove $names && [ -z "$(ls $R/usr/share 2>/dev/null)" ]'
+rm web/r/m7*; ok '! net install m30 && [ "$(grep -c "nothing was changed" out)" = 1 ] && [ "$(ls $R/bin 2>/dev/null | wc -l)" = 0 ]'
+
+# Only root changes the system, and it says so before anything else
+ok '! ./packs install a >out 2>&1 && grep -q "only root" out && [ "$(wc -l <out)" -le 2 ]'
+ok './packs list >out 2>&1; ! grep -q "only root" out'
+mkdir locked; chmod 555 locked
+ok '! ./packs -r locked remove a >out 2>&1 && grep -q "only root" out && ! ./packs strap locked >out 2>&1 && grep -q "only root" out'
+
 # Several repositories, of which one does not answer
 again; conf "http://127.0.0.1:1/x $public" "$url/r $public"
 ok 'net install a && grep -q "127.0.0.1:1" out && [ -e $R/bin/c ]'

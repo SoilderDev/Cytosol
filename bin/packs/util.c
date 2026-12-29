@@ -1,4 +1,7 @@
+#define _GNU_SOURCE
 #include <errno.h>
+#include <pthread.h>
+#include <sched.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -8,9 +11,11 @@
 
 static void print(const char *format, va_list args) {
     fflush(stdout);
+    flockfile(stderr);      // several threads can have something to say
     fputs("packs: ", stderr);
     vfprintf(stderr, format, args);
     fputc('\n', stderr);
+    funlockfile(stderr);
 }
 
 void error(const char *format, ...) {
@@ -72,7 +77,114 @@ bool contains(char **list, size_t count, const char *text) {
     return false;
 }
 
-uint8_t *read_file(const char *path, size_t *size) {
+// Tables ------------------------------------------------------------------------
+
+static size_t find_slot(const struct table *table, const char *text) {
+    uint32_t hash = 2166136261;
+
+    for (const char *c = text; *c; c++)
+        hash = (hash ^ (uint8_t)*c) * 16777619;
+
+    size_t slot = hash & (table->space - 1);
+
+    while (table->slots[slot].text && strcmp(table->slots[slot].text, text))
+        slot = (slot + 1) & (table->space - 1);
+
+    return slot;
+}
+
+void table_add(struct table *table, const char *text, size_t number) {
+    if (table->count * 2 >= table->space) {
+        struct table larger = { .space = table->space ? table->space * 2 : 64, .count = table->count };
+
+        larger.slots = allocate(larger.space * sizeof(*larger.slots));
+
+        for (size_t i = 0; i < table->space; i++) {
+            if (table->slots[i].text)
+                larger.slots[find_slot(&larger, table->slots[i].text)] = table->slots[i];
+        }
+
+        free(table->slots);
+        *table = larger;
+    }
+
+    size_t slot = find_slot(table, text);
+
+    table->count += !table->slots[slot].text;
+    table->slots[slot].text = text;
+    table->slots[slot].number = number;
+}
+
+size_t table_find(const struct table *table, const char *text) {
+    size_t slot = table->space ? find_slot(table, text) : 0;
+
+    return table->space && table->slots[slot].text ? table->slots[slot].number : SIZE_MAX;
+}
+
+void table_free(struct table *table) {
+    free(table->slots);
+    memset(table, 0, sizeof(*table));
+}
+
+// Threads -----------------------------------------------------------------------
+
+struct work
+{
+    void (*function)(void *context, size_t number);
+    void *context;
+    size_t count, next;
+};
+
+static void *work(void *argument) {
+    struct work *work = argument;
+    size_t i;
+
+    while ((i = __atomic_fetch_add(&work->next, 1, __ATOMIC_RELAXED)) < work->count)
+        work->function(work->context, i);
+
+    return NULL;
+}
+
+size_t processors(void) {
+    cpu_set_t set;
+    int count = sched_getaffinity(0, sizeof(set), &set) ? 1 : CPU_COUNT(&set);
+
+    return count > MAX_THREADS ? MAX_THREADS : count;
+}
+
+bool start_thread(pthread_t *thread, void *(*function)(void *), void *argument) {
+    pthread_attr_t attributes;
+
+    // The default of musl is small for paths on the stack
+    pthread_attr_init(&attributes);
+    pthread_attr_setstacksize(&attributes, 1024 * 1024);
+
+    bool good = !pthread_create(thread, &attributes, function, argument);
+
+    pthread_attr_destroy(&attributes);
+
+    return good;
+}
+
+void parallel(size_t count, size_t threads, void (*function)(void *context, size_t number), void *context) {
+    struct work shared = { .function = function, .context = context, .count = count };
+    pthread_t others[MAX_THREADS];
+    size_t started = 0;
+
+    // This thread works, too, so it goes on without any others
+    while (started < MAX_THREADS && started + 1 < threads && started + 1 < count &&
+           start_thread(&others[started], work, &shared))
+        started++;
+
+    work(&shared);
+
+    while (started)
+        pthread_join(others[--started], NULL);
+}
+
+// Files -------------------------------------------------------------------------
+
+uint8_t *read_file(const char *path, size_t limit, size_t *size) {
     FILE *file = fopen(path, "rb");
     struct stat st;
 
@@ -84,12 +196,13 @@ uint8_t *read_file(const char *path, size_t *size) {
         return NULL;
     }
 
-    uint8_t *data = resize(NULL, st.st_size + 1);
+    size_t wanted = limit && limit < (size_t)st.st_size ? limit : (size_t)st.st_size;
+    uint8_t *data = resize(NULL, wanted + 1);
 
-    *size = fread(data, 1, st.st_size, file);
+    *size = fread(data, 1, wanted, file);
     data[*size] = 0;
 
-    bool failed = ferror(file) || *size != (size_t)st.st_size;
+    bool failed = ferror(file) || *size != wanted;
 
     fclose(file);
 
@@ -102,22 +215,41 @@ uint8_t *read_file(const char *path, size_t *size) {
     return data;
 }
 
-uint32_t crc32(const void *data, size_t size) {
-    static uint32_t table[256];
-    const uint8_t *bytes = data;
-    uint32_t crc = ~0U;
+// Row n tells what a byte does to the sum if n more bytes follow it
+static uint32_t crc_table[8][256];
 
-    for (uint32_t i = 0; !table[255] && i < 256; i++) {
+static void make_crc_table(void) {
+    for (uint32_t i = 0; i < 256; i++) {
         uint32_t value = i;
 
         for (int bit = 0; bit < 8; bit++)
             value = value >> 1 ^ (value & 1 ? 0xEDB88320 : 0);
 
-        table[i] = value;
+        crc_table[0][i] = value;
+    }
+
+    for (int row = 1; row < 8; row++) {
+        for (int i = 0; i < 256; i++)
+            crc_table[row][i] = crc_table[row - 1][i] >> 8 ^ crc_table[0][crc_table[row - 1][i] & 0xFF];
+    }
+}
+
+uint32_t crc32(const void *data, size_t size) {
+    static pthread_once_t once = PTHREAD_ONCE_INIT;
+    const uint8_t *bytes = data;
+    uint32_t crc = ~0U;
+
+    pthread_once(&once, make_crc_table);
+
+    for (; size >= 8; size -= 8, bytes += 8) {
+        crc ^= bytes[0] | bytes[1] << 8 | bytes[2] << 16 | (uint32_t)bytes[3] << 24;
+        crc = crc_table[7][crc & 0xFF] ^ crc_table[6][crc >> 8 & 0xFF] ^ crc_table[5][crc >> 16 & 0xFF] ^
+              crc_table[4][crc >> 24] ^ crc_table[3][bytes[4]] ^ crc_table[2][bytes[5]] ^ crc_table[1][bytes[6]] ^
+              crc_table[0][bytes[7]];
     }
 
     while (size--)
-        crc = crc >> 8 ^ table[(crc ^ *bytes++) & 0xFF];
+        crc = crc >> 8 ^ crc_table[0][(crc ^ *bytes++) & 0xFF];
 
     return ~crc;
 }
@@ -142,7 +274,7 @@ static void read_repository(const char *path, char *value) {
 
 void config_read(const char *path) {
     size_t size;
-    char *text = (char *)read_file(path, &size), *save;
+    char *text = (char *)read_file(path, 0, &size), *save;
 
     strcpy(config.installed_path, "/var/lib/packs");
     strcpy(config.package_path, "/packages");

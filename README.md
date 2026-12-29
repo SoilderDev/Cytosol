@@ -6,7 +6,7 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 
 | Program | Version | |
 |---|---|---|
-| [packs](#packages) | 1.1.0 | The package manager |
+| [packs](#packages) | 1.2.0 | The package manager |
 | [Bash](https://www.gnu.org/software/bash/) | 5.3 | The shell, also as `sh` |
 | [GNU coreutils](https://www.gnu.org/software/coreutils/) | 9.13 | `ls`, `cp`, `sort` and so on |
 | [GNU binutils](https://www.gnu.org/software/binutils/) | 2.46.1 | `as`, `ld`, `objdump`, `readelf` and so on |

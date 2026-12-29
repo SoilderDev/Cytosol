@@ -21,12 +21,12 @@ static void load(const char *name) {
     char *path = join(folder, name), *manifest = join(path, "manifest"), *sums = join(path, "checksums"), *save;
     struct installed pack = { 0 };
     size_t size;
-    char *text = (char *)read_file(manifest, &size);
+    char *text = (char *)read_file(manifest, 0, &size);
 
     // Without a manifest, the installation was interrupted
     if (text && manifest_parse(&pack.manifest, text, manifest)) {
         free(text);
-        text = (char *)read_file(sums, &size);
+        text = (char *)read_file(sums, 0, &size);
 
         for (char *line = text ? strtok_r(text, "\n", &save) : NULL; line; line = strtok_r(NULL, "\n", &save))
             add_text(&pack.checksums, &pack.checksumc, line);
@@ -106,7 +106,7 @@ struct installed *installed_find(const char *name) {
 
 struct installed *installed_owner(const char *target) {
     for (size_t i = 0; i < installedc; i++) {
-        if (contains(installed[i].manifest.targets, installed[i].manifest.filec, target)) return &installed[i];
+        if (has_target(&installed[i].manifest, target)) return &installed[i];
     }
 
     return NULL;

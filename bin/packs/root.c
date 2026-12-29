@@ -63,7 +63,7 @@ bool root_path(const char *path, bool create, char *out, size_t size) {
         memmove(rest, part + part_length, strlen(part + part_length) + 1);
 
         if (lstat(out, &st)) {
-            if (errno != ENOENT || !create || mkdir(out, 0755)) goto failed;
+            if (errno != ENOENT || !create || (mkdir(out, 0755) && errno != EEXIST)) goto failed;
         } else if (S_ISLNK(st.st_mode)) {
             ssize_t got = readlink(out, target, sizeof(target) - 1);
 

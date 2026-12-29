@@ -7,6 +7,9 @@
 #include <unistd.h>
 #include "packs.h"
 
+// How much unpacked packages may take while they wait for their turn, estimated from their size
+#define AHEAD_LIMIT (128 * 1024 * 1024)
+
 // What is going to be installed, in this order: numbers of entries in the index
 struct plan
 {
@@ -22,7 +25,7 @@ static bool gives_away(const struct plan *plan, const struct installed *owner, c
         const struct pack_manifest *manifest = &plan->index.entries[plan->steps[i]].manifest;
 
         if (!strcmp(manifest->name, owner->manifest.name))
-            return !contains(manifest->targets, manifest->filec, target);
+            return !has_target(manifest, target);
     }
 
     return false;
@@ -46,7 +49,7 @@ static bool is_same(const char *path, const struct stat *st, const struct pack_i
     if ((size_t)st->st_size != item->size) return false;
 
     size_t size;
-    uint8_t *data = read_file(path, &size);
+    uint8_t *data = read_file(path, 0, &size);
     bool same = data && size == item->size && !memcmp(data, item->data, size);
 
     free(data);
@@ -107,7 +110,7 @@ static bool write_setting(const char *target, const struct pack_item *item, cons
 
     if (lstat(real, &st)) return root_write(target, item, true);
 
-    uint8_t *data = S_ISREG(st.st_mode) ? read_file(real, &size) : NULL;
+    uint8_t *data = S_ISREG(st.st_mode) ? read_file(real, 0, &size) : NULL;
     uint32_t now = data ? crc32(data, size) : 0;
     bool readable = data;
 
@@ -137,12 +140,12 @@ static void remove_target(const struct installed *pack, const char *target) {
     size_t size;
 
     for (size_t i = 0; i < installedc; i++) {
-        if (&installed[i] != pack && contains(installed[i].manifest.targets, installed[i].manifest.filec, target))
+        if (&installed[i] != pack && has_target(&installed[i].manifest, target))
             return;
     }
 
     if (installed_checksum(pack, target, &before) && root_path(target, false, real, sizeof(real))) {
-        uint8_t *data = read_file(real, &size);
+        uint8_t *data = read_file(real, 0, &size);
         bool changed = data && crc32(data, size) != before;
 
         free(data);
@@ -169,34 +172,82 @@ static void remove_target(const struct installed *pack, const char *target) {
     free(parent);
 }
 
-static bool apply(const struct index_entry *entry, const struct plan *plan) {
-    struct pack *pack = pack_open(entry);
+struct writing
+{
+    struct pack *pack;
+    size_t *files;                  // numbers in the manifest
+    size_t count;
+    bool fresh, failed;
+};
 
-    if (!pack) return false;
+static void write_file(void *context, size_t i) {
+    struct writing *writing = context;
+    const struct pack_manifest *manifest = &writing->pack->manifest;
+    size_t file = writing->files[i];
+    struct pack_item item;
 
+    if (__atomic_load_n(&writing->failed, __ATOMIC_RELAXED)) return;
+
+    bool good = pack_read(writing->pack, manifest->files[file], &item) &&
+                root_write(manifest->targets[file], &item, writing->fresh);
+
+    item_free(&item);
+
+    if (!good)
+        __atomic_store_n(&writing->failed, true, __ATOMIC_RELAXED);
+}
+
+// Settings, directories and links one after the other, as files can be behind them, and then
+// the files in several threads
+static bool write_files(struct pack *pack, const struct installed *old, struct installed *new) {
+    const struct pack_manifest *manifest = &pack->manifest;
+    struct writing writing = { .pack = pack, .fresh = !old };
+    bool good = true;
+
+    writing.files = allocate(manifest->filec * sizeof(*writing.files));
+
+    for (size_t i = 0; good && i < manifest->filec; i++) {
+        const char *target = manifest->targets[i];
+        struct pack_item item;
+
+        // If one is named twice, the last one counts
+        if (table_find(&manifest->by_target, target) != i) continue;
+
+        good = pack_read(pack, manifest->files[i], &item);
+
+        if (!good) break;
+
+        if (is_setting(target, &item))
+            good = write_setting(target, &item, old, new);
+        else if (S_ISREG(item.mode))
+            writing.files[writing.count++] = i;
+        else
+            good = root_write(target, &item, !old);
+
+        item_free(&item);
+    }
+
+    if (good)
+        parallel(writing.count, processors(), write_file, &writing);
+
+    free(writing.files);
+
+    return good && !writing.failed;
+}
+
+static bool apply(struct pack *pack, const struct plan *plan) {
     struct installed *old = installed_find(pack->manifest.name), new = { 0 };
     bool good = true;
 
     for (size_t i = 0; i < pack->manifest.filec; i++)
         good = check_file(pack, i, old, plan) && good;
 
-    for (size_t i = 0; good && i < pack->manifest.filec; i++) {
-        const char *target = pack->manifest.targets[i];
-        struct pack_item item;
-
-        good = pack_read(pack, pack->manifest.files[i], &item);
-
-        if (good) {
-            good = is_setting(target, &item) ? write_setting(target, &item, old, &new) :
-                   root_write(target, &item, !old);
-            item_free(&item);
-        }
-    }
+    good = good && write_files(pack, old, &new);
 
     if (good) {
         // Before the new manifest replaces the old one
         for (size_t i = 0; old && i < old->manifest.filec; i++) {
-            if (!contains(pack->manifest.targets, pack->manifest.filec, old->manifest.targets[i]))
+            if (!has_target(&pack->manifest, old->manifest.targets[i]))
                 remove_target(old, old->manifest.targets[i]);
         }
 
@@ -213,7 +264,6 @@ static bool apply(const struct index_entry *entry, const struct plan *plan) {
     }
 
     fflush(stdout);
-    pack_close(pack);
 
     return good;
 }
@@ -346,23 +396,144 @@ static bool find_packages(struct plan *plan, char **names, size_t count, size_t 
 
 // Everything is downloaded and checked before the first change
 static bool get_remote(struct plan *plan) {
+    struct index_entry **entries = allocate(plan->count * sizeof(*entries));
+    size_t count = 0;
+
     for (size_t i = 0; i < plan->count; i++) {
         struct index_entry *entry = &plan->index.entries[plan->steps[i]];
 
-        if (entry->is_remote && !remote_get(entry)) {
-            error("nothing was changed");
-            return false;
-        }
+        if (entry->is_remote)
+            entries[count++] = entry;
     }
+
+    bool good = remote_get(entries, count);
+
+    free(entries);
+
+    if (!good)
+        error("nothing was changed");
+
+    return good;
+}
+
+// Packages are changed one after the other, but the next ones are already unpacked meanwhile
+struct queue
+{
+    struct plan *plan;
+    struct step
+    {
+        struct pack *pack;
+        size_t size;
+        bool ready;
+    } *steps;
+    size_t next;                    // which nobody has begun to unpack
+    size_t ahead;                   // size of all that are unpacked, or will be
+    bool stop;
+    pthread_mutex_t lock;
+    pthread_cond_t changed;
+};
+
+static size_t estimate(const struct index_entry *entry) {
+    struct stat st;
+
+    if (entry->is_remote) return 4 * entry->size;
+
+    // Folders are read file by file
+    return stat(entry->path, &st) || !S_ISREG(st.st_mode) ? 0 : 4 * (size_t)st.st_size;
+}
+
+// Unpacks the next one. Returns false if there is none. The lock is held before and after.
+static bool unpack_next(struct queue *queue) {
+    if (queue->stop || queue->next >= queue->plan->count) return false;
+
+    struct step *step = &queue->steps[queue->next];
+    struct index_entry *entry = &queue->plan->index.entries[queue->plan->steps[queue->next++]];
+
+    queue->ahead += step->size;
+    pthread_mutex_unlock(&queue->lock);
+
+    struct pack *pack = pack_open(entry);
+
+    // The archive is not needed any more
+    free(entry->data);
+    entry->data = NULL;
+
+    pthread_mutex_lock(&queue->lock);
+    step->pack = pack;
+    step->ready = true;
+    pthread_cond_broadcast(&queue->changed);
 
     return true;
 }
 
-static int run(struct plan *plan) {
-    bool good = get_remote(plan);
+static void *unpack_ahead(void *argument) {
+    struct queue *queue = argument;
 
-    for (size_t i = 0; good && i < plan->count; i++)
-        good = apply(&plan->index.entries[plan->steps[i]], plan);
+    pthread_mutex_lock(&queue->lock);
+
+    do {
+        while (!queue->stop && queue->next < queue->plan->count &&
+               queue->ahead + queue->steps[queue->next].size > AHEAD_LIMIT)
+            pthread_cond_wait(&queue->changed, &queue->lock);
+    } while (unpack_next(queue));
+
+    pthread_mutex_unlock(&queue->lock);
+
+    return NULL;
+}
+
+static bool apply_all(struct plan *plan) {
+    struct queue queue = { .plan = plan, .lock = PTHREAD_MUTEX_INITIALIZER, .changed = PTHREAD_COND_INITIALIZER };
+    pthread_t threads[MAX_THREADS];
+    size_t threadc = 0, wanted = plan->count > 1 ? processors() : 0;
+    bool good = true;
+
+    queue.steps = allocate(plan->count * sizeof(*queue.steps));
+
+    for (size_t i = 0; i < plan->count; i++)
+        queue.steps[i].size = estimate(&plan->index.entries[plan->steps[i]]);
+
+    while (threadc < wanted && threadc < MAX_THREADS && start_thread(&threads[threadc], unpack_ahead, &queue))
+        threadc++;
+
+    for (size_t i = 0; good && i < plan->count; i++) {
+        struct step *step = &queue.steps[i];
+
+        pthread_mutex_lock(&queue.lock);
+
+        // It can be too large for the limit, or there are no other threads
+        if (queue.next == i)
+            unpack_next(&queue);
+
+        while (!step->ready)
+            pthread_cond_wait(&queue.changed, &queue.lock);
+
+        pthread_mutex_unlock(&queue.lock);
+
+        good = step->pack && apply(step->pack, plan);
+        pack_close(step->pack);
+        step->pack = NULL;
+
+        pthread_mutex_lock(&queue.lock);
+        queue.ahead -= step->size;
+        queue.stop = !good;
+        pthread_cond_broadcast(&queue.changed);
+        pthread_mutex_unlock(&queue.lock);
+    }
+
+    while (threadc)
+        pthread_join(threads[--threadc], NULL);
+
+    for (size_t i = 0; i < plan->count; i++)
+        pack_close(queue.steps[i].pack);
+
+    free(queue.steps);
+
+    return good;
+}
+
+static int run(struct plan *plan) {
+    bool good = get_remote(plan) && apply_all(plan);
 
     if (!geteuid())
         sync();

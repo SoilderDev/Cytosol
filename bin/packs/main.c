@@ -40,6 +40,24 @@ static void usage(FILE *out) {
           "  -h              this help\n", out);
 }
 
+// Better now than with the first file that cannot be written. A directory for another system
+// can belong to a user.
+static void check_rights(const char *directory, char **argv) {
+    if (!geteuid() || (*directory && !access(directory, W_OK))) return;
+
+    fputs("packs: only root may change ", stderr);
+    fputs(*directory ? directory : "the system", stderr);
+    fputs(access("/bin/sudo", X_OK) ? ". Log in as root for this.\n" : ". Try it with sudo:\n  sudo packs", stderr);
+
+    for (size_t i = 1; !access("/bin/sudo", X_OK) && argv[i]; i++)
+        fprintf(stderr, " %s", argv[i]);
+
+    if (!access("/bin/sudo", X_OK))
+        fputc('\n', stderr);
+
+    exit(1);
+}
+
 static int command_list(void) {
     installed_open(false);
 
@@ -100,6 +118,7 @@ static int command_files(const char *name) {
 }
 
 int main(int argc, char **argv) {
+    char **all = argv;
     int option;
 
     umask(022);
@@ -129,6 +148,14 @@ int main(int argc, char **argv) {
     const char *command = argc ? *argv++ : "";
 
     argc--;
+
+    bool changes = !strcmp(command, "update") || (argc > 0 && (!strcmp(command, "install") ||
+                   !strcmp(command, "remove")));
+
+    if (changes)
+        check_rights(root, all);
+    else if (!strcmp(command, "strap") && argc > 0 && !access(argv[0], F_OK))
+        check_rights(argv[0], all);
 
     if (!strcmp(command, "install") && argc > 0) return command_install(argv, argc);
     if (!strcmp(command, "remove") && argc > 0) return command_remove(argv, argc);

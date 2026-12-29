@@ -18,7 +18,12 @@ void manifest_free(struct pack_manifest *manifest) {
         free(manifest->targets[i]);
 
     free(manifest->targets);
+    table_free(&manifest->by_target);
     memset(manifest, 0, sizeof(*manifest));
+}
+
+bool has_target(const struct pack_manifest *manifest, const char *target) {
+    return table_find(&manifest->by_target, target) != SIZE_MAX;
 }
 
 static bool is_name(const char *text) {
@@ -61,6 +66,7 @@ static bool parse_file(struct pack_manifest *m, char *line) {
 
     add_text(&m->files, &count, line);
     add_text(&m->targets, &m->filec, target);
+    table_add(&m->by_target, m->targets[m->filec - 1], m->filec - 1);
 
     return true;
 }

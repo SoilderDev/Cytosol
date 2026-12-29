@@ -5,11 +5,12 @@
 // Unpacking of gzip files (RFC 1951 and 1952)
 
 #define MAX_BITS 15
+#define FAST_BITS 10        // codes up to this length are found in one step
 
 struct stream
 {
     const uint8_t *in, *end;
-    uint32_t bits;
+    uint64_t bits;          // that were read ahead, the next one is the lowest
     int bitc;
 
     uint8_t *out;
@@ -22,17 +23,24 @@ struct codes
 {
     uint16_t count[MAX_BITS + 1];
     uint16_t symbol[288];
+    uint16_t fast[1 << FAST_BITS];      // for the next bits: the symbol * 16 + how many of them it needs, or 0
 };
 
+static void fill(struct stream *s) {
+    while (s->bitc <= 56 && s->in < s->end) {
+        s->bits |= (uint64_t)*s->in++ << s->bitc;
+        s->bitc += 8;
+    }
+}
+
 static uint32_t take(struct stream *s, int count) {
-    while (s->bitc < count) {
-        if (s->in >= s->end) {
+    if (s->bitc < count) {
+        fill(s);
+
+        if (s->bitc < count) {
             s->failed = true;
             return 0;
         }
-
-        s->bits |= (uint32_t)*s->in++ << s->bitc;
-        s->bitc += 8;
     }
 
     uint32_t result = s->bits & ((1U << count) - 1);
@@ -41,6 +49,12 @@ static uint32_t take(struct stream *s, int count) {
     s->bitc -= count;
 
     return result;
+}
+
+// Goes on with the next whole byte, and gives those back that were read ahead
+static void align(struct stream *s) {
+    s->in -= s->bitc / 8;
+    s->bits = s->bitc = 0;
 }
 
 static bool full(const struct stream *s) {
@@ -55,7 +69,7 @@ static void reserve(struct stream *s, size_t more) {
 }
 
 static bool make_codes(struct codes *codes, const uint8_t *lengths, int count) {
-    uint16_t start[MAX_BITS + 2] = { 0 };
+    uint16_t start[MAX_BITS + 2] = { 0 }, code[MAX_BITS + 2] = { 0 };
     int left = 1;
 
     memset(codes, 0, sizeof(*codes));
@@ -71,11 +85,22 @@ static bool make_codes(struct codes *codes, const uint8_t *lengths, int count) {
         if (left < 0) return false;
 
         start[length + 1] = start[length] + codes->count[length];
+        code[length + 1] = (code[length] + codes->count[length]) << 1;
     }
 
     for (int i = 0; i < count; i++) {
-        if (lengths[i])
-            codes->symbol[start[lengths[i]]++] = i;
+        int length = lengths[i], reversed = 0;
+
+        if (!length) continue;
+
+        codes->symbol[start[length]++] = i;
+
+        // The first bit of a code is the highest one, but the first of the stream the lowest
+        for (int bit = 0, own = code[length]++; bit < length; bit++)
+            reversed |= (own >> bit & 1) << (length - 1 - bit);
+
+        for (int next = reversed; length <= FAST_BITS && next < 1 << FAST_BITS; next += 1 << length)
+            codes->fast[next] = i << 4 | length;
     }
 
     return true;
@@ -83,6 +108,18 @@ static bool make_codes(struct codes *codes, const uint8_t *lengths, int count) {
 
 static int next_symbol(struct stream *s, const struct codes *codes) {
     int code = 0, first = 0, index = 0;
+
+    if (s->bitc < MAX_BITS)
+        fill(s);
+
+    int fast = codes->fast[s->bits & ((1 << FAST_BITS) - 1)], needed = fast & 15;
+
+    if (fast && needed <= s->bitc) {
+        s->bits >>= needed;
+        s->bitc -= needed;
+
+        return fast >> 4;
+    }
 
     for (int length = 1; length <= MAX_BITS; length++) {
         code |= take(s, 1);
@@ -133,7 +170,13 @@ static void unpack_block(struct stream *s, const struct codes *literals, const s
 
         if (distance > s->size) break;
 
-        // Both parts may overlap
+        if (distance >= length) {
+            memcpy(s->out + s->size, s->out + s->size - distance, length);
+            s->size += length;
+            continue;
+        }
+
+        // Both parts overlap
         for (; length; length--, s->size++)
             s->out[s->size] = s->out[s->size - distance];
     }
@@ -143,7 +186,7 @@ static void unpack_block(struct stream *s, const struct codes *literals, const s
 }
 
 static void unpack_stored(struct stream *s) {
-    s->bits = s->bitc = 0;
+    align(s);
 
     if (s->end - s->in < 4) {
         s->failed = true;
@@ -265,6 +308,14 @@ uint8_t *gunzip(const uint8_t *data, size_t size, size_t limit, size_t *result, 
 
     if (!s.in) return NULL;
 
+    // The last four bytes tell the size, but do not have to be right
+    if (!limit) {
+        const uint8_t *in = s.end - 4;
+        size_t hint = in[0] | in[1] << 8 | in[2] << 16 | (size_t)in[3] << 24;
+
+        reserve(&s, (hint < size * 8 ? hint : size * 8) / 2 + 512);
+    }
+
     while (!last && !s.failed && !full(&s)) {
         last = take(&s, 1);
 
@@ -279,6 +330,8 @@ uint8_t *gunzip(const uint8_t *data, size_t size, size_t limit, size_t *result, 
     *complete = !full(&s);
 
     if (!s.failed && *complete) {
+        align(&s);
+
         const uint8_t *in = s.in;
 
         s.failed = s.end - in < 8 ||

@@ -1,6 +1,7 @@
 #ifndef _PACKS_H
 #define _PACKS_H
 
+#include <pthread.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -9,6 +10,7 @@
 #define HASH_SIZE 64
 #define KEY_SIZE 32
 #define SIGNATURE_SIZE 64
+#define MAX_THREADS 16
 
 struct repository
 {
@@ -24,6 +26,17 @@ struct packs_config
     size_t repositoryc;
 };
 
+// Finds texts quickly. They still belong to whoever has added them.
+struct table
+{
+    struct slot
+    {
+        const char *text;
+        size_t number;
+    } *slots;
+    size_t space, count;
+};
+
 struct pack_manifest
 {
     char name[255];
@@ -36,6 +49,7 @@ struct pack_manifest
     char **files;                   // where they are in the package
     char **targets;                 // and where they belong
     size_t filec;
+    struct table by_target;         // numbers of the files
 };
 
 // A file, directory or symbolic link in a package
@@ -65,6 +79,7 @@ struct pack
     uint8_t *contents;              // of the archive, unpacked
     struct archive_entry *entries;
     size_t entryc;
+    struct table by_name;
 };
 
 // The packages in a folder, without their contents
@@ -103,7 +118,14 @@ char *copy_text(const char *text);
 char *join(const char *a, const char *b);           // a/b
 void add_text(char ***list, size_t *count, const char *text);
 bool contains(char **list, size_t count, const char *text);
-uint8_t *read_file(const char *path, size_t *size); // with a zero behind it, or NULL
+void table_add(struct table *table, const char *text, size_t number);   // replaces the number of the same text
+size_t table_find(const struct table *table, const char *text);         // or SIZE_MAX
+void table_free(struct table *table);
+size_t processors(void);
+bool start_thread(pthread_t *thread, void *(*function)(void *), void *argument);
+// Calls the function for each number below `count`, in several threads, and waits for all
+void parallel(size_t count, size_t threads, void (*function)(void *context, size_t number), void *context);
+uint8_t *read_file(const char *path, size_t limit, size_t *size);   // with a zero behind it, or NULL; 0: all of it
 uint32_t crc32(const void *data, size_t size);
 void config_read(const char *path);
 
@@ -114,10 +136,12 @@ uint8_t *gunzip(const uint8_t *data, size_t size, size_t limit, size_t *result, 
 bool manifest_parse(struct pack_manifest *manifest, char *text, const char *origin);
 bool manifest_write(const struct pack_manifest *manifest, const char *path);
 void manifest_free(struct pack_manifest *manifest);
+bool has_target(const struct pack_manifest *manifest, const char *target);
 
 // pack.c
 bool is_pack(const char *path);
 struct pack *pack_open(const struct index_entry *entry);
+struct pack *pack_peek(const struct index_entry *entry);    // may leave out what is behind the manifest
 void pack_close(struct pack *pack);
 bool pack_read(struct pack *pack, const char *name, struct pack_item *item);
 void item_free(struct pack_item *item);
@@ -134,7 +158,7 @@ bool signature_check(const uint8_t signature[SIGNATURE_SIZE], const uint8_t key[
 bool read_hex(const char *text, uint8_t *out, size_t size);
 bool remote_enabled(void);
 bool remote_add(struct pack_index *index);          // all that there are; false if a repository fails
-bool remote_get(struct index_entry *entry);         // downloads and checks one
+bool remote_get(struct index_entry **entries, size_t count);    // downloads and checks them
 
 // root.c: paths of the system that is changed. Links in it cannot lead out of it.
 bool root_path(const char *path, bool create, char *out, size_t size);

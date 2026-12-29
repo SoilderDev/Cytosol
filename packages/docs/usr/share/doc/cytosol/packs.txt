@@ -17,6 +17,9 @@ A PACKAGE is one of these:
   ./nano-9.4.tar.gz       an archive: .tar, .tar.gz or .tgz
   ./nano/                 a folder
 
+Only root can change the system, so begin with "sudo" if you are logged
+in as somebody else: sudo packs update
+
 Something with a "/" is always a path. Options come first:
 
   -r DIR      change the system in DIR instead of the running one
@@ -35,7 +38,8 @@ and then on the internet. So these need nothing but a network:
   # packs install htop
 
 Everything is downloaded and checked before the first file is changed.
-If the network fails, the system stays as it was.
+If the network fails, the system stays as it was. packs downloads up to
+eight packages at the same time, and uses all processors to unpack them.
 
 Without a network, use the large image: mount its stick, or copy the
 packages to your disk while you install. This takes about 50 MB:

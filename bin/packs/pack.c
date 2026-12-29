@@ -106,12 +106,9 @@ static const char *plain_name(char *name) {
 }
 
 static struct archive_entry *find_entry(struct pack *pack, const char *name) {
-    // The last one counts, as in tar
-    for (size_t i = pack->entryc; i-- > 0;) {
-        if (!strcmp(pack->entries[i].name, name)) return &pack->entries[i];
-    }
+    size_t number = table_find(&pack->by_name, name);
 
-    return NULL;
+    return number == SIZE_MAX ? NULL : &pack->entries[number];
 }
 
 // `complete` is false if the end of the archive is missing on purpose
@@ -207,6 +204,8 @@ static bool read_tar(struct pack *pack, size_t size, bool complete) {
         free(name);
         free(link);
         long_name = long_link = NULL;
+        // The last one of a name counts, as in tar
+        table_add(&pack->by_name, entry.name, pack->entryc);
         pack->entries = resize(pack->entries, (pack->entryc + 1) * sizeof(entry));
         pack->entries[pack->entryc++] = entry;
     }
@@ -224,6 +223,7 @@ static void forget_entries(struct pack *pack) {
 
     free(pack->entries);
     free(pack->contents);
+    table_free(&pack->by_name);
     pack->entries = NULL;
     pack->contents = NULL;
     pack->entryc = 0;
@@ -233,36 +233,41 @@ static void forget_entries(struct pack *pack) {
 static bool unpack(struct pack *pack, const uint8_t *data, size_t size, size_t limit, bool *complete) {
     size_t length = size;
 
-    *complete = true;
+    *complete = !limit;
 
     if (size > 2 && data[0] == 0x1F && data[1] == 0x8B) {
         pack->contents = gunzip(data, size, limit, &length, complete);
     } else {
-        pack->contents = resize(NULL, size + 1);
-        memcpy(pack->contents, data, size);
+        length = limit && limit < size ? limit : size;
+        pack->contents = resize(NULL, length + 1);
+        memcpy(pack->contents, data, length);
     }
 
     return pack->contents && read_tar(pack, length, *complete);
 }
 
 static bool open_archive(struct pack *pack, const uint8_t *memory, size_t size, bool only_manifest) {
-    uint8_t *file = memory ? NULL : read_file(pack->path, &size);
-    const uint8_t *data = memory ? memory : file;
-    bool complete, good;
+    size_t limit = only_manifest ? START_SIZE : 0;
+    bool good, complete;
 
-    if (!data) {
-        error("%s: %s", pack->path, strerror(errno));
-        return false;
-    }
+    for (;; limit = 0) {
+        // Twice the limit is always enough for it, also if the contents cannot be compressed
+        uint8_t *file = memory ? NULL : read_file(pack->path, 2 * limit, &size);
+        const uint8_t *data = memory ? memory : file;
 
-    good = unpack(pack, data, size, only_manifest ? START_SIZE : 0, &complete);
+        if (!data) {
+            error("%s: %s", pack->path, strerror(errno));
+            return false;
+        }
 
-    if (good && !complete && !find_entry(pack, "manifest")) {
+        good = unpack(pack, data, size, limit, &complete);
+        free(file);
+
+        if (!limit || (good && find_entry(pack, "manifest"))) break;
+
+        // Not at the beginning, so all of it
         forget_entries(pack);
-        good = unpack(pack, data, size, 0, &complete);
     }
-
-    free(file);
 
     if (!good && !only_manifest)
         error("%s: this is no tar archive, or it is damaged", pack->path);
@@ -314,6 +319,10 @@ struct pack *pack_open(const struct index_entry *entry) {
     return open_pack(entry->path, entry->data, entry->size, false);
 }
 
+struct pack *pack_peek(const struct index_entry *entry) {
+    return open_pack(entry->path, entry->data, entry->size, true);
+}
+
 void pack_close(struct pack *pack) {
     if (!pack) return;
 
@@ -345,7 +354,7 @@ bool pack_read(struct pack *pack, const char *name, struct pack_item *item) {
     item->mode = st.st_mode;
 
     if (good && S_ISREG(st.st_mode)) {
-        item->owned = read_file(path, &item->size);
+        item->owned = read_file(path, 0, &item->size);
         good = item->owned;
     } else if (good && S_ISLNK(st.st_mode)) {
         char *target = allocate(PATH_MAX);
@@ -370,20 +379,37 @@ void item_free(struct pack_item *item) {
     memset(item, 0, sizeof(*item));
 }
 
-bool index_pack(struct pack_index *index, const char *path) {
-    struct pack *pack = open_pack(path, NULL, 0, true);
-
+static bool add_entry(struct pack_index *index, struct pack *pack) {
     if (!pack) return false;
 
     index->entries = resize(index->entries, (index->count + 1) * sizeof(*index->entries));
-    index->entries[index->count++] = (struct index_entry) { .path = copy_text(path), .manifest = pack->manifest };
+    index->entries[index->count++] = (struct index_entry) { .path = copy_text(pack->path), .manifest = pack->manifest };
     memset(&pack->manifest, 0, sizeof(pack->manifest));     // the index has it now
     pack_close(pack);
 
     return true;
 }
 
+bool index_pack(struct pack_index *index, const char *path) {
+    return add_entry(index, open_pack(path, NULL, 0, true));
+}
+
+struct search
+{
+    char **paths;
+    size_t count;
+    struct pack **packs;
+};
+
+static void open_found(void *context, size_t i) {
+    struct search *search = context;
+
+    if (is_pack(search->paths[i]))
+        search->packs[i] = open_pack(search->paths[i], NULL, 0, true);
+}
+
 void index_add(struct pack_index *index, const char *folder) {
+    struct search search = { 0 };
     DIR *dir = opendir(folder);
     struct dirent *entry;
 
@@ -392,13 +418,23 @@ void index_add(struct pack_index *index, const char *folder) {
     while ((entry = readdir(dir))) {
         char *path = join(folder, entry->d_name);
 
-        if (*entry->d_name != '.' && is_pack(path))
-            index_pack(index, path);
+        if (*entry->d_name != '.')
+            add_text(&search.paths, &search.count, path);
 
         free(path);
     }
 
     closedir(dir);
+    search.packs = allocate(search.count * sizeof(*search.packs));
+    parallel(search.count, processors(), open_found, &search);
+
+    for (size_t i = 0; i < search.count; i++) {
+        add_entry(index, search.packs[i]);
+        free(search.paths[i]);
+    }
+
+    free(search.paths);
+    free(search.packs);
 }
 
 const struct index_entry *index_find(const struct pack_index *index, const char *name) {

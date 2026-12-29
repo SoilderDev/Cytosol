@@ -1,6 +1,6 @@
 name=packs
-version=1.1.0
-intversion=1001000
+version=1.2.0
+intversion=1002000
 depends=curl
 files=
 packs>/bin/packs
