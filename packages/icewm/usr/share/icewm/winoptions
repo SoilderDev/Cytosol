@@ -1,0 +1,4 @@
+# How single windows are treated: CLASS.OPTION: VALUE
+# "guide icewm" shows how to find out the class. Your own ones go into ~/.icewm/winoptions.
+xterm.XTerm.icon: cy-terminal
+firefox-esr.icon: /usr/share/pixmaps/firefox.png

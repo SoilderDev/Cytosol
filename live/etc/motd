@@ -3,7 +3,8 @@ Welcome to Cytosol!
   guide             how to install it, with a command line beside the text
   examples/         small programs in C and Lua to try
   guide tools       sudo, ssh, files, disks and what else there is
-  startx            starts the desktop; "guide desktop" explains it
+  startx            starts the desktop; "guide desktop" explains it, and
+                    "guide icewm" its keys, themes and settings
   guide network     how to use the network; "ip addr" shows your addresses
   lsblk, lspci      show your disks and devices; htop shows what is running
   Alt+F1 .. Alt+F6  switch between consoles

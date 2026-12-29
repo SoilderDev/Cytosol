@@ -1,0 +1,168 @@
+ICEWM: WINDOWS, KEYS, SETTINGS
+
+"guide desktop" is about starting the desktop, the keyboard layout and
+the screen. This one is about working with IceWM and changing it.
+
+
+THE SCREEN
+
+At the bottom is the taskbar, from left to right:
+
+  the cell      the menu; also a click on the desktop with the right
+                button
+  screen        hides all windows, and shows them again
+  windows       a list of all windows
+  small icons   web browser, terminal, files
+  1 2 3 4       workspaces: each has windows of its own
+  buttons       the windows of this workspace. A click with the right
+                button shows what can be done with one.
+  graphs        network, processor and memory. A click on the processor
+                starts htop.
+  the clock
+
+
+KEYS
+
+Super is the key with the Windows logo.
+
+  Super+Enter            a terminal; Ctrl+Alt+T does the same
+  Super+B                the web browser
+  Super+E                files
+  Super+P                processes
+  Super+F1               this guide
+
+  Alt+Tab                the next window
+  Super+Left, Right      puts the window on this half of the screen
+  Super+Up, Down         the upper or lower half
+  Super+C                into the middle
+  Super+D                shows the desktop
+  Alt+F4                 closes the window
+  Alt+F9, Alt+F10        minimizes, maximizes
+  Alt+F11                fills the whole screen, without a title
+  Alt+F12                only leaves the title; again to undo it
+
+  Ctrl+Alt+Left, Right   the workspace beside this one
+  Ctrl+Alt+1 to 4        this workspace; with Shift, takes the window
+                         there
+  Ctrl+Esc               the menu
+  Ctrl+Alt+Space         a line in the taskbar to type a command
+  Ctrl+Alt+Del           log out, restart or shut down
+
+
+THE MOUSE
+
+  hold Alt, left button      moves a window, wherever you grab it
+  hold Alt, right button     changes its size
+  double click on the title  maximizes it
+  middle button on a title   puts it behind the others
+  wheel on the taskbar       goes through the windows
+
+
+THEMES AND WALLPAPERS
+
+Menu, Settings, Themes. "Cytosol" is dark, and "Cytosol-Light" is not.
+The others come with IceWM and look like older systems. Each theme has
+a wallpaper that belongs to it.
+
+For another wallpaper use the menu, or a terminal:
+
+  $ wallpaper                    shows the names
+  $ wallpaper aurora
+  $ wallpaper ~/holiday.jpg      a JPEG or PNG of your own
+  $ wallpaper theme              back to the one of the theme
+
+Pictures in /usr/share/wallpapers appear in the menu for everybody.
+
+Other themes are on the internet, for example on box-look.org. Unpack
+them into ~/.icewm/themes, and they appear in the menu:
+
+  $ mkdir -p ~/.icewm/themes
+  $ tar -xf SomeTheme.tar.gz -C ~/.icewm/themes
+
+
+CHANGING SETTINGS
+
+Your own settings are in ~/.icewm. Begin with a copy:
+
+  $ mkdir -p ~/.icewm
+  $ cp /etc/icewm/preferences ~/.icewm/
+  $ nano ~/.icewm/preferences
+
+After a change: menu, Settings, "Restart icewm". Your windows stay
+open. The most useful ones; 1 is on, 0 is off:
+
+  TaskBarAtTop=1             the taskbar is at the top
+  TaskBarAutoHide=1          it hides until the mouse gets there
+  TaskBarDoubleHeight=1      it has two rows
+  TaskBarShowCPUStatus=0     no graph of the processor. The same with
+                             MEMStatus and NetStatus.
+  TimeFormat="%H:%M"         only the time. "%I:%M %p" for 12 hours
+  ClickToFocus=0             the window under the mouse has the focus
+  RaiseOnFocus=0             and does not come to the front
+  WorkspaceNames=" web ", " work "
+                             two workspaces with names
+  KeyWinClose="Super+q"      another key for something
+
+/usr/share/icewm/preferences has all of them with their defaults.
+
+A line in ~/.icewm/prefoverride also wins against the theme. This is
+the place for larger letters, for example on a very large screen:
+
+  TitleFontNameXft="DejaVu Sans:size=14:bold"
+  MenuFontNameXft="DejaVu Sans:size=14"
+  ActiveTaskBarFontNameXft="DejaVu Sans:size=14"
+  NormalTaskBarFontNameXft="DejaVu Sans:size=14"
+  ClockFontNameXft="DejaVu Sans:size=14"
+
+
+THE MENU, THE BUTTONS AND YOUR KEYS
+
+  $ cp /usr/share/icewm/menu ~/.icewm/
+  $ nano ~/.icewm/menu
+
+Each line has a name, an icon and a program. "-" is no icon:
+
+  prog "My notes" cy-editor xterm -e nano /home/anna/notes.txt
+  separator
+  menu Games folder {
+      prog "Rain" - xterm -e cmatrix
+  }
+
+"toolbar" has the buttons in the taskbar, in the same way. "keys" has
+keys that start programs:
+
+  key "Super+n"  xterm -e nano /home/anna/notes.txt
+
+Programs that are not installed do not appear in the menu.
+
+
+PROGRAMS AT THE START
+
+  $ nano ~/.icewm/startup
+
+  #!/bin/sh
+  xterm &
+  firefox &
+
+  $ chmod +x ~/.icewm/startup
+
+
+SINGLE WINDOWS
+
+~/.icewm/winoptions tells how a program is treated. The name before the
+dot is its class, which this shows after a click on the window:
+
+  $ icesh prop WM_CLASS
+
+  firefox-esr.workspace: 1         always on the second workspace
+  firefox-esr.startMaximized: 1    as large as the screen
+  XTerm.layer: OnTop               in front of all others
+  xclock.dTitleBar: 0              without a title
+
+
+BACK TO THE BEGINNING
+
+  $ mv ~/.icewm ~/.icewm-old
+
+If an update brings new settings while you have changed those in
+/etc/icewm, packs saves the new file as preferences.new beside it.

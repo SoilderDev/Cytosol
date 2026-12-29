@@ -175,7 +175,7 @@ out for people who should not.
 
 Remove the stick. The computer now starts Cytosol from its disk, and
 you can log in. "guide packs" explains how to install more there, and
-"guide desktop" how to get windows and a mouse pointer.
+"guide desktop" how to get windows, a mouse pointer and a web browser.
 
 
 IF IT DOES NOT START

@@ -22,6 +22,7 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 | [tmux](https://github.com/tmux/tmux) | 3.8a | Several command lines on one screen |
 | [nano](https://www.nano-editor.org) | 9.4 | A simple text editor |
 | [curl](https://curl.se) | 8.24.0 | Downloads over HTTPS and other protocols |
+| [Git](https://git-scm.com) | 2.56.1 | Versions of sources, also over HTTPS and SSH |
 | [sudo](https://www.sudo.ws) | 1.9.17p2 | Runs programs as root, for users in the group `wheel` |
 | [OpenSSH](https://www.openssh.com) | 10.7p2 | `ssh`, `scp`, `sftp`, and the server `sshd` |
 | [rsync](https://rsync.samba.org) | 3.5.3 | Copies only what has changed, also over SSH |
@@ -35,6 +36,7 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 | [fastfetch](https://github.com/fastfetch-cli/fastfetch) | 2.73.1 | Shows the system at a glance |
 | [cmatrix](https://github.com/abishekvashok/cmatrix) | 2.0 | Green rain |
 | [IceWM](https://ice-wm.org) | 4.2.0 | The [desktop](#the-desktop): windows, taskbar and menu |
+| [Firefox](https://www.firefox.com) | 140.17.0 ESR | The [web browser](#the-web-browser) |
 | [Xorg](https://www.x.org) | 21.1.26 | The X server, with the drivers `fbdev` and `evdev` |
 | [xterm](https://invisible-island.net/xterm/) | 415 | A terminal for the desktop |
 | [DejaVu](https://dejavu-fonts.github.io) | 2.37 | Fonts for the desktop |
@@ -56,8 +58,8 @@ This creates `out/cytosol.iso`. The first time, it downloads the sources of all 
 
 | Target | Result |
 |---|---|
-| `make` | `out/cytosol.iso`, 177 MB: has all packages, and needs no network |
-| `make net` | `out/cytosol-net.iso`, 44 MB: has what an installation needs, and gets packages from the internet |
+| `make` | `out/cytosol.iso`, 313 MB: has all packages, and needs no network |
+| `make net` | `out/cytosol-net.iso`, 57 MB: has what an installation needs, and gets packages from the internet |
 | `make run`, `make run-net` | Builds one of them and starts it in QEMU; `QEMUFLAGS="..."` adds options |
 | `make repository` | `out/repository/`, all packages [for a web server](#packages-on-the-internet) |
 | `make publish` | The same, and puts it on GitHub |
@@ -104,11 +106,25 @@ make run HOSTFWD=tcp::8080-:80        # http://localhost:8080 leads to port 80
 
 ## The desktop
 
-Type `startx` for IceWM. `guide desktop` shows [how to use and change it](packages/docs/usr/share/doc/cytosol/desktop.txt). The small image does not include it, but `packs install icewm` gets it with everything it needs.
+Type `startx` for IceWM. `guide desktop` is about [starting it](packages/docs/usr/share/doc/cytosol/desktop.txt), and `guide icewm` about [keys, themes, wallpapers and settings](packages/docs/usr/share/doc/cytosol/icewm.txt). The small image does not include it, but `packs install icewm` gets it with everything it needs.
 
 Xorg draws into the framebuffer of the kernel, `/dev/fb0`. So it needs no driver for the graphics card, but has no 3D acceleration, and keeps the resolution that the bootloader has set.
 
 The X server loads its drivers while it runs, which static programs cannot do. So the programs of the desktop are the only ones with shared libraries. These are in the package `xlibs`, and `build_scripts/x11.mk` builds everything, with its own GCC for C++ and musl.
+
+The themes "Cytosol" and "Cytosol-Light", the wallpapers and the icons are drawn by `build_scripts/art.py`. Its results are in `packages/icewm/`, so it only has to run to change them.
+
+### The web browser
+
+Firefox is not built here, as that takes hours and many gigabytes. The package is made from those of [Alpine Linux](https://pkgs.alpinelinux.org/packages?name=firefox-esr), which also uses musl. `build_scripts/firefox.list` has their names and checksums. Alpine only keeps the newest versions, so if a download fails, or for a security update:
+
+```sh
+python3 build_scripts/firefox-list.py       # writes a new list
+```
+
+Firefox and its own libraries are in `/usr/lib/firefox`, away from everything else. It is a dependency of `icewm`, but removed from the live system of `cytosol.iso`, as that is in memory: `packs install firefox` gets it from `/packages` there.
+
+Nucleus has no seccomp and no namespaces, so the processes of Firefox that show pages are not in a sandbox.
 
 ## Installing
 
@@ -209,7 +225,7 @@ All programs are in `/bin`; `/sbin`, `/usr/bin` and `/usr/sbin` are links to it,
 
 ## Adding a port
 
-Programs of others are described in `build_scripts/ports.mk`: version, address, checksum, and the commands that build them. They are compiled with musl, and statically if possible. Those for the desktop are in `build_scripts/x11.mk`. Add the name to `PORTS`, and the version and dependencies to `build_scripts/packages.mk`.
+Programs of others are described in `build_scripts/ports.mk`: version, address, checksum, and the commands that build them. They are compiled with musl, and statically if possible. Those for the desktop are in `build_scripts/x11.mk` and `build_scripts/firefox.mk`. Add the name to `PORTS`, and the version and dependencies to `build_scripts/packages.mk`.
 
 ## Layout
 
@@ -227,4 +243,4 @@ Programs of others are described in `build_scripts/ports.mk`: version, address, 
 
 ## License
 
-Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; curl under its own, similar to that of MIT; Mbed TLS under the Apache License 2.0; the list of root certificates under the MPL 2.0; shadow, libevent and Limine under BSD Licenses; IceWM and strace under the LGPL; rsync, GNU Make and cmatrix under the GPL version 3, and tree under version 2; sudo under the ISC License; OpenSSH, iperf3 and nnn under BSD Licenses; jq, ncdu and fastfetch under the MIT License; and Xorg, xterm and most libraries of the desktop under the MIT License or similar ones. If you give the image to others, the GPL requires you to offer them the sources, too.
+Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; curl under its own, similar to that of MIT; Mbed TLS under the Apache License 2.0; the list of root certificates under the MPL 2.0; shadow, libevent and Limine under BSD Licenses; IceWM and strace under the LGPL; Git under the GPL version 2; Firefox under the MPL 2.0; rsync, GNU Make and cmatrix under the GPL version 3, and tree under version 2; sudo under the ISC License; OpenSSH, iperf3 and nnn under BSD Licenses; jq, ncdu and fastfetch under the MIT License; and Xorg, xterm and most libraries of the desktop under the MIT License or similar ones. If you give the image to others, the GPL requires you to offer them the sources, too.

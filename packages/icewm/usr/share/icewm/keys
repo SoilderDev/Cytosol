@@ -1,0 +1,9 @@
+# Keys that start programs. To change them, copy this file to ~/.icewm/keys.
+# Super is the key with the Windows logo. Keys for windows are in "preferences".
+key "Super+Return"      xterm
+key "Alt+Ctrl+t"        xterm
+key "Super+b"           firefox
+key "Super+e"           xterm -T Files -e nnn
+key "Super+p"           xterm -T Processes -e htop
+key "Super+F1"          xterm -T Guide -e less /usr/share/doc/cytosol/icewm.txt
+key "XF86HomePage"      firefox

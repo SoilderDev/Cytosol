@@ -1,0 +1,57 @@
+#!/bin/sh
+# Changes the picture on the desktop, and remembers it in ~/.icewm/prefoverride
+folder=/usr/share/wallpapers
+settings=${ICEWM_PRIVCFG:-$HOME/.icewm}/prefoverride
+
+usage() {
+    echo "Usage: wallpaper PICTURE     a JPEG, PNG or XPM file, or one of the names below"
+    echo "       wallpaper theme       the one that belongs to the theme"
+    echo
+    ls $folder | sed 's/\.[a-z]*$//; s/^/  /'
+}
+
+# For the menu of the desktop
+menu() {
+    echo 'prog "Of the theme" - wallpaper theme'
+    echo separator
+    for file in $folder/*; do
+        name=${file##*/} name=${name%.*}
+        echo "prog \"$name\" - wallpaper $name"
+    done
+}
+
+case $1 in
+'' | -h | --help) usage; exit ;;
+--menu) menu; exit ;;
+theme) picture= ;;
+*/*) picture=$(realpath "$1") ;;
+*)
+    if [ -f "$1" ]; then
+        picture=$(realpath "$1")
+    else
+        picture=$(ls $folder/"$1".* 2>/dev/null | head -n 1)
+    fi
+    ;;
+esac
+
+if [ "$1" != theme ] && [ ! -f "$picture" ]; then
+    echo "wallpaper: there is no $1" >&2
+    usage >&2
+    exit 1
+fi
+
+mkdir -p "${settings%/*}"
+touch "$settings"
+
+# The other settings in it stay
+{
+    grep -vE '^ *DesktopBackground(Image|Scaled|Center) *=' "$settings"
+    if [ "$picture" ]; then
+        echo "DesktopBackgroundImage=\"$picture\""
+        echo DesktopBackgroundScaled=1
+        echo DesktopBackgroundCenter=0
+    fi
+} >"$settings.tmp"
+mv "$settings.tmp" "$settings"
+
+[ -z "$DISPLAY" ] || icewmbg --restart

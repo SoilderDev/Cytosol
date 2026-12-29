@@ -1,2 +1,4 @@
 # The buttons in the taskbar. To change them, copy this file to ~/.icewm/toolbar.
-prog Terminal xterm xterm
+prog "Web browser" /usr/share/pixmaps/firefox.png firefox
+prog Terminal cy-terminal xterm
+prog Files cy-files xterm -T Files -e bash -c "cd; command -v nnn >/dev/null && exec nnn; ls -la --color=auto; exec bash"

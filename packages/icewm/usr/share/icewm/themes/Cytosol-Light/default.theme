@@ -1,0 +1,128 @@
+# Light and flat. Made by build_scripts/art.py in the sources of Cytosol.
+ThemeAuthor="Cytosol"
+ThemeDescription="Light and flat"
+Look=flat
+BorderSizeX=3
+BorderSizeY=3
+DlgBorderSizeX=3
+DlgBorderSizeY=3
+CornerSizeX=24
+CornerSizeY=24
+TitleBarHeight=28
+TitleBarJustify=0
+TitleBarHorzOffset=6
+TitleButtonsLeft="s"
+TitleButtonsRight="xmi"
+TitleButtonsSupported="xmis"
+RolloverButtonsSupported=1
+ShowMenuButtonIcon=1
+MenuIconSize=20
+TaskBarClockLeds=0
+TaskBarGraphHeight=20
+TaskBarCPUSamples=32
+TaskBarMEMSamples=20
+TaskBarNetSamples=32
+QuickSwitchHorzMargin=12
+QuickSwitchVertMargin=10
+QuickSwitchIconMargin=6
+QuickSwitchIconBorder=2
+ScrollBarX=14
+ScrollBarY=14
+TitleFontNameXft="DejaVu Sans:size=10:bold"
+MenuFontNameXft="DejaVu Sans:size=10"
+NormalTaskBarFontNameXft="DejaVu Sans:size=10"
+ActiveTaskBarFontNameXft="DejaVu Sans:size=10"
+ToolButtonFontNameXft="DejaVu Sans:size=10"
+NormalWorkspaceFontNameXft="DejaVu Sans:size=10"
+ActiveWorkspaceFontNameXft="DejaVu Sans:size=10"
+ClockFontNameXft="DejaVu Sans:size=10"
+ApmFontNameXft="DejaVu Sans:size=10"
+StatusFontNameXft="DejaVu Sans:size=10"
+QuickSwitchFontNameXft="DejaVu Sans:size=11"
+ToolTipFontNameXft="DejaVu Sans:size=9"
+NormalButtonFontNameXft="DejaVu Sans:size=10"
+ActiveButtonFontNameXft="DejaVu Sans:size=10"
+ListBoxFontNameXft="DejaVu Sans:size=10"
+LabelFontNameXft="DejaVu Sans:size=10"
+InputFontNameXft="DejaVu Sans:size=10"
+MinimizedWindowFontNameXft="DejaVu Sans:size=10"
+ColorActiveBorder="rgb:ff/ff/ff"
+ColorNormalBorder="rgb:e3/e8/ed"
+ColorActiveTitleBar="rgb:ff/ff/ff"
+ColorNormalTitleBar="rgb:e3/e8/ed"
+ColorActiveTitleBarText="rgb:1d/25/30"
+ColorNormalTitleBarText="rgb:77/82/8f"
+ColorNormalTitleButton="rgb:ff/ff/ff"
+ColorNormalTitleButtonText="rgb:1d/25/30"
+ColorNormalMenu="rgb:e9/ed/f1"
+ColorNormalMenuItemText="rgb:1d/25/30"
+ColorActiveMenuItem="rgb:1f/8a/8f"
+ColorActiveMenuItemText="rgb:ff/ff/ff"
+ColorDisabledMenuItemText="rgb:77/82/8f"
+ColorDefaultTaskBar="rgb:e9/ed/f1"
+ColorNormalTaskBarApp="rgb:e9/ed/f1"
+ColorNormalTaskBarAppText="rgb:3b/45/52"
+ColorActiveTaskBarApp="rgb:ff/ff/ff"
+ColorActiveTaskBarAppText="rgb:1d/25/30"
+ColorMinimizedTaskBarApp="rgb:e9/ed/f1"
+ColorMinimizedTaskBarAppText="rgb:77/82/8f"
+ColorInvisibleTaskBarApp="rgb:e9/ed/f1"
+ColorInvisibleTaskBarAppText="rgb:77/82/8f"
+ColorToolButton="rgb:e9/ed/f1"
+ColorToolButtonText="rgb:3b/45/52"
+ColorClock="rgb:e9/ed/f1"
+ColorClockText="rgb:1d/25/30"
+ColorApm="rgb:e9/ed/f1"
+ColorApmText="rgb:1d/25/30"
+ColorNormalWorkspaceButton="rgb:e9/ed/f1"
+ColorNormalWorkspaceButtonText="rgb:3b/45/52"
+ColorActiveWorkspaceButton="rgb:ff/ff/ff"
+ColorActiveWorkspaceButtonText="rgb:1d/25/30"
+ColorCPUStatusUser="rgb:1f/8a/8f"
+ColorCPUStatusSystem="rgb:77/82/8f"
+ColorCPUStatusNice="rgb:1f/8a/8f"
+ColorCPUStatusIoWait="rgb:77/82/8f"
+ColorCPUStatusSoftIrq="rgb:77/82/8f"
+ColorCPUStatusIdle="rgb:d5/dd/e5"
+ColorMEMStatusUser="rgb:1f/8a/8f"
+ColorMEMStatusBuffers="rgb:77/82/8f"
+ColorMEMStatusCached="rgb:77/82/8f"
+ColorMEMStatusFree="rgb:d5/dd/e5"
+ColorNetSend="rgb:77/82/8f"
+ColorNetReceive="rgb:1f/8a/8f"
+ColorNetIdle="rgb:d5/dd/e5"
+ColorQuickSwitch="rgb:e9/ed/f1"
+ColorQuickSwitchText="rgb:1d/25/30"
+ColorQuickSwitchActive="rgb:1f/8a/8f"
+ColorToolTip="rgb:e9/ed/f1"
+ColorToolTipText="rgb:1d/25/30"
+ColorDialog="rgb:e9/ed/f1"
+ColorLabel="rgb:e9/ed/f1"
+ColorLabelText="rgb:1d/25/30"
+ColorNormalButton="rgb:ff/ff/ff"
+ColorNormalButtonText="rgb:1d/25/30"
+ColorActiveButton="rgb:1f/8a/8f"
+ColorActiveButtonText="rgb:ff/ff/ff"
+ColorListBox="rgb:ff/ff/ff"
+ColorListBoxText="rgb:1d/25/30"
+ColorListBoxSelection="rgb:1f/8a/8f"
+ColorListBoxSelectionText="rgb:ff/ff/ff"
+ColorInput="rgb:ff/ff/ff"
+ColorInputText="rgb:1d/25/30"
+ColorInputSelection="rgb:1f/8a/8f"
+ColorInputSelectionText="rgb:ff/ff/ff"
+ColorScrollBar="rgb:ff/ff/ff"
+ColorScrollBarSlider="rgb:d5/dd/e5"
+ColorScrollBarButton="rgb:ff/ff/ff"
+ColorScrollBarButtonArrow="rgb:1d/25/30"
+ColorScrollBarArrow="rgb:1d/25/30"
+ColorScrollBarInactiveArrow="rgb:77/82/8f"
+ColorMoveSizeStatus="rgb:e9/ed/f1"
+ColorMoveSizeStatusText="rgb:1d/25/30"
+ColorNormalMinimizedWindow="rgb:e3/e8/ed"
+ColorNormalMinimizedWindowText="rgb:1d/25/30"
+ColorActiveMinimizedWindow="rgb:ff/ff/ff"
+ColorActiveMinimizedWindowText="rgb:1d/25/30"
+DesktopBackgroundImage="/usr/share/wallpapers/dawn.jpg"
+DesktopBackgroundColor="rgb:e9/ed/f1"
+DesktopBackgroundScaled=1

@@ -7,7 +7,7 @@ PACKAGES = base busybox nucleus docs $(PORTS) $(APPS)
 PACKAGES_DONE = $(foreach package,$(PACKAGES),$(BUILD)/packages/.$(package))
 
 # Versions of the ports are in ports.mk
-CYTOSOL_VERSION = 1.5.0
+CYTOSOL_VERSION = 1.6.0
 VERSION_base = $(CYTOSOL_VERSION)
 VERSION_docs = $(CYTOSOL_VERSION)
 VERSION_busybox = 1.35.0
@@ -30,6 +30,7 @@ VERSION_htop = $(HTOP_VERSION)
 VERSION_nano = $(NANO_VERSION)
 VERSION_tmux = $(TMUX_VERSION)
 VERSION_curl = $(CURL_VERSION)
+VERSION_git = $(GIT_VERSION)
 VERSION_limine = $(LIMINE_VERSION)
 VERSION_sudo = $(SUDO_VERSION)
 VERSION_openssh = $(OPENSSH_VERSION)
@@ -47,18 +48,20 @@ VERSION_xlibs = $(XLIBS_VERSION)
 VERSION_xorg = $(xorg-server_VERSION)
 VERSION_xterm = $(xterm_VERSION)
 VERSION_dejavu = $(dejavu_VERSION)
-VERSION_icewm = $(icewm_VERSION)-1
+VERSION_icewm = $(icewm_VERSION)-2
 
 # What does not work without another package. Most programs are static and need nothing.
-DEPENDS_base = bash busybox coreutils shadow
+DEPENDS_base = bash busybox coreutils shadow git
 DEPENDS_docs = busybox tmux
+DEPENDS_git = curl
 DEPENDS_lua = musl
 DEPENDS_tcc = musl
 DEPENDS_rsync = openssh
 DEPENDS_xlibs = musl
 DEPENDS_xorg = xlibs
 DEPENDS_xterm = xlibs dejavu
-DEPENDS_icewm = xorg xterm dejavu
+DEPENDS_icewm = xorg xterm dejavu firefox
+DEPENDS_firefox = xorg dejavu
 
 STAGE = $(BUILD)/stage/$*
 

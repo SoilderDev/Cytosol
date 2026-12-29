@@ -1,14 +1,71 @@
-# Settings of IceWM for everybody. Your own ones go into ~/.icewm/preferences.
-# /usr/share/icewm/preferences lists and explains all of them.
+# Settings of IceWM for everybody. "guide icewm" explains the most useful ones, and
+# /usr/share/icewm/preferences lists all of them.
+#
+# Your own ones go into ~/.icewm/preferences. It takes the place of this file, so begin
+# with a copy:  cp /etc/icewm/preferences ~/.icewm/
+
+# Windows: a click gives them the focus and brings them to the front
+ClickToFocus=1
+RaiseOnFocus=1
+RaiseOnClickClient=1
+FocusOnMap=1
+SmartPlacement=1
+CenterTransientsOnOwner=1
+OpaqueMove=1
+OpaqueResize=1
+SnapMove=1
+SnapDistance=12
+EdgeResistance=24
+
+# Alt+Tab
+QuickSwitchVertical=0
+QuickSwitchHugeIcon=1
+QuickSwitchToMinimized=1
+
+# The taskbar
+TaskBarShowClock=1
+TimeFormat="%a %d %b  %H:%M "
+DateFormat="%A, %d %B %Y"
+TaskBarShowWorkspaces=1
+PagerShowPreview=0
+TaskBarShowShowDesktopButton=1
+TaskBarShowCPUStatus=1
+TaskBarShowMEMStatus=1
+TaskBarShowNetStatus=1
+TaskBarShowMailboxStatus=0
+TaskBarUseMouseWheel=1
+TaskbarButtonWidthDivisor=6
+ToolTipDelay=400
+
+# With the mouse wheel on the desktop, no other workspace
+UseMouseWheel=0
+
+# The menu
+ShowSettingsMenu=1
+ShowThemesMenu=1
+ShowFocusModeMenu=1
+ShowAbout=0
+ShowHelp=0
+ShowRun=1
+NestedThemeMenuMinNumber=50
+
+# Keys for windows; those that start programs are in "keys"
+KeyWinTileLeft="Super+Left"
+KeyWinTileRight="Super+Right"
+KeyWinTileTop="Super+Up"
+KeyWinTileBottom="Super+Down"
+KeyWinTileCenter="Super+c"
+KeyWinMaximize="Alt+F10"
+KeySysShowDesktop="Super+d"
+
+# Programs behind the clock and the graphs
 TerminalCommand="xterm"
 ClockCommand=""
 CPUStatusCommand="xterm -T Processes -e htop"
 NetStatusCommand="xterm -T Network -hold -e netstat -tupn"
-TaskBarShowMailboxStatus=0
-TimeFormat="%H:%M"
 
-# Only root may do these. Others have to use sudo in a terminal.
-ShutdownCommand="poweroff"
-RebootCommand="reboot"
+# Only root may do these, so others are asked for their password
+ShutdownCommand="sh -c '[ $(id -u) = 0 ] && exec poweroff; exec xterm -T Shutdown -e sudo poweroff'"
+RebootCommand="sh -c '[ $(id -u) = 0 ] && exec reboot; exec xterm -T Restart -e sudo reboot'"
 SuspendCommand=""
 HibernateCommand=""

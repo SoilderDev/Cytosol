@@ -19,26 +19,46 @@ To leave, choose "Logout..." in the menu, and OK. You are back on the
 console.
 
 
-KEYS
+THE FIRST STEPS
 
-  Ctrl+Alt+T            a terminal
-  Ctrl+Esc              the menu; also a click on the desktop with the
-                        right button
-  Alt+Tab               the next window
-  Alt+F4                close the window
-  Alt+F7, Alt+F8        move it, change its size
-  Alt+F9, Alt+F10       minimize, maximize
-  Ctrl+Alt+Left, Right  the workspace beside this one
-  Ctrl+Alt+Del          log out, restart or shut down
-  Ctrl+Alt+F2           console 2, while the desktop keeps running.
-                        Alt+F1 leads back, if you typed startx on
-                        console 1.
+The round button on the left of the taskbar opens the menu, and so does
+a click on the desktop with the right button. Alt+Tab changes the
+window, Super+Enter opens a terminal, and Ctrl+Alt+Del leaves.
+
+"guide icewm" has all keys, themes, wallpapers and settings.
 
 In a terminal, selected text is copied, and the middle button of the
 mouse pastes it. Shift+PageUp scrolls back.
 
-Only root can restart and shut down from the menu. As another user, type
-"sudo poweroff" in a terminal, or "su -" and then "poweroff".
+Ctrl+Alt+F2 leads to console 2, while the desktop keeps running, and
+Alt+F1 back, if you typed startx on console 1.
+
+If you are not root, the menu asks for your password before it restarts
+or shuts down. This needs sudo, see "guide tools".
+
+
+THE WEB BROWSER
+
+Firefox comes with the desktop. Only in the live system of the large
+image it has to be installed first, as that is completely in memory:
+
+  # packs install firefox
+
+  $ firefox https://example.org
+
+It is the version with long support (ESR), in the build of Alpine Linux.
+"packs update" also updates Firefox, so it does not do that itself. It
+needs about 1 GB of memory, and more for many tabs.
+
+  - There is no sound yet. Videos play without it.
+  - Videos in H.264 and pages with 3D graphics (WebGL) do not work.
+    YouTube and others have formats that do.
+  - Firefox warns that its security features offer less protection. That
+    is right: the kernel cannot lock the processes that show pages into
+    a sandbox yet. Bad pages could do more here if Firefox has a gap, so
+    update often, and do not browse as root.
+
+If you do not want it: packs -f remove firefox
 
 
 THE KEYBOARD
@@ -54,32 +74,9 @@ To keep it for everybody, change "us" in this file:
 /usr/share/X11/xkb/rules/base.lst lists all layouts.
 
 
-HOW IT LOOKS
+SETTINGS
 
-The menu has themes in "Settings". IceWM remembers your choice in
-~/.icewm/theme. For your own picture in the background, a PNG or JPEG:
-
-  $ mkdir -p ~/.icewm
-  $ nano ~/.icewm/prefoverride
-
-  DesktopBackgroundImage="/home/anna/picture.jpg"
-  DesktopBackgroundScaled=1
-
-Log out and start the desktop again to see it.
-
-
-YOUR OWN SETTINGS
-
-Files in ~/.icewm take the place of those for everybody:
-
-  preferences   settings; /usr/share/icewm/preferences explains them
-  menu          the menu; copy /usr/share/icewm/menu and change it
-  toolbar       the buttons in the taskbar; the same
-  keys          keys that start programs; the same
-  startup       a script that runs at the start, for example with
-                "xterm &" in it. Make it executable: "chmod +x".
-
-A bigger font in new terminals:
+"guide icewm" explains those of IceWM. A bigger font in new terminals:
 
   $ echo "XTerm*faceSize: 14" >> ~/.Xdefaults
 
@@ -100,7 +97,7 @@ WHAT IT CANNOT DO
 
 There is no 3D (OpenGL), and the processor draws everything, so very
 large screens can feel slow. This works with every graphics card. There
-is no web browser yet, and no sound.
+is no sound.
 
 
 IF IT DOES NOT START

@@ -470,7 +470,7 @@ $(call done,icewm): $(call done,gcc libXcomposite libXcursor libXdamage libXft l
 	@sed -i '/icecursor/d' $(SRC)/src/CMakeLists.txt
 	@$(X11_ENV) cmake -S $(SRC) -B $(SRC)/build -DCMAKE_TOOLCHAIN_FILE=$(BUILD)/toolchain.cmake -DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_INSTALL_PREFIX=/usr -DCFGDIR=/etc/icewm -DLIBDIR=/usr/share/icewm \
-		-DCONFIG_DEFAULT_THEME=NanoBlue/default.theme \
+		-DCONFIG_DEFAULT_THEME=Cytosol/default.theme \
 		-DCONFIG_IMLIB2=OFF -DCONFIG_LIBPNG=ON -DCONFIG_LIBJPEG=ON -DCONFIG_XPM=ON -DENABLE_NLS=OFF $(LOG)
 	@$(X11_ENV) $(MAKE) -C $(SRC)/build $(LOG)
 	@$(MAKE) -C $(SRC)/build install DESTDIR=$(DEST) $(LOG)
@@ -480,6 +480,12 @@ $(call done,icewm): $(call done,gcc libXcomposite libXcursor libXdamage libXft l
 	@cd $(DEST) && mv usr/bin/* bin/ && rm -rf home usr/bin bin/icewm-set-gnomewm usr/share/doc usr/share/locale \
 		usr/share/man usr/share/xsessions
 	@strip $(DEST)/bin/* 2>/dev/null || true
+	@# Most themes have no picture for the desktop, so they get one that fits to their colors
+	@for pair in CrystalBlue:mountains Helix:silk Infadel2:aurora icedesert:dunes metal2:silk motif:facets win95:lagoon; do \
+		for theme in $(DEST)/usr/share/icewm/themes/$${pair%:*}/*.theme; do \
+			sed -i '/^ *DesktopBackground/d' $$theme; \
+			printf '\n%s\n%s\n' "DesktopBackgroundImage=\"/usr/share/wallpapers/$${pair#*:}.jpg\"" \
+				DesktopBackgroundScaled=1 >>$$theme; done; done
 	@touch $@
 
 # Packages ----------------------------------------------------------------------------------------
