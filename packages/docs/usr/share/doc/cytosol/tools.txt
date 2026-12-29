@@ -50,6 +50,20 @@ root can only log in with a key, and nobody without a password. This
 OpenSSH has no RSA keys. Use Ed25519, which "ssh-keygen" makes.
 
 
+GIT: VERSIONS OF YOUR SOURCES
+
+  $ git config --global user.name "Anna"
+  $ git config --global user.email anna@example.org
+
+  $ git clone https://github.com/SoilderDev/Cytosol
+  $ git status                   what has changed
+  $ git add file && git commit   opens nano for the message
+  $ git log, git diff            leave them with "q"
+
+Addresses like git@github.com:... need the package openssh and a key,
+see above. git send-email, svn and gitk are not included.
+
+
 FILES AND DISKS
 
   nnn          a file manager: arrows, Enter, "?" for help, "q" to quit.

@@ -1,0 +1,45 @@
+#!/bin/sh
+# Starts Firefox with its own libraries. A second call opens its pages in the running Firefox;
+# for that, both need a message bus, which nothing else in the system uses.
+here=/usr/lib/firefox
+
+export LD_LIBRARY_PATH=$here:$here/lib
+export XDG_DATA_DIRS=$here/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
+export ICU_DATA=$here/share/icu/$(ls $here/share/icu)
+export GDK_PIXBUF_MODULE_FILE=$here/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache
+export GSETTINGS_BACKEND=memory GIO_USE_VFS=local NO_AT_BRIDGE=1
+export MOZ_ENABLE_WAYLAND=0 MOZ_CRASHREPORTER_DISABLE=1
+
+if [ -z "$DISPLAY" ]; then
+    echo "firefox: this needs the desktop. Type \"startx\" first." >&2
+    exit 1
+fi
+
+[ -z "$DBUS_SESSION_BUS_ADDRESS" ] || exec $here/firefox-esr "$@"
+
+# Only for this user, also if somebody else has made the directory before
+bus=/tmp/.firefox-$(id -u)
+mkdir -m 700 "$bus" 2>/dev/null
+if [ ! -d "$bus" ] || [ -L "$bus" ] || [ ! -O "$bus" ]; then
+    echo "firefox: $bus belongs to somebody else" >&2
+    exit 1
+fi
+
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$bus/bus
+exec 9>"$bus/lock"
+
+# The first one starts the bus, and ends it after Firefox
+flock -n 9 || exec $here/firefox-esr "$@" 9>&-
+
+rm -f "$bus/bus"
+$here/dbus-daemon --nofork --nopidfile --config-file=$here/share/bus.conf --address="$DBUS_SESSION_BUS_ADDRESS" 9>&- &
+daemon=$!
+for try in 1 2 3 4 5 6 7 8 9 10; do
+    [ ! -S "$bus/bus" ] || break
+    sleep 0.1
+done
+
+$here/firefox-esr "$@" 9>&-
+code=$?
+kill $daemon
+exit $code

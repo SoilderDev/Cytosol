@@ -1,7 +1,10 @@
 #!/bin/sh
 # Runs once at boot
-mkdir -p /dev/pts
+mkdir -p /dev/pts /dev/shm
 mount -a
+
+# Memory that programs share. Not in fstab, as that belongs to whoever has installed the system.
+mountpoint -q /dev/shm || mount -t tmpfs -o mode=1777 shm /dev/shm
 
 # Bash uses these for <(command)
 ln -s /proc/self/fd /dev/fd

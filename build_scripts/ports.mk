@@ -1,12 +1,12 @@
 # Ports: programs of others, built from source against musl for the root filesystem
 #
 # Each one is installed into build/ports/<name>, which is then copied into the image.
-# The last five are the desktop; their rules are in x11.mk.
+# The last six are the desktop; their rules are in x11.mk and firefox.mk.
 # To add one: its version, URL and checksum, its name in PORTS, and a rule like below.
 
 PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop \
-	nano tmux curl limine sudo openssh rsync strace make tree jq ncdu nnn iperf3 fastfetch cmatrix \
-	xlibs xorg xterm dejavu icewm
+	nano tmux curl git limine sudo openssh rsync strace make tree jq ncdu nnn iperf3 fastfetch cmatrix \
+	xlibs xorg xterm dejavu icewm firefox
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
 
 # Only for building the others: these do not get into the image
@@ -98,6 +98,10 @@ CACERT_SHA256 = e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12
 CACERT = downloads/cacert-$(CACERT_VERSION).pem
 
 # The same version as in iso/
+GIT_VERSION = 2.56.1
+GIT_URL = https://www.kernel.org/pub/software/scm/git/git-$(GIT_VERSION).tar.xz
+GIT_SHA256 = f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
+
 LIMINE_VERSION = 10.6.6
 LIMINE_URL = https://github.com/limine-bootloader/limine/archive/refs/tags/v$(LIMINE_VERSION)-binary.tar.gz
 LIMINE_SHA256 = 846af38b26711e285ec84ae45804f2a31d023eb40e009a0c73bb86af3982116b
@@ -210,6 +214,7 @@ $(eval $(call port,nano,NANO))
 $(eval $(call port,tmux,TMUX))
 $(eval $(call port,mbedtls,MBEDTLS))
 $(eval $(call port,curl,CURL))
+$(eval $(call port,git,GIT))
 $(eval $(call port,limine,LIMINE))
 $(eval $(call port,sudo,SUDO))
 $(eval $(call port,openssh,OPENSSH))
@@ -492,6 +497,32 @@ $(BUILD)/ports/.curl: $(BUILD)/ports/.mbedtls $(CACERT)
 	@strip $(DEST)/bin/curl
 	@mkdir -p $(DEST)/etc/ssl
 	@cp $(CACERT) $(DEST)/etc/ssl/cert.pem
+	$(end)
+
+# With libcurl from above for https://, and its own copy of zlib. The parts that need Perl or
+# Python are left out, such as git-send-email, git-svn and gitk.
+GIT_ZLIB = $(BUILD)/src/git/own-zlib
+GIT_FLAGS = CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC) -I$(GIT_ZLIB)" LDFLAGS="$(STATIC) -L$(GIT_ZLIB)" prefix=/usr bindir=/bin \
+	gitexecdir=/usr/lib/git-core template_dir=/usr/lib/git-core/templates sysconfdir=/etc \
+	CURL_CONFIG=false CURL_CFLAGS="-DCURL_STATICLIB -I$(BUILD)/src/curl/include" \
+	CURL_LDFLAGS="-L$(BUILD)/src/curl/lib/.libs -lcurl -L$(MBEDTLS)/lib -lmbedtls -lmbedx509 -lmbedcrypto" \
+	NO_OPENSSL=1 NO_EXPAT=1 NO_GETTEXT=1 NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_RUST=1 NO_REGEX=NeedsStartEnd \
+	INSTALL_SYMLINKS=1 SKIP_DASHED_BUILT_INS=1 SHELL_PATH=/bin/sh DEFAULT_PAGER=less DEFAULT_EDITOR=nano
+
+$(BUILD)/ports/.git: $(BUILD)/ports/.curl $(BUILD)/src/zlib/.unpacked
+	$(begin)
+	@rm -rf $(GIT_ZLIB) && cp -r $(BUILD)/src/zlib $(GIT_ZLIB)
+	@cd $(GIT_ZLIB) && { [ ! -e Makefile ] || $(MAKE) distclean; } $(LOG)
+	@cd $(GIT_ZLIB) && CC=$(MUSL_CC) CFLAGS="-O2 -fno-pie" ./configure --static $(LOG)
+	@$(MAKE) -C $(GIT_ZLIB) libz.a $(LOG)
+	@$(MAKE) -C $(SRC) $(GIT_FLAGS) $(LOG)
+	@$(MAKE) -C $(SRC) $(GIT_FLAGS) DESTDIR=$(DEST) install $(LOG)
+	@# Servers, what sends patches by mail, and what only huge repositories need
+	@cd $(DEST)/usr/lib/git-core && rm -f git-shell git-cvsserver git-http-backend git-http-fetch git-imap-send git-daemon git-instaweb scalar
+	@rm -f $(DEST)/bin/git-shell $(DEST)/bin/scalar
+	@# Only say that Perl or Python is missing
+	@grep -rlE "built without support|NO_(PERL|PYTHON)" $(DEST) --include='git-*' | xargs rm -f
+	@find $(DEST) -type f -perm -100 -size +100k -exec strip {} +
 	$(end)
 
 # The bootloader for installed systems, as it comes from its authors, and the program that
