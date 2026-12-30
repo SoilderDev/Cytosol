@@ -6,7 +6,7 @@
 
 PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop \
 	nano tmux curl git limine sudo openssh rsync strace make tree jq ncdu nnn iperf3 fastfetch cmatrix \
-	alsa-utils xlibs xorg xterm dejavu icewm firefox nvidia-firmware
+	alsa-utils xlibs mesa xorg xterm dejavu icewm firefox nvidia-firmware
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
 
 # Only for building the others: these do not get into the image

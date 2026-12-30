@@ -30,6 +30,7 @@ endif
 
 include build_scripts/ports.mk
 include build_scripts/x11.mk
+include build_scripts/mesa.mk
 include build_scripts/firefox.mk
 include build_scripts/firmware.mk
 include build_scripts/apps.mk
@@ -125,7 +126,7 @@ comma = ,
 run: $(OUT)/cytosol.iso
 run-net: $(OUT)/cytosol-net.iso
 run run-net:
-	qemu-system-x86_64 -machine q35 -accel kvm -accel tcg -cpu max -m 1G -smp 4 \
+	qemu-system-x86_64 -machine q35 -accel kvm -accel tcg -cpu max -m 2G -smp 4 \
 		-debugcon file:$(BUILD)/kernel.log -cdrom $< -boot d \
 		-nic user,model=virtio-net-pci$(if $(HOSTFWD),$(comma)hostfwd=$(HOSTFWD)) $(QEMUFLAGS)
 

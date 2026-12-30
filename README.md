@@ -38,7 +38,8 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 | [alsa-utils](https://www.alsa-project.org) | 1.2.16 | Sound: `aplay`, `arecord`, `alsamixer`, `amixer`, `speaker-test` |
 | [IceWM](https://ice-wm.org) | 4.2.0 | The [desktop](#the-desktop): windows, taskbar and menu |
 | [Firefox](https://www.firefox.com) | 140.17.0 ESR | The [web browser](#the-web-browser) |
-| [Xorg](https://www.x.org) | 21.1.26 | The X server, with the drivers `fbdev` and `evdev` |
+| [Xorg](https://www.x.org) | 21.1.26 | The X server, with the drivers `modesetting`, `fbdev` and `evdev` |
+| [Mesa](https://www.mesa3d.org) | 26.3.3 | [OpenGL and Vulkan](#3d), with `glxinfo` and `glxgears` |
 | [xterm](https://invisible-island.net/xterm/) | 415 | A terminal for the desktop |
 | [DejaVu](https://dejavu-fonts.github.io) | 2.37 | Fonts for the desktop |
 | [NVIDIA firmware](https://gitlab.com/kernel-firmware/linux-firmware) | 570.144 | For [NVIDIA cards](kernel/docs/nvidia.md) from GTX 16xx to RTX 40xx |
@@ -50,6 +51,12 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 
 You need an x86_64 Linux with GCC, G++, GNU Make, Git, NASM, xorriso, cpio, curl, wget, OpenSSL, Bison, Flex, Python, pkg-config, and for the desktop also Meson, Ninja and CMake, and the development files of GMP, MPFR and MPC. `make run` also needs QEMU.
 
+Mesa needs some more: Rust with the standard library for `x86_64-unknown-linux-musl`, bindgen, cbindgen, Clang, LLVM, libclc, SPIRV-Tools, SPIRV-LLVM-Translator, glslang, and the Python modules Mako and PyYAML. On Arch Linux:
+
+```sh
+sudo pacman -S --needed rust rust-musl rust-bindgen cbindgen clang llvm libclc spirv-tools spirv-llvm-translator glslang python-mako python-yaml
+```
+
 ```sh
 git clone --recurse-submodules <this repository>
 cd Cytosol
@@ -60,8 +67,8 @@ This creates `out/cytosol.iso`. The first time, it downloads the sources of all 
 
 | Target | Result |
 |---|---|
-| `make` | `out/cytosol.iso`, 391 MB: has all packages, and needs no network |
-| `make net` | `out/cytosol-net.iso`, 57 MB: has what an installation needs, and gets packages from the internet |
+| `make` | `out/cytosol.iso`, 478 MB: has all packages, and needs no network |
+| `make net` | `out/cytosol-net.iso`, 59 MB: has what an installation needs, and gets packages from the internet |
 | `make run`, `make run-net` | Builds one of them and starts it in QEMU; `QEMUFLAGS="..."` adds options |
 | `make repository` | `out/repository/`, all packages [for a web server](#packages-on-the-internet) |
 | `make publish` | The same, and puts it on GitHub |
@@ -110,11 +117,22 @@ make run HOSTFWD=tcp::8080-:80        # http://localhost:8080 leads to port 80
 
 Type `startx` for IceWM. `guide desktop` is about [starting it](packages/docs/usr/share/doc/cytosol/desktop.txt), and `guide icewm` about [keys, themes, wallpapers and settings](packages/docs/usr/share/doc/cytosol/icewm.txt). The small image does not include it, but `packs install icewm` gets it with everything it needs.
 
-Xorg draws into the framebuffer of the kernel, `/dev/fb0`. So it works with every graphics card, but has no 3D acceleration, and keeps the resolution of the console.
+Xorg uses the DRM driver of the kernel for the screen (`modesetting`), and draws with the graphics card if [Mesa](#3d) can use it. Without a DRM driver, there is still `/dev/fb0`.
 
 The X server loads its drivers while it runs, which static programs cannot do. So the programs of the desktop are the only ones with shared libraries. These are in the package `xlibs`, and `build_scripts/x11.mk` builds everything, with its own GCC for C++ and musl.
 
 The themes "Cytosol" and "Cytosol-Light", the wallpapers and the icons are drawn by `build_scripts/art.py`. Its results are in `packages/icewm/`, so it only has to run to change them.
+
+### 3D
+
+Mesa is in a package of its own, which `build_scripts/mesa.mk` builds:
+
+| Driver | For |
+|---|---|
+| NVK | Vulkan on [NVIDIA cards](kernel/docs/nvidia.md#3d) from GTX 16xx to RTX 40xx |
+| Zink | OpenGL on top of it |
+| virgl | OpenGL in virtual machines whose window has it: `make run QEMUFLAGS="-vga none -device virtio-vga-gl -display gtk,gl=on"` |
+| softpipe | OpenGL without a card. It is slow, so Xorg does not use it to draw windows |
 
 ### The web browser
 

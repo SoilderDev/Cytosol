@@ -2,9 +2,10 @@
 #
 # In contrast to the other ports, these programs share their libraries: Xorg loads its drivers
 # while it runs, which static programs cannot do. All of them are installed into build/sysroot
-# as well, where the next one finds them, and end up in five packages:
+# as well, where the next one finds them, and end up in six packages:
 #
 #   xlibs    libraries, with their headers
+#   mesa     OpenGL and Vulkan (mesa.mk)
 #   xorg     the server with its drivers, keymaps, and startx
 #   xterm, icewm, dejavu (the font)
 #
@@ -360,19 +361,25 @@ xorg-server_URL = $(X11_URL)/xserver/xorg-server-$(xorg-server_VERSION).tar.xz
 xorg-server_SHA256 = c8609f9cdafde14de7ec7cb406dac9507add1d536df8d3c3e3d3d9c1cd864066
 $(eval $(call port,xorg-server,xorg-server))
 
-# Only what works with a framebuffer: no graphics cards, and no OpenGL. The rule of the
-# package lets it run as root for everybody, because only root may use the screen directly.
+# The driver "modesetting" is a part of it, and draws with OpenGL. The rule of the package lets it
+# run as root for everybody, because only root may use the screen directly.
 $(call done,xorg-server): $(call done,xorgproto xtrans pixman libXfont2 libXau libXdmcp libxkbfile libxcvt libmd libudev-zero \
-		font-util libpciaccess libXext)
+		font-util libpciaccess libXext libdrm libxshmfence mesa3d libepoxy)
 	$(begin)
+	@# softpipe draws slower than the server does without OpenGL
+	@sed -i -e '/strstr((const char \*)renderer/s/llvmpipe/softpipe/' \
+		-e 's/Refusing to try glamor on llvmpipe/There is no card that can draw/' $(SRC)/glamor/glamor_egl.c
+	@grep -q '"softpipe"' $(SRC)/glamor/glamor_egl.c
 	@cd $(SRC) && $(X11_ENV) $(X11_CONFIGURE) --enable-xorg --enable-config-udev --with-sha1=libmd \
-		--disable-config-udev-kms --disable-config-hal --disable-docs --disable-devel-docs --disable-unit-tests \
-		--disable-glx --disable-dri --disable-dri2 --disable-dri3 --disable-glamor --disable-libdrm \
-		--disable-vgahw --disable-int10-module --disable-mitshm --disable-xvfb --disable-xnest --disable-xephyr \
+		--enable-config-udev-kms --disable-config-hal --disable-docs --disable-devel-docs --disable-unit-tests \
+		--enable-glx --disable-dri --enable-dri2 --enable-dri3 --enable-glamor --enable-libdrm --enable-xshmfence \
+		--disable-vgahw --disable-int10-module --enable-mitshm --disable-xvfb --disable-xnest --disable-xephyr \
 		--disable-xwin --disable-xquartz --disable-systemd-logind --disable-suid-wrapper --disable-linux-acpi \
-		--disable-linux-apm --disable-xshmfence --disable-libunwind --disable-xselinux --disable-secure-rpc \
+		--disable-linux-apm --disable-libunwind --disable-xselinux --disable-secure-rpc \
 		--with-xkb-path=/usr/share/X11/xkb --with-xkb-output=/var/lib/xkb --with-xkb-bin-directory=/bin \
 		--with-fontrootdir=/usr/share/fonts --with-default-font-path=built-ins --with-log-dir=/var/log $(LOG)
+	@# Mesa's file for pkg-config has the folder of this build in front
+	@sed -i 's|define DRI_DRIVER_PATH .*|define DRI_DRIVER_PATH "/usr/lib/dri"|' $(SRC)/include/dix-config.h
 	@$(X11_ENV) $(MAKE) -C $(SRC) $(LOG)
 	@$(X11_ENV) $(MAKE) -C $(SRC) install DESTDIR=$(DEST) $(LOG)
 	$(x11_end)
@@ -496,6 +503,7 @@ XLIBS = zlib libpng libjpeg-turbo expat freetype fontconfig fribidi pixman xorgp
 	libXmu libXaw libxkbfile
 XORG = libmd libfontenc libXfont2 libxcvt libpciaccess mtdev libevdev libudev-zero xorg-server xf86-video-fbdev xf86-input-evdev \
 	xkbcomp xkeyboard-config setxkbmap xauth xinit xset xrandr
+MESA = libdrm libxshmfence libXxf86vm vulkan-headers vulkan-loader mesa3d libepoxy mesa-demos
 XORG_PROGRAMS = Xorg X xkbcomp setxkbmap xauth xinit startx xset xrandr
 
 # Puts the ports $(1) into one folder. All programs are in /bin.
@@ -514,6 +522,15 @@ $(call done,xlibs): $(call done,$(XLIBS))
 	$(call gather,$(XLIBS))
 	@mv $(DEST)/bin/fc-list $(DEST)/bin/fc-match $(DEST)/bin/fc-cache $(DEST)/
 	@rm -rf $(DEST)/bin/* && mv $(DEST)/fc-* $(DEST)/bin/
+	@strip $(DEST)/bin/*
+	@touch $@
+
+$(call done,mesa): DEST = $(BUILD)/ports/mesa
+$(call done,mesa): $(call done,$(MESA))
+	$(begin)
+	$(call gather,$(MESA))
+	@# TinyCC only knows C
+	@rm -rf $(DEST)/usr/share/cmake $(DEST)/usr/include/vulkan/*.hpp $(DEST)/usr/include/vulkan/*.cppm
 	@strip $(DEST)/bin/*
 	@touch $@
 
