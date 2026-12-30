@@ -51,8 +51,9 @@ It is the version with long support (ESR), in the build of Alpine Linux.
 needs about 1 GB of memory, and more for many tabs.
 
   - There is no sound yet. Videos play without it.
-  - Videos in H.264 and pages with 3D graphics (WebGL) do not work.
-    YouTube and others have formats that do.
+  - Videos in H.264 do not work. YouTube and others have formats that do.
+  - Pages with 3D graphics (WebGL) are only fast with a card that can
+    draw, see below.
   - Firefox warns that its security features offer less protection. That
     is right: the kernel cannot lock the processes that show pages into
     a sandbox yet. Bad pages could do more here if Firefox has a gap, so
@@ -86,9 +87,21 @@ not. When that script ends, so does the desktop.
 
 THE RESOLUTION
 
-Xorg takes the one of the console, and cannot change it. In virtual
-machines and on NVIDIA cards with their firmware, the kernel sets what
-the monitor prefers. For another one, add this to the "cmdline" in
+In virtual machines and on NVIDIA cards with their firmware, each
+monitor gets what it prefers. This lists what there is, and changes it
+until you leave the desktop:
+
+  $ xrandr
+  $ xrandr --output DP-1 --mode 1920x1080 --rate 60
+
+Several monitors are one large desktop. To put them into order:
+
+  $ xrandr --output DP-1 --left-of DP-2 --output DP-2 --primary
+
+To keep that, write these lines into ~/.icewm/startup, see "PROGRAMS AT
+THE START" in "guide icewm".
+
+The console has a setting of its own. Add this to the "cmdline" in
 /boot/limine.conf and restart:
 
   video=1920x1080
@@ -99,6 +112,25 @@ the same file:
   resolution: 1920x1080x32
 
 
+DRAWING WITH THE GRAPHICS CARD
+
+NVIDIA cards with their firmware, see below, and virtual machines with
+OpenGL draw the desktop and 3D themselves. On all others the processor
+does it. In a terminal of the desktop, this shows which it is:
+
+  $ glxinfo -B
+
+"Device" is your card, or "softpipe" for the processor. This shows some
+gears, and should be as fast as your monitor:
+
+  $ glxgears
+
+The programs can use OpenGL 4.6 and Vulkan 1.4 on NVIDIA cards.
+
+If windows are drawn wrong, /etc/X11/xorg.conf.d/10-screen.conf shows
+how to let the processor draw the desktop.
+
+
 NVIDIA CARDS
 
 For GTX 16xx and RTX 20xx, 30xx and 40xx there is a driver. It needs
@@ -106,11 +138,14 @@ the firmware of NVIDIA, and works from the next start on:
 
   # packs install nvidia-firmware
 
-Then all monitors have a picture, each in its best mode. There is no 3D
-yet. The driver is new: if the screen stays dark, add this to the
+Then all monitors have a picture, each in its best mode, and the card
+draws the desktop and 3D.
+
+The driver is new. If there is trouble, add one of these to the
 "cmdline" in /boot/limine.conf. In the menu of Limine, the key E does
 the same for one start.
 
-  nvidia.modeset=0
+  nvidia.render=0      no 3D, the processor draws
+  nvidia.modeset=0     no driver, if the screen stays dark
 
 If you do not want it any more: packs -r nvidia-firmware
