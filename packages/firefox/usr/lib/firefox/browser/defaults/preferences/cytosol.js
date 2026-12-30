@@ -1,8 +1,6 @@
 // Defaults for Cytosol. Change them in about:config, not here.
 
-// There are no drivers for graphics cards, so do not look for them at each start
-pref("gfx.webrender.software", true);
-pref("webgl.disabled", true);
+// Videos are decoded by the processor
 pref("media.hardware-video-decoding.enabled", false);
 
 // These need services that Cytosol does not have

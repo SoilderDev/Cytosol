@@ -1,7 +1,7 @@
 # Made by firefox-list.py: what the package firefox consists of. The number behind the
 # version counts the lists with the same Firefox.
 # release v3.23
-# version 140.17.0-1
+# version 140.17.0-2
 d092558b6976df1c3c3cdf11f28296deb7c61fb795c046ea342ab538a8458e16  community/x86_64/firefox-esr-140.17.0-r0.apk
 2bcc4d2d3e7f964cde0c560cb7982173e5d8093a3d1d589c492cc31559154d1d  community/x86_64/librsvg-2.61.2-r0.apk
 2a3110cd646e9b3f236dcf857a5e648ebaf344e1e1ab744a341f5438df0d184e  community/x86_64/libvpx-1.15.2-r1.apk
