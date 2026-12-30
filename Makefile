@@ -31,6 +31,7 @@ endif
 include build_scripts/ports.mk
 include build_scripts/x11.mk
 include build_scripts/firefox.mk
+include build_scripts/firmware.mk
 include build_scripts/apps.mk
 include build_scripts/packages.mk
 
@@ -72,9 +73,9 @@ $(OUT)/$(1).iso: kernel $$(PACKAGES_DONE)
 	@mkdir -p $(OUT) $(BUILD)/$(1)/root $(BUILD)/$(1)/iso
 	@$(BUILD)/apps/packs -p $(BUILD)/packages strap $(BUILD)/$(1)/root $(2) >$(BUILD)/logs/$(1).log 2>&1 || \
 		{ tail -30 $(BUILD)/logs/$(1).log; exit 1; }
-	@# The live system is in memory, where it would take 300 MB. It can be installed there.
+	@# The live system is in memory, where these would take 400 MB. They can be installed there.
 	@[ ! -e $(BUILD)/$(1)/root/bin/firefox ] || \
-		$(BUILD)/apps/packs -R $(BUILD)/$(1)/root -f remove firefox >>$(BUILD)/logs/$(1).log 2>&1
+		$(BUILD)/apps/packs -R $(BUILD)/$(1)/root -f remove firefox nvidia-firmware >>$(BUILD)/logs/$(1).log 2>&1
 	@for folder in $(3); do cp -dR --remove-destination --preserve=mode $$$$folder/. $(BUILD)/$(1)/root; done
 	@$(if $(4),mkdir $(BUILD)/$(1)/root/packages && cp $(4) $(BUILD)/$(1)/root/packages/)
 	@cp -r iso/. $(BUILD)/$(1)/iso

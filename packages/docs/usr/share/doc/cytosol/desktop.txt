@@ -86,34 +86,31 @@ not. When that script ends, so does the desktop.
 
 THE RESOLUTION
 
-The bootloader sets it, and Xorg cannot change it. Without a setting,
-it takes what the screen prefers. For another one, add a line to the
-entry in /boot/limine.conf and restart:
+Xorg takes the one of the console, and cannot change it. In virtual
+machines and on NVIDIA cards with their firmware, the kernel sets what
+the monitor prefers. For another one, add this to the "cmdline" in
+/boot/limine.conf and restart:
+
+  video=1920x1080
+
+On all other cards, the bootloader sets it. Add a line to the entry in
+the same file:
 
   resolution: 1920x1080x32
 
 
-WHAT IT CANNOT DO
+NVIDIA CARDS
 
-There is no 3D (OpenGL), and the processor draws everything, so very
-large screens can feel slow. This works with every graphics card. There
-is no sound.
+For GTX 16xx and RTX 20xx, 30xx and 40xx there is a driver. It needs
+the firmware of NVIDIA, and works from the next start on:
 
+  # packs install nvidia-firmware
 
-IF IT DOES NOT START
+Then all monitors have a picture, each in its best mode. There is no 3D
+yet. The driver is new: if the screen stays dark, add this to the
+"cmdline" in /boot/limine.conf. In the menu of Limine, the key E does
+the same for one start.
 
-  $ grep EE /var/log/Xorg.0.log
+  nvidia.modeset=0
 
-This shows the errors of Xorg. "Unable to find a valid framebuffer
-device" and "Screen 0 deleted" are normal, and so are the warnings of
-xkbcomp on the console.
-
-  "no screens found"
-      The kernel has no screen: "ls /dev/fb0" finds nothing.
-
-  "Server is already active for display 0"
-      It runs on another console; try Alt+F1 to Alt+F6. If it does not:
-      # rm /tmp/.X0-lock
-
-  The keyboard or the mouse does nothing
-      "cat /proc/bus/input/devices" shows what the kernel has found.
+If you do not want it any more: packs -r nvidia-firmware

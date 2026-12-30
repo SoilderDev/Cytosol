@@ -23,6 +23,31 @@ To allow somebody less than everything, change the settings with
   bob  ALL=(root) /bin/poweroff, /bin/reboot
 
 
+SOUND: PLAY AND RECORD
+
+  $ aplay -l                     the sound cards and their devices
+  $ alsamixer                    volumes: arrows, M switches off, Esc
+  $ speaker-test -c 2 -t sine    a tone, left and right
+  $ aplay music.wav              plays a file
+  $ arecord -f cd -d 5 test.wav  records five seconds
+
+If there is more than one card, name one from "aplay -l", for example
+card 1, device 0. To use it for everything, change the numbers in
+/etc/asound.conf:
+
+  $ speaker-test -c 2 -t sine -D plughw:1,0
+  # nano /etc/asound.conf
+
+Only one program at a time can play something.
+
+All this is for root, and for users in the group "audio":
+
+  # usermod -aG audio anna
+
+For a USB sound card that was plugged in after the start, type
+"chgrp audio /dev/snd/*" as root once more.
+
+
 OPENSSH: OTHER COMPUTERS
 
   $ ssh anna@192.168.1.30        a shell there

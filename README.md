@@ -35,11 +35,13 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 | [iperf3](https://software.es.net/iperf/) | 3.22.2 | Measures the speed of a network |
 | [fastfetch](https://github.com/fastfetch-cli/fastfetch) | 2.73.1 | Shows the system at a glance |
 | [cmatrix](https://github.com/abishekvashok/cmatrix) | 2.0 | Green rain |
+| [alsa-utils](https://www.alsa-project.org) | 1.2.16 | Sound: `aplay`, `arecord`, `alsamixer`, `amixer`, `speaker-test` |
 | [IceWM](https://ice-wm.org) | 4.2.0 | The [desktop](#the-desktop): windows, taskbar and menu |
 | [Firefox](https://www.firefox.com) | 140.17.0 ESR | The [web browser](#the-web-browser) |
 | [Xorg](https://www.x.org) | 21.1.26 | The X server, with the drivers `fbdev` and `evdev` |
 | [xterm](https://invisible-island.net/xterm/) | 415 | A terminal for the desktop |
 | [DejaVu](https://dejavu-fonts.github.io) | 2.37 | Fonts for the desktop |
+| [NVIDIA firmware](https://gitlab.com/kernel-firmware/linux-firmware) | 570.144 | For [NVIDIA cards](kernel/docs/nvidia.md) from GTX 16xx to RTX 40xx |
 | [Limine](https://github.com/limine-bootloader/limine) | 10.6.6 | The bootloader |
 | [musl](https://musl.libc.org) | 1.2.6 | The C library, with headers for `tcc` |
 | [BusyBox](https://busybox.net) | 1.35.0 | Everything still missing, such as `init`, `mount`, `ps`, `grep`, `vi`, `ip`, `ping` and `wget` |
@@ -58,7 +60,7 @@ This creates `out/cytosol.iso`. The first time, it downloads the sources of all 
 
 | Target | Result |
 |---|---|
-| `make` | `out/cytosol.iso`, 313 MB: has all packages, and needs no network |
+| `make` | `out/cytosol.iso`, 391 MB: has all packages, and needs no network |
 | `make net` | `out/cytosol-net.iso`, 57 MB: has what an installation needs, and gets packages from the internet |
 | `make run`, `make run-net` | Builds one of them and starts it in QEMU; `QEMUFLAGS="..."` adds options |
 | `make repository` | `out/repository/`, all packages [for a web server](#packages-on-the-internet) |
@@ -108,7 +110,7 @@ make run HOSTFWD=tcp::8080-:80        # http://localhost:8080 leads to port 80
 
 Type `startx` for IceWM. `guide desktop` is about [starting it](packages/docs/usr/share/doc/cytosol/desktop.txt), and `guide icewm` about [keys, themes, wallpapers and settings](packages/docs/usr/share/doc/cytosol/icewm.txt). The small image does not include it, but `packs install icewm` gets it with everything it needs.
 
-Xorg draws into the framebuffer of the kernel, `/dev/fb0`. So it needs no driver for the graphics card, but has no 3D acceleration, and keeps the resolution that the bootloader has set.
+Xorg draws into the framebuffer of the kernel, `/dev/fb0`. So it works with every graphics card, but has no 3D acceleration, and keeps the resolution of the console.
 
 The X server loads its drivers while it runs, which static programs cannot do. So the programs of the desktop are the only ones with shared libraries. These are in the package `xlibs`, and `build_scripts/x11.mk` builds everything, with its own GCC for C++ and musl.
 
@@ -122,7 +124,7 @@ Firefox is not built here, as that takes hours and many gigabytes. The package i
 python3 build_scripts/firefox-list.py       # writes a new list
 ```
 
-Firefox and its own libraries are in `/usr/lib/firefox`, away from everything else. It is a dependency of `icewm`, but removed from the live system of `cytosol.iso`, as that is in memory: `packs install firefox` gets it from `/packages` there.
+Firefox and its own libraries are in `/usr/lib/firefox`, away from everything else. It is a dependency of `icewm`, but removed from the live system of `cytosol.iso`, as that is in memory: `packs install firefox` gets it from `/packages` there. The same goes for `nvidia-firmware`.
 
 Nucleus has no seccomp and no namespaces, so the processes of Firefox that show pages are not in a sandbox.
 

@@ -1,12 +1,12 @@
 # Ports: programs of others, built from source against musl for the root filesystem
 #
 # Each one is installed into build/ports/<name>, which is then copied into the image.
-# The last six are the desktop; their rules are in x11.mk and firefox.mk.
+# The last ones have their rules in x11.mk, firefox.mk and firmware.mk.
 # To add one: its version, URL and checksum, its name in PORTS, and a rule like below.
 
 PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop \
 	nano tmux curl git limine sudo openssh rsync strace make tree jq ncdu nnn iperf3 fastfetch cmatrix \
-	xlibs xorg xterm dejavu icewm firefox
+	alsa-utils xlibs xorg xterm dejavu icewm firefox nvidia-firmware
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
 
 # Only for building the others: these do not get into the image
@@ -73,6 +73,15 @@ NCURSES_SHA256 = 355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff1
 LIBEVENT_VERSION = 2.1.13
 LIBEVENT_URL = https://github.com/libevent/libevent/releases/download/release-$(LIBEVENT_VERSION)-stable/libevent-$(LIBEVENT_VERSION)-stable.tar.gz
 LIBEVENT_SHA256 = f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c
+
+# For sound. The library is only needed to build the programs.
+ALSA_LIB_VERSION = 1.2.16.1
+ALSA_LIB_URL = https://www.alsa-project.org/files/pub/lib/alsa-lib-$(ALSA_LIB_VERSION).tar.bz2
+ALSA_LIB_SHA256 = f740db7f488255944ffd4428416ee3390a96742856916433df468c281436480e
+
+ALSA_UTILS_VERSION = 1.2.16
+ALSA_UTILS_URL = https://www.alsa-project.org/files/pub/utils/alsa-utils-$(ALSA_UTILS_VERSION).tar.bz2
+ALSA_UTILS_SHA256 = 092399d5e8749a1d5e188e393157521cec4b75693b60ebb79bbce728cff2232c
 
 NANO_VERSION = 9.4
 NANO_URL = https://ftp.gnu.org/gnu/nano/nano-$(NANO_VERSION).tar.xz
@@ -228,6 +237,8 @@ $(eval $(call port,nnn,NNN))
 $(eval $(call port,iperf3,IPERF3))
 $(eval $(call port,fastfetch,FASTFETCH))
 $(eval $(call port,cmatrix,CMATRIX))
+$(eval $(call port,alsa-lib,ALSA_LIB))
+$(eval $(call port,alsa-utils,ALSA_UTILS))
 
 # Begins and ends the commands of a port
 define begin
@@ -623,6 +634,33 @@ $(BUILD)/ports/.ncdu: $(LIBS_DONE)
 	@cp $(SRC)/ncdu $(DEST)/bin/
 	@strip $(DEST)/bin/ncdu
 	$(end)
+
+ALSA = $(BUILD)/ports/alsa-lib/usr
+
+$(BUILD)/ports/.alsa-lib: $(CC_DONE)
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" ./configure $(DIRS) --disable-shared --enable-static \
+		--with-configdir=/usr/share/alsa --with-libdl=no --disable-python --disable-topology --disable-ucm $(LOG)
+	@$(MAKE) -C $(SRC) $(LOG)
+	@$(MAKE) -C $(SRC) install DESTDIR=$(DEST) $(LOG)
+	@touch $@
+
+$(BUILD)/ports/.alsa-utils: $(BUILD)/ports/.alsa-lib $(LIBS_DONE)
+	$(begin)
+	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" PKG_CONFIG=true \
+		CPPFLAGS="-I$(ALSA)/include -I$(NCURSES)/include -I$(NCURSES)/include/ncursesw" \
+		LDFLAGS="$(STATIC) -L$(ALSA)/lib -L$(NCURSES)/lib" \
+		CURSES_CFLAGS="-DENABLE_WIDE" CURSES_LIBS="-lncursesw" ncursesw_CFLAGS=" " ncursesw_LIBS="-lncursesw" LIBS="-lncursesw" \
+		./configure $(DIRS) --disable-nls --with-curses=ncursesw --disable-alsaconf --disable-xmlto --disable-rst2man \
+		--disable-bat --disable-alsatest --disable-alsaucm --disable-topology $(LOG)
+	@$(MAKE) -C $(SRC) LDFLAGS="-all-static -L$(ALSA)/lib -L$(NCURSES)/lib" $(LOG)
+	@for program in aplay/aplay amixer/amixer alsamixer/alsamixer speaker-test/speaker-test; do \
+		cp $(SRC)/$$program $(DEST)/bin/ && strip $(DEST)/bin/$${program##*/} || exit 1; done
+	@ln -s aplay $(DEST)/bin/arecord
+	$(end)
+	@# The settings of the library
+	@mkdir -p $(DEST)/usr/share
+	@cp -R $(ALSA)/share/alsa $(DEST)/usr/share/
 
 $(BUILD)/ports/.nnn: $(LIBS_DONE)
 	$(begin)
