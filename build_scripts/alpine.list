@@ -57,7 +57,7 @@ ef394e33927f6c4aa1d98668295b3df5050d1443fc1fafb88adaa4c8a08e37a4 community/x86_6
 07095b89d399f4a4cd942817b25b0891abc943e7638c79c2c28e014a6d9ca5be community/x86_64/ffmpeg-libswresample-8.0.1-r1.apk 1 ffmpeg-libavutil musl soxr
 dae43b8d23917649972c07024d19a400e25b4e013f88af1ae01ef18fd87f56db community/x86_64/ffmpeg-libswscale-8.0.1-r1.apk 1 ffmpeg-libavutil musl
 9c28a315555ddde6cca8c27d23c5c27b3435ca975743701fea20089617b03cff main/x86_64/fftw-double-libs-3.3.10-r7.apk 1 musl
-22d8ded8c8b21c175f7e8aaf112868d19a55bec75d1e3039e67d004171d4c5bc community/x86_64/flatpak-1.16.6-r0.apk 1 appstream bash bubblewrap dconf desktop-file-utils fuse3 fuse3-libs gdk-pixbuf glib gpgme gtk-update-icon-cache json-glib libarchive libcurl libintl libseccomp libxml2 musl ostree polkit-noelogind-libs shared-mime-info xdg-dbus-proxy xlibs zstd-libs
+22d8ded8c8b21c175f7e8aaf112868d19a55bec75d1e3039e67d004171d4c5bc community/x86_64/flatpak-1.16.6-r0.apk 1 appstream bash bubblewrap dbus dbus-daemon-launch-helper dconf desktop-file-utils fuse3 fuse3-libs gdk-pixbuf glib gpgme gtk-update-icon-cache json-glib libarchive libcurl libintl libseccomp libxml2 musl ostree polkit polkit-noelogind-libs shared-mime-info xdg-dbus-proxy xdg-desktop-portal-gtk xlibs zstd-libs
 a54fdaa18851c4de0177cc775c22a5aaf1ba8d8be4e225a3da5fd7f1eeb9f273 main/x86_64/flex-2.6.4-r7.apk 1 m4 musl
 37f2858a5f69f8227c03b4da31ec8eee7a743d426cc74f20e7b7ddda81218460 main/x86_64/flite-2.2-r5.apk 1 alsa-lib musl
 2163524765f6c7536ec0bab40d74e8521e6effc4aa2a9fbe16b2cf1c130d7393 main/x86_64/fortify-headers-1.1-r5.apk 1
@@ -282,7 +282,7 @@ d8057917531ed5eead1d4ccc8dd3ef630e4d90c0587e9b9feafe56c4f954265f main/x86_64/pcr
 d947db8482237c54c32a5fa087e72f9538d673f2ab2ca753b8436edd8760b4ae main/x86_64/pcsc-lite-libs-2.4.0-r1.apk 1 musl
 aed631849b8ccf66751452977ab7c64e1088143961a6bccc8cff3f37da5084fc main/x86_64/perl-5.42.2-r0.apk 1 libbz2 musl xlibs
 4306613e9a2f1636c3ffd51caa027e0bebf71224043a26335a27dd364217b7ae main/x86_64/pinentry-1.3.2-r0.apk 1 bash libassuan libgpg-error libncursesw musl
-5ea55a4660c89494cd187908d605d1b57d5c62c1cd2896970e6c708dc433f809 community/x86_64/pipewire-1.4.9-r5.apk 1 bash musl pipewire-libs
+5ea55a4660c89494cd187908d605d1b57d5c62c1cd2896970e6c708dc433f809 community/x86_64/pipewire-1.4.9-r5.apk 1 bash musl pipewire-alsa pipewire-libs pipewire-pulse pipewire-tools wireplumber
 19e818e0de2af0a882ba5b556408eefd757e5a5f5cde639ec001f9f63e950598 community/x86_64/pipewire-alsa-1.4.9-r5.apk 1 alsa-lib musl pipewire-libs
 30cfe9d6b9f98ab721514a32ccfe53ed736832de2932064f2bd485ef4692c713 community/x86_64/pipewire-libs-1.4.9-r5.apk 1 alsa-lib avahi-libs dbus-libs glib libcamera libgcc libintl libsndfile libstdc++ lilv-libs musl opus roc-toolkit-libs webrtc-audio-processing-2 xorg
 aba13303499617f3f095a09cbc71b70eb9e672cbc27b852f7f5d2b556c206175 community/x86_64/pipewire-pulse-1.4.9-r5.apk 1 avahi-libs dbus-libs glib libpulse musl pipewire pipewire-libs pulseaudio-utils wireplumber
@@ -347,7 +347,7 @@ fb3b7e79c03c8d20e98c30c7eb0d2667d6ebfbca098234fdd25cee3e10a41e6c community/x86_6
 e87fb03656132b550182b019b7f3218f336ff9637dc574ef0f22a0ad148f8577 main/x86_64/wayland-libs-cursor-1.24.0-r0.apk 1 musl wayland-libs-client
 2d9165a79e7e779b52dd203959f64eb8f7caad460f3e6d76097efc432e115936 main/x86_64/wayland-libs-egl-1.24.0-r0.apk 1 musl
 cecd48cfd3cdd9da140582e2c80434ea9c6f30758bc7725c068281aa04966367 community/x86_64/webrtc-audio-processing-2-2.1-r1.apk 1 abseil-cpp-strings libgcc libstdc++ musl
-2f66a213dd5563cf03924417a6e7647c70a5a25cade9824092753d162d2508d4 community/x86_64/wine-10.19-r0.apk 1 alsa-lib glib gst-plugins-base gstreamer libgcc libgphoto2 libpcap libpulse libusb libxi libxkbcommon musl opencl pcsc-lite-libs sane wayland-libs-client wayland-libs-egl xlibs xorg
+2f66a213dd5563cf03924417a6e7647c70a5a25cade9824092753d162d2508d4 community/x86_64/wine-10.19-r0.apk 1 alsa-lib glib gnutls gst-plugins-base gstreamer libgcc libgphoto2 libpcap libpulse libusb libxi libxkbcommon mesa musl opencl pcsc-lite-libs sane wayland-libs-client wayland-libs-egl xlibs xorg
 46707c845fb9fc0cb93f6d533e785d10c656d31269b99be0b8547ce89903efcb community/x86_64/wireplumber-0.5.13-r0.apk 1 glib libintl lua5.4-libs musl pipewire-libs wireplumber-libs
 261573dfd7fd653325b23b8ac4aed1f2e9fb95d3819714cd8de77ee2e1bbae67 community/x86_64/wireplumber-libs-0.5.13-r0.apk 1 glib libintl musl pipewire-libs
 f98959eb6715da1e702329f998b3c254039dead10939afb124a0afde3e568fb8 main/x86_64/wpa_supplicant-2.11-r3.apk 1 dbus-libs libcrypto3 libnl3 libssl3 musl pcsc-lite-libs

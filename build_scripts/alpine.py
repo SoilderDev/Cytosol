@@ -30,6 +30,13 @@ WANTED = """
     7zip zip unzip mandoc ripgrep fd fzf btop neovim ed dos2unix lsof
 """.split()
 
+# What they do not say that they need, or only use if it is there
+ALSO = {
+    "flatpak": "dbus dbus-daemon-launch-helper polkit xdg-desktop-portal-gtk",
+    "pipewire": "wireplumber pipewire-pulse pipewire-alsa pipewire-tools",
+    "wine": "gnutls mesa",
+}
+
 # Names that others ask for, and what has it here
 OWN = {"musl": "musl", "musl-dev": "musl", "libc-dev": "musl", "musl-utils": "musl", "/bin/sh": "bash",
        "xkeyboard-config": "xorg", "font-dejavu": "dejavu", "ncurses-terminfo-base": "", "ncurses-terminfo": ""}
@@ -157,7 +164,7 @@ def choose(own, packages, provides):
         if name in chosen:
             continue
         needs = chosen[name] = set()
-        for text in packages[name][1]:
+        for text in packages[name][1] + ALSO.get(name, "").split():
             need = plain(text)
             if need[0] == "!":
                 continue
