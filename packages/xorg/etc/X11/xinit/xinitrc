@@ -1,8 +1,25 @@
 #!/bin/sh
 # What startx starts. When this ends, so does the desktop. ~/.xinitrc is used instead of it,
 # if there is one.
-if command -v icewm-session >/dev/null; then
-    exec icewm-session
+
+# A bus for the programs of this session, if one is installed
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-run-session >/dev/null; then
+    exec dbus-run-session -- "$0" "$@"
 fi
 
-exec xterm
+if [ -n "$DBUS_SESSION_BUS_ADDRESS" ]; then
+    # What the bus starts needs to find the screen
+    dbus-update-activation-environment DISPLAY XAUTHORITY XDG_DATA_DIRS XDG_RUNTIME_DIR
+fi
+
+# Sound for several programs at once
+if command -v start-sound >/dev/null; then
+    start-sound
+    trap 'pkill -x -u "$(id -u)" "pipewire|pipewire-pulse|wireplumber"' EXIT
+fi
+
+if command -v icewm-session >/dev/null; then
+    icewm-session
+else
+    xterm
+fi

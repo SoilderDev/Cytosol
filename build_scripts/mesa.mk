@@ -58,7 +58,7 @@ $(eval $(call x11_cmake,vulkan-headers,,-DVULKAN_HEADERS_ENABLE_MODULE=OFF))
 vulkan-loader_VERSION = $(VULKAN_VERSION)
 vulkan-loader_URL = https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-$(VULKAN_VERSION).tar.gz
 vulkan-loader_SHA256 = 9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3
-$(eval $(call x11_cmake,vulkan-loader,vulkan-headers libX11 libXrandr,-DBUILD_WSI_WAYLAND_SUPPORT=OFF -DBUILD_TESTS=OFF \
+$(eval $(call x11_cmake,vulkan-loader,vulkan-headers libX11 libXrandr,-DBUILD_WSI_WAYLAND_SUPPORT=ON -DBUILD_TESTS=OFF \
 	-DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_ASM_COMPILER=$(CROSS)/bin/$(MUSL_TARGET)-gcc))
 
 # Mesa ----------------------------------------------------------------------------------------------

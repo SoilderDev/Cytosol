@@ -349,8 +349,16 @@ $(eval $(call port,libudev-zero,libudev-zero))
 
 # Finds devices for Xorg. Usually this library belongs to udevd; this one asks the kernel, and
 # listens to its messages (group 1) instead of those from udevd.
-$(call done,libudev-zero): $(call done,gcc)
+$(call done,libudev-zero): $(call done,gcc) build_scripts/udev-sound.c build_scripts/udev-scan.c
 	$(begin)
+	@grep -q SOUND_INITIALIZED $(SRC)/udev_device.c || sed -i -e '/^static void set_properties_from_evdev/{' \
+		-e 'r build_scripts/udev-sound.c' -e 'N' -e '}' \
+		-e 's/^    set_properties_from_evdev(udev_device);/&\n    set_properties_of_sound(udev_device);/' $(SRC)/udev_device.c
+	@grep -q scan_directories $(SRC)/udev_enumerate.c || sed -i -e '/^int udev_enumerate_scan_devices/{' \
+		-e 'r build_scripts/udev-scan.c' -e 'N' -e '}' -e '1i #include <unistd.h>' $(SRC)/udev_enumerate.c
+	@grep -q '"/sys/class", ""' $(SRC)/udev_enumerate.c || sed -i '/^    for (i = 0; path\[i\]; i++) {/i\
+		scan_directories(udev_enumerate, "/sys/class", "");\n    scan_directories(udev_enumerate, "/sys/bus", "/devices");\n' \
+		$(SRC)/udev_enumerate.c
 	@$(X11_ENV) $(MAKE) -C $(SRC) install CC=$(MUSL_TARGET)-gcc AR=ar CFLAGS="-O2 -DUDEV_MONITOR_NLGRP=1" \
 		PREFIX=/usr DESTDIR=$(DEST) $(LOG)
 	$(x11_end)
