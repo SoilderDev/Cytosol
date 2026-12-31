@@ -234,5 +234,26 @@ ok '! net update; ! net install nope'
 cp store/b.tar.gz repo; ok 'net remove a c b d && net install b && [ -e $R/bin/b ]'
 for line in "ftp://x/ $public" "$url" "$url ${public%?}" "$url ${public%?}g"; do conf "$line"; ok '! net list'; done
 
+rm -f packs.conf
+# Links in /etc that somebody has removed do not come back, others do
+fresh
+pack tool 1 1 "" "on>/etc/runlevels/default/x" "link>/bin/t"; ln -s ../x src/tool/on; ln -s y src/tool/link
+ok 'packs install src/tool && rm $R/etc/runlevels/default/x $R/bin/t && sed -i "s/intversion=1/intversion=2/" src/tool/manifest'
+ok 'packs update src/tool && [ ! -L $R/etc/runlevels/default/x ] && [ -L $R/bin/t ] && packs remove tool && packs install src/tool && [ -L $R/etc/runlevels/default/x ]'
+
+# Scripts of packages. This needs a system to run them in.
+if [ -e "$OLDPWD/downloads/busybox-1.35.0" ] && unshare -r true 2>/dev/null; then
+    inside() { unshare -r ./packs -R "$R" -p "$T/repo" "$@" >out 2>&1; local code=$?; ! grep -q "Sanitizer\|runtime error" out || { cat out; failed=$((failed + 1)); }; return $code; }
+    fresh; mkdir "$R/bin"; cp "$OLDPWD/downloads/busybox-1.35.0" "$R/bin/sh"; chmod 755 "$R/bin/sh"
+    pack a 1 1 b "setup>/usr/share/packs/setup/a" "data>/usr/share/data/x"; echo 'echo a >>/log; [ -e /bin/b ] && echo ready >>/log' >src/a/setup; echo 1 >src/a/data
+    pack b 1 1 "" "hook>/usr/share/packs/hooks/b" "b>/bin/b"; printf '#!/bin/sh\n# after: /usr/lib/x /usr/share/data\necho hook >>/log\n' >src/b/hook; touch src/b/b
+    pack c 1 1 "" "data>/usr/share/database"; echo >src/c/data
+    ok 'inside install src/a && [ "$(tr "\n" " " <$R/log)" = "a ready hook " ]'
+    ok 'inside install src/c && [ "$(wc -l <$R/log)" = 3 ]'
+    ok 'inside remove a && [ "$(tail -n 1 $R/log)" = hook ] && [ "$(wc -l <$R/log)" = 4 ]'
+    ok 'packs install src/a && grep -q "only root" out && [ "$(wc -l <$R/log)" = 4 ] && inside remove a'
+    echo 'exit 3' >src/a/setup; ok '! inside install src/a && grep -q "setup/a failed" out && [ -e $R/usr/share/data/x ]'
+fi
+
 echo "packs: $count checks, $failed failed"
 [ $failed = 0 ]

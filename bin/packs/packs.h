@@ -205,6 +205,10 @@ bool installed_checksum(const struct installed *pack, const char *target, uint32
 bool installed_save(struct installed *pack);     // takes it over
 void installed_forget(const char *name);
 
+// scripts.c
+void scripts_note(const struct pack_manifest *manifest, bool is_installed);     // whose files have changed
+bool scripts_run(void);
+
 // install.c
 int command_install(char **names, size_t count);
 int command_update(char **names, size_t count);

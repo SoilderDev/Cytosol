@@ -202,6 +202,15 @@ static void write_file(void *context, size_t i) {
         __atomic_store_n(&writing->failed, true, __ATOMIC_RELAXED);
 }
 
+// Services start because there is a link to them. Users remove it if they do not want one.
+static bool is_switched_off(const char *target, const struct installed *old) {
+    char real[PATH_MAX];
+    struct stat st;
+
+    return !strncmp(target, "/etc/", 5) && has_target(&old->manifest, target) &&
+           root_path(target, false, real, sizeof(real)) && lstat(real, &st) && errno == ENOENT;
+}
+
 // Settings, directories and links one after the other, as files can be behind them, and then
 // the files in several threads
 static bool write_files(struct pack *pack, const struct installed *old, struct installed *new, struct bar *bar) {
@@ -222,7 +231,9 @@ static bool write_files(struct pack *pack, const struct installed *old, struct i
 
         if (!good) break;
 
-        if (is_setting(target, &item))
+        if (old && S_ISLNK(item.mode) && is_switched_off(target, old))
+            ;
+        else if (is_setting(target, &item))
             good = write_setting(target, &item, old, new);
         else if (S_ISREG(item.mode))
             writing.files[writing.count++] = i;
@@ -266,6 +277,7 @@ static bool apply(struct pack *pack, const struct plan *plan, struct bar *bar) {
         else
             printf("installed %s %s\n", pack->manifest.name, pack->manifest.version);
 
+        scripts_note(&pack->manifest, true);
         new.manifest = pack->manifest;
         memset(&pack->manifest, 0, sizeof(pack->manifest));
         good = installed_save(&new);
@@ -607,6 +619,7 @@ static int run(struct plan *plan) {
 
     bool good = get_remote(plan) && apply_all(plan);
 
+    good = scripts_run() && good;
     finish();
 
     return !good;
@@ -800,10 +813,12 @@ int command_remove(char **names, size_t count) {
         if (!progress_visible())
             printf("removed %s %s\n", names[i], pack->manifest.version);
 
+        scripts_note(&pack->manifest, false);
         installed_forget(names[i]);
     }
 
+    good = scripts_run();
     finish();
 
-    return 0;
+    return !good;
 }
