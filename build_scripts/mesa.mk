@@ -71,7 +71,7 @@ $(eval $(call port,mesa3d,mesa3d))
 # Checked by meson, which knows their sums from Mesa
 MESA_CRATES = $(addsuffix -rs,paste-1 proc-macro2-1 quote-1 rustc-hash-2 syn-2 unicode-ident-1)
 MESA_OPTIONS = --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dbuild-tests=false -Dvalgrind=disabled \
-	-Dlibunwind=disabled -Dzstd=disabled -Dtools= -Dvideo-codecs= -Dgallium-va=disabled -Dlmsensors=disabled
+	-Dlibunwind=disabled -Dzstd=disabled -Dtools= -Dvideo-codecs=h264dec -Dgallium-va=disabled -Dlmsensors=disabled
 
 $(BUILD)/meson.rust:
 	@mkdir -p $(@D)
@@ -102,6 +102,9 @@ $(call done,mesa3d): $(call done,mesa-tools libstdc++ zlib expat libdrm libxshmf
 	@rm -rf $(SRC)/build
 	@cp build_scripts/mesa-libelf.h $(SRC)/src/nouveau/cubin/libelf.h
 	@sed -i "s/error('NVK requires libelf')/message('libelf.h is in src\/nouveau\/cubin')/" $(SRC)/meson.build
+	@# Decoding video: Nucleus has the channels for it, but the number of an older interface
+	@sed -i 's/device->nouveau_version >= 0x01000403/device->nouveau_version >= 0x01000401/' $(SRC)/src/nouveau/winsys/nouveau_device.c
+	@sed -i 's/return (instance->experimental_flags & NVK_EXPERIMENTAL_VIDEO) &&/return/' $(SRC)/src/nouveau/vulkan/nvk_physical_device.h
 	@cd $(SRC) && $(X11_ENV) PATH=$(BUILD)/ports/mesa-tools/usr/bin:$(CROSS)/bin:$$PATH meson setup build \
 		--cross-file $(BUILD)/meson.cross --cross-file $(BUILD)/meson.rust $(MESA_OPTIONS) -Dplatforms=x11 \
 		-Dgallium-drivers=zink,virgl,softpipe -Dvulkan-drivers=nouveau -Dglx=dri -Degl=enabled -Dgbm=enabled \
