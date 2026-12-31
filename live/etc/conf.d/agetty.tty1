@@ -1,0 +1,2 @@
+# The live image: the first console is logged in already
+agetty_options="--noclear --autologin root"

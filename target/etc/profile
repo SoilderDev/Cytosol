@@ -3,4 +3,20 @@ export PATH="${PATH:-/bin}" LANG="${LANG:-C.UTF-8}" EDITOR=vi PAGER=less
 # Cyan folders in nnn, as its blue is hard to read on black
 export NNN_COLORS=6666
 
+# Where programs of this user put their sockets, for sound for example
+if [ -z "$XDG_RUNTIME_DIR" ] && [ -d /run/user ]; then
+    XDG_RUNTIME_DIR=/run/user/$(id -u)
+    mkdir -m 700 "$XDG_RUNTIME_DIR" 2>/dev/null
+    if [ -O "$XDG_RUNTIME_DIR" ] && [ ! -L "$XDG_RUNTIME_DIR" ]; then
+        export XDG_RUNTIME_DIR
+    else
+        unset XDG_RUNTIME_DIR
+    fi
+fi
+
+for file in /etc/profile.d/*.sh; do
+    [ ! -r "$file" ] || . "$file"
+done
+unset file
+
 [ -z "$BASH" ] || [ -z "$PS1" ] || . /etc/bash.bashrc

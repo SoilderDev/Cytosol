@@ -1,0 +1,18 @@
+#!/sbin/openrc-run
+# Rights that users need for their devices and programs
+
+description="Gives users their devices, and a place for the sockets of their programs"
+
+depend() {
+    need sysfs
+    after bootmisc devfs
+    before network
+}
+
+start() {
+    ebegin "Preparing devices for users"
+    [ ! -e /dev/snd ] || chgrp audio /dev/snd/* 2>/dev/null
+    # /etc/profile makes one for each user in it, as XDG_RUNTIME_DIR
+    mkdir -p -m 1777 /run/user
+    eend 0
+}

@@ -1,0 +1,4 @@
+# For the login on each console. A file with the name of one, such as agetty.tty2, is only for that.
+
+# So that the last lines of the start can still be read
+agetty_options="--noclear"

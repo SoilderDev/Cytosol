@@ -1,0 +1,3 @@
+#!/bin/sh
+# Your own commands can be in /etc/rc.local, or in other files like this one
+[ ! -e /etc/rc.local ] || sh /etc/rc.local

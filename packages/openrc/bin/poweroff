@@ -1,0 +1,27 @@
+#!/bin/sh
+# poweroff, reboot and halt: end all programs, close the disks, and then do it. -f does it at once.
+name=${0##*/}
+
+case $name in
+reboot) what=--reboot ;;
+halt) what=--halt ;;
+*) what=--poweroff ;;
+esac
+
+for option; do
+    case $option in
+    -f | --force) force=--force ;;
+    *)
+        echo "Usage: $name [-f]"
+        exit 1
+        ;;
+    esac
+done
+
+# The system was started by BusyBox, and has been updated since then
+if [ ! -p /run/openrc/init.ctl ] && [ -x /bin/busybox ]; then
+    exec busybox "$name" ${force:+-f}
+fi
+
+[ -z "$force" ] || sync
+exec openrc-shutdown $force $what now

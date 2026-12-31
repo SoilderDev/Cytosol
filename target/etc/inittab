@@ -1,11 +1,4 @@
-# Read by BusyBox init, until there is a bin/init: <terminal>::<when>:<program>
-# A "-" in front of the program gives it the terminal, which getty does itself.
-::sysinit:/etc/rcS
-tty1::respawn:/bin/getty 0 tty1 linux
-tty2::respawn:/bin/getty 0 tty2 linux
-tty3::respawn:/bin/getty 0 tty3 linux
-tty4::respawn:/bin/getty 0 tty4 linux
-tty5::respawn:/bin/getty 0 tty5 linux
-tty6::respawn:/bin/getty 0 tty6 linux
-::ctrlaltdel:/bin/reboot
+# Only read by the init of BusyBox, which Cytosol used before it had OpenRC. The services are in
+# /etc/init.d now; "rc-update" and "rc-status" show them.
+::ctrlaltdel:/bin/busybox reboot
 ::shutdown:/etc/rcK

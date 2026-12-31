@@ -1,0 +1,22 @@
+#!/sbin/openrc-run
+# The network, as /etc/network.conf says. /etc/rc.network does the work.
+
+description="Sets up the network cards"
+
+depend() {
+    need localmount
+    after bootmisc hostname sysctl
+    provide net
+}
+
+start() {
+    ebegin "Starting the network"
+    /etc/rc.network start
+    eend $?
+}
+
+stop() {
+    ebegin "Stopping the network"
+    /etc/rc.network stop
+    eend $?
+}

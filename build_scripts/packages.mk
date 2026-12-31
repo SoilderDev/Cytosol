@@ -7,12 +7,16 @@ PACKAGES = base busybox nucleus docs $(PORTS) $(APPS)
 PACKAGES_DONE = $(foreach package,$(PACKAGES),$(BUILD)/packages/.$(package))
 
 # Versions of the ports are in ports.mk
-CYTOSOL_VERSION = 1.8.0
+CYTOSOL_VERSION = 1.9.0
 VERSION_base = $(CYTOSOL_VERSION)
 VERSION_docs = $(CYTOSOL_VERSION)
-VERSION_busybox = 1.35.0
+VERSION_busybox = 1.35.0-1
+# Counts what was given out with the same version of the kernel, and is empty after a new one
+NUCLEUS_REVISION = -1
 VERSION_nucleus := $(shell awk '$$2 == "=" { v[$$1] = $$3 } END { printf "%d.%d.%d%s", v["MAJOR"], v["MINOR"], v["PATCH"], \
-	v["EXTRA"] ? "-" v["EXTRA"] : "" }' kernel/Makefile)
+	v["EXTRA"] ? "-" v["EXTRA"] : "" }' kernel/Makefile)$(NUCLEUS_REVISION)
+$(foreach tool,$(TOOLS),$(eval VERSION_$(tool) = $($(tool)_VERSION)))
+VERSION_ncurses-progs = $(NCURSES_VERSION)
 VERSION_musl = $(MUSL_VERSION)
 VERSION_coreutils = $(COREUTILS_VERSION)
 VERSION_binutils = $(BINUTILS_VERSION)
@@ -21,7 +25,7 @@ VERSION_bash = $(BASH_VERSION_)-1
 VERSION_tcc = 0.9.28
 VERSION_lua = $(LUA_VERSION)
 VERSION_shadow = $(SHADOW_VERSION)
-VERSION_util-linux = $(UTIL_LINUX_VERSION)
+VERSION_util-linux = $(UTIL_LINUX_VERSION)-1
 VERSION_e2fsprogs = $(E2FSPROGS_VERSION)
 VERSION_dosfstools = $(DOSFSTOOLS_VERSION)
 VERSION_exfatprogs = $(EXFATPROGS_VERSION)
@@ -46,15 +50,15 @@ VERSION_fastfetch = $(FASTFETCH_VERSION)
 VERSION_cmatrix = $(CMATRIX_VERSION)
 VERSION_alsa-utils = $(ALSA_UTILS_VERSION)
 VERSION_xlibs = $(XLIBS_VERSION)
-VERSION_mesa = $(mesa3d_VERSION)
+VERSION_mesa = $(mesa3d_VERSION)-1
 VERSION_xorg = $(xorg-server_VERSION)-1
 VERSION_xterm = $(xterm_VERSION)
 VERSION_dejavu = $(dejavu_VERSION)
 VERSION_icewm = $(icewm_VERSION)-2
 
 # What does not work without another package. Most programs are static and need nothing.
-DEPENDS_base = bash busybox coreutils shadow git
-DEPENDS_docs = busybox tmux
+DEPENDS_base = bash coreutils shadow util-linux git $(TOOLS)
+DEPENDS_docs = base tmux
 DEPENDS_git = curl
 DEPENDS_lua = musl
 DEPENDS_tcc = musl
@@ -92,7 +96,8 @@ $(shell mkdir -p $(BUILD)/packages; echo "$(APPS)" | cmp -s - $(BUILD)/packages/
 	echo "$(APPS)" >$(BUILD)/packages/.apps)
 
 # Everything in packages/<name>/ is a source of that package
-package_files = $(shell [ ! -d packages/$(1) ] || find packages/$(1))
+# (its links can lead to files that only exist in the system)
+package_files = $(shell [ ! -d packages/$(1) ] || find packages/$(1) ! -type l)
 
 $(foreach package,$(PORTS),$(BUILD)/packages/.$(package)): $(BUILD)/packages/.%: $(BUILD)/ports/.% $(BUILD)/packages/.apps $$(call package_files,$$*)
 	$(package_begin)

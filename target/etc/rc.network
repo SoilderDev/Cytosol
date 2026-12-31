@@ -23,7 +23,9 @@ start_card() {
         off) ;;
         dhcp)
             # Waits for an answer in the background, also if a cable is plugged in later
-            udhcpc -b -R -i "$1" -x "hostname:$(hostname)" -p "/run/udhcpc.$1.pid" >/dev/null 2>&1 </dev/null &
+            ip link set "$1" up
+            # Servers in the settings are more important
+            dhcpcd --background --quiet $(grep -q '^dns' "$conf" && echo --nohook resolv.conf) "$1" >/dev/null 2>&1 </dev/null
             ;;
         *:*)
             ip link set "$1" up
@@ -52,20 +54,8 @@ start() {
 
 stop() {
     for card in $(cards); do
-        pid=/run/udhcpc.$card.pid
-
-        if [ -e "$pid" ]; then
-            # It gives its address back, and turns the card on for that
-            number=$(cat "$pid")
-            kill "$number" 2>/dev/null
-
-            for try in 1 2 3 4 5 6 7 8 9 10; do
-                kill -0 "$number" 2>/dev/null || break
-                usleep 100000
-            done
-
-            rm -f "$pid"
-        fi
+        # It gives its address back
+        ! settings "$card" | grep -q '^dhcp' || dhcpcd --release "$card" >/dev/null 2>&1
 
         ip addr flush dev "$card"
         ip link set "$card" down

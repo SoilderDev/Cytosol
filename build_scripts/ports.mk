@@ -164,8 +164,8 @@ CMATRIX_VERSION = 2.0
 CMATRIX_URL = https://github.com/abishekvashok/cmatrix/archive/refs/tags/v$(CMATRIX_VERSION).tar.gz
 CMATRIX_SHA256 = ad93ba39acd383696ab6a9ebbed1259ecf2d3cf9f49d6b97038c66f80749e99a
 
-# Everything that is still missing: init, mount, ps, grep, vi and so on. The same
-# binary as in the tests of the kernel.
+# Not needed any more, but scripts may still ask for it. It adds links for the programs that no
+# other package has. The same binary as in the tests of the kernel.
 BUSYBOX_URL = https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox
 BUSYBOX_SHA256 = 6e123e7f3202a8c1e9b1f94d8941580a25135382b99e8d3e34fb858bba311348
 BUSYBOX = downloads/busybox-1.35.0
@@ -380,10 +380,12 @@ $(BUILD)/ports/.ncurses:
 # They must not find the ncurses of this machine
 CURSES_FLAGS = PKG_CONFIG=false CPPFLAGS="-I$(NCURSES)/include -I$(NCURSES)/include/ncursesw" LDFLAGS="$(STATIC) -L$(NCURSES)/lib"
 
-# Only the programs for disks, mounts and hardware, and what BusyBox does not have. Its
-# mount, dmesg and so on are not needed twice, and login and su belong to shadow.
-UTIL_LINUX_PROGRAMS = lsblk findmnt blkid lscpu lsirq blockdev wipefs partx fdisk sfdisk cfdisk \
-	mkfs fsck column prlimit uuidgen
+# All that make sense here. login, su and what else is about users belong to shadow.
+UTIL_LINUX_PROGRAMS = lsblk findmnt blkid lscpu lsirq blockdev wipefs partx fdisk sfdisk cfdisk mkfs fsck column prlimit \
+	uuidgen agetty blkdiscard cal chrt dmesg eject fallocate findfs flock fsfreeze fstrim getopt hardlink hexdump hwclock \
+	ionice ipcmk ipcrm ipcs kill last logger look losetup lslocks lsmem lsns mesg mkswap more mount mountpoint nsenter \
+	pivot_root rename renice rev rtcwake script scriptreplay setarch setsid setterm sulogin swaplabel swapoff \
+	swapon switch_root taskset umount unshare wall whereis
 BLKID = $(BUILD)/blkid
 
 $(BUILD)/ports/.util-linux: $(LIBS_DONE)
@@ -393,6 +395,7 @@ $(BUILD)/ports/.util-linux: $(LIBS_DONE)
 		--without-readline --without-tinfo --without-cap-ng $(LOG)
 	@$(MAKE) -C $(SRC) LDFLAGS="-all-static -L$(NCURSES)/lib" $(UTIL_LINUX_PROGRAMS) mcookie $(LOG)
 	@cp $(addprefix $(SRC)/,$(UTIL_LINUX_PROGRAMS)) $(DEST)/bin/
+	@for name in linux32 linux64 x86_64 i386; do ln -s setarch $(DEST)/bin/$$name; done
 	@# For exfatprogs, and mcookie for xorg
 	@rm -rf $(BLKID)
 	@mkdir -p $(BLKID)/include/blkid

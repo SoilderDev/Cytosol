@@ -1,4 +1,5 @@
 #!/bin/sh
+# Only for systems that BusyBox has started, before an update to OpenRC
 # Runs once before poweroff and reboot. Disks can only be closed when nobody writes to them,
 # so all programs have to end first: they are asked to, and forced after a while.
 killall5 -15

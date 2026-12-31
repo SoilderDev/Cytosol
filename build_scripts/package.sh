@@ -11,12 +11,13 @@ if [ ! -e "$folder/manifest" ]; then
     # 1.2.3 becomes 1002003, and a letter behind it the last digits: 3.8a is 3008001.
     # A fourth number, as in 1.9.17p2, gets the last digit: 1009172. A program that has one needs
     # one in each version, if necessary p0, as the next would be lower otherwise.
-    # Candidates for 2.0.0 come before it: 2.0.0-rc1 is 1999901.
+    # Candidates for 2.0.0 come before it: 2.0.0-rc1 is 1999910, and 2.0.0-rc1-2 is 1999912.
     number=$(echo "$version" | awk '{
         letter = match($0, /[a-z]$/) ? index("abcdefghijklmnopqrstuvwxyz", substr($0, RSTART)) : 0
-        candidate = match($0, /-rc[0-9]+$/) ? substr($0, RSTART + 3) : 0
+        candidate = match($0, /-rc[0-9](-[0-9])?$/) ? substr($0, RSTART + 3, 1) * 10 + substr($0, RSTART + 5) : 0
         parts = split($0, part, /[^0-9]+/)
         number = part[1] * 1000000 + part[2] * 1000 + part[3] + letter
+        if ($0 ~ /^20[0-9][0-9][0-9][0-9][0-9][0-9]$/) number = $0    # a date
         if (!candidate && parts > 3 && part[4] != "") number += part[3] * 9 + part[4]
         printf "%d", candidate && !part[3] ? number - 100 + candidate : number
     }')
