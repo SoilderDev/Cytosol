@@ -104,6 +104,9 @@ $(call done,mesa3d): $(call done,mesa-tools libstdc++ zlib expat libdrm libxshmf
 	@sed -i "s/error('NVK requires libelf')/message('libelf.h is in src\/nouveau\/cubin')/" $(SRC)/meson.build
 	@# Decoding video: Nucleus has the channels for it, but the number of an older interface
 	@sed -i 's/device->nouveau_version >= 0x01000403/device->nouveau_version >= 0x01000401/' $(SRC)/src/nouveau/winsys/nouveau_device.c
+	@# FFmpeg asks for images that could also be encoded, although it only decodes into them
+	@sed -i 's/if (video_usage & ~decode_usage)/if (video_usage \& ~(decode_usage | VK_IMAGE_USAGE_VIDEO_ENCODE_SRC_BIT_KHR))/' \
+		$(SRC)/src/nouveau/vulkan/nvk_video_session.c
 	@sed -i 's/return (instance->experimental_flags & NVK_EXPERIMENTAL_VIDEO) &&/return/' $(SRC)/src/nouveau/vulkan/nvk_physical_device.h
 	@cd $(SRC) && $(X11_ENV) PATH=$(BUILD)/ports/mesa-tools/usr/bin:$(CROSS)/bin:$$PATH meson setup build \
 		--cross-file $(BUILD)/meson.cross --cross-file $(BUILD)/meson.rust $(MESA_OPTIONS) -Dplatforms=x11 \
