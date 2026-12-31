@@ -41,14 +41,15 @@ STEAM
   $ flatpak install flathub com.valvesoftware.Steam
   $ flatpak run com.valvesoftware.Steam
 
-At the first start, Steam downloads itself, which can take minutes
-until a window opens. If none does, start it in a terminal, and read
-what it says.
+At the first start, Steam downloads itself, twice 500 MB, which can take
+minutes until a window opens. If none does, start it in a terminal, and
+read what it says. More is in ~/.var/app/com.valvesoftware.Steam, in
+.local/share/Steam/logs. Steam has not been tried up to its window yet.
 
-Games for Windows run with Proton: in the settings of Steam, under
-"Compatibility", switch it on for all games. They need Vulkan, so an
-NVIDIA card with its firmware; see "guide desktop". Games with an
-anti-cheat for the kernel do not run.
+Games for Windows need Proton, which has not been tried yet: in the
+settings of Steam, under "Compatibility", switch it on for all games.
+They need Vulkan, so an NVIDIA card with its firmware; see "guide
+desktop". Games with an anti-cheat for the kernel do not run.
 
 
 WINE: PROGRAMS FOR WINDOWS
