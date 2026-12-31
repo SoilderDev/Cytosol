@@ -38,14 +38,14 @@ VERSION_curl = $(CURL_VERSION)
 VERSION_git = $(GIT_VERSION)
 VERSION_limine = $(LIMINE_VERSION)
 VERSION_sudo = $(SUDO_VERSION)
-VERSION_openssh = $(OPENSSH_VERSION)
+VERSION_openssh = $(OPENSSH_VERSION)-1
 VERSION_rsync = $(RSYNC_VERSION)
 VERSION_strace = $(STRACE_VERSION)
 VERSION_make = $(GNU_MAKE_VERSION)
 VERSION_tree = $(TREE_VERSION)
 VERSION_jq = $(JQ_VERSION)
 VERSION_ncdu = $(NCDU_VERSION)
-VERSION_nnn = $(NNN_VERSION)
+VERSION_nnn = $(NNN_VERSION)-1
 VERSION_iperf3 = $(IPERF3_VERSION)
 VERSION_fastfetch = $(FASTFETCH_VERSION)
 VERSION_cmatrix = $(CMATRIX_VERSION)
@@ -56,7 +56,7 @@ VERSION_mesa = $(mesa3d_VERSION)-1
 VERSION_xorg = $(xorg-server_VERSION)-2
 VERSION_xterm = $(xterm_VERSION)
 VERSION_dejavu = $(dejavu_VERSION)
-VERSION_icewm = $(icewm_VERSION)-2
+VERSION_icewm = $(icewm_VERSION)-3
 
 # What does not work without another package. Most programs are static and need nothing.
 DEPENDS_base = bash coreutils shadow util-linux git $(TOOLS)

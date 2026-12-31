@@ -1,0 +1,71 @@
+#!/bin/bash
+# The programs that packages, Flatpak and Wine have put into the menu, which is a file
+# applications/NAME.desktop for each of them.
+#   programs --menu        lines for the menu of IceWM
+#   programs --run FILE    starts one
+dirs=${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
+# Also those that were installed after the login
+dirs=$dirs:${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/share:/var/lib/flatpak/exports/share
+
+# field FILE NAME
+field() {
+    awk -v name="$2" '/^\[/ { inside = $0 == "[Desktop Entry]" }
+        inside && index($0, name "=") == 1 { print substr($0, length(name) + 2); exit }' "$1"
+}
+
+find_icon() {
+    case $1 in
+    /*) echo "$1"; return;;
+    "") echo -; return;;
+    esac
+
+    local IFS=:
+    for dir in $dirs; do
+        for size in 48x48 64x64 128x128 256x256 32x32 512x512; do
+            [ ! -e "$dir/icons/hicolor/$size/apps/$1.png" ] || { echo "$dir/icons/hicolor/$size/apps/$1.png"; return; }
+        done
+        [ ! -e "$dir/pixmaps/$1.png" ] || { echo "$dir/pixmaps/$1.png"; return; }
+    done
+    echo -
+}
+
+menu() {
+    declare -A seen
+    local IFS=:
+    for dir in $dirs; do
+        [ -d "$dir/applications" ] || continue
+        while IFS= read -r -d '' file; do
+            # The first one of a name counts, as those of the user come before others
+            id=${file#"$dir/applications/"}
+            [ -z "${seen[$id]}" ] || continue
+            seen[$id]=1
+
+            [ "$(field "$file" Type)" = Application ] || continue
+            [ "$(field "$file" NoDisplay)" != true ] && [ "$(field "$file" Hidden)" != true ] || continue
+            name=$(field "$file" Name)
+            printf '%s\tprog "%s" "%s" programs --run "%s"\n' "$name" "${name//\"/}" \
+                "$(find_icon "$(field "$file" Icon)")" "$file"
+        done < <(find -L "$dir/applications" -name '*.desktop' -print0)
+    done | sort -f | cut -f2-
+}
+
+run() {
+    # "%f" and others stand for files, which there are none of
+    command=$(field "$1" Exec | sed -E 's/%[a-zA-Z]//g; s/%%/%/g; s/ @@u? / /g; s/ @@u?( |$)/ /g')
+    path=$(field "$1" Path)
+    [ -z "$path" ] || cd "$path" || exit 1
+    # Wine writes each backslash twice
+    command=${command//\\\\/\\}
+
+    if [ "$(field "$1" Terminal)" = true ]; then
+        exec xterm -e sh -c "$command"
+    fi
+
+    exec sh -c "$command"
+}
+
+case $1 in
+--menu) menu;;
+--run)  run "$2";;
+*)      sed -n '2,/^[^#]/s/^# \?//p' "$0"; exit 1;;
+esac

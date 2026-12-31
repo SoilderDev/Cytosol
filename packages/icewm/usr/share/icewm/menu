@@ -6,11 +6,14 @@ prog "Files" cy-files xterm -T Files -e bash -c "cd; command -v nnn >/dev/null &
 prog "Text editor" cy-editor xterm -T Nano -e nano
 prog "Processes" cy-monitor xterm -T Processes -e htop
 prog "Disk usage" cy-disk xterm -T "Disk usage" -e ncdu /
+menuprog "More programs" cy-files programs --menu
 separator
 menuprog Wallpaper cy-picture wallpaper --menu
 menu Guides cy-book {
     prog "IceWM: windows, keys, settings" cy-book xterm -T Guide -e less /usr/share/doc/cytosol/icewm.txt
     prog "The desktop" cy-book xterm -T Guide -e less /usr/share/doc/cytosol/desktop.txt
+    prog "Flatpak, Steam, Wine, videos" cy-book xterm -T Guide -e less /usr/share/doc/cytosol/apps.txt
+    prog "Services" cy-book xterm -T Guide -e less /usr/share/doc/cytosol/services.txt
     prog "Tools" cy-book xterm -T Guide -e less /usr/share/doc/cytosol/tools.txt
     prog "Packages" cy-book xterm -T Guide -e less /usr/share/doc/cytosol/packs.txt
     prog "The network" cy-book xterm -T Guide -e less /usr/share/doc/cytosol/network.txt
