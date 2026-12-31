@@ -22,7 +22,8 @@ VERSION_coreutils = $(COREUTILS_VERSION)
 VERSION_binutils = $(BINUTILS_VERSION)
 # The number behind the version counts changes that are only here
 VERSION_bash = $(BASH_VERSION_)-1
-VERSION_tcc = 0.9.28
+# Without the name cc, which belongs to gcc now
+VERSION_tcc = 0.9.28-1
 VERSION_lua = $(LUA_VERSION)
 VERSION_shadow = $(SHADOW_VERSION)
 VERSION_util-linux = $(UTIL_LINUX_VERSION)-1
@@ -48,10 +49,11 @@ VERSION_nnn = $(NNN_VERSION)
 VERSION_iperf3 = $(IPERF3_VERSION)
 VERSION_fastfetch = $(FASTFETCH_VERSION)
 VERSION_cmatrix = $(CMATRIX_VERSION)
-VERSION_alsa-utils = $(ALSA_UTILS_VERSION)
+VERSION_alsa-lib = $(ALSA_LIB_VERSION)
+VERSION_alsa-utils = $(ALSA_UTILS_VERSION)-1
 VERSION_xlibs = $(XLIBS_VERSION)
 VERSION_mesa = $(mesa3d_VERSION)-1
-VERSION_xorg = $(xorg-server_VERSION)-1
+VERSION_xorg = $(xorg-server_VERSION)-2
 VERSION_xterm = $(xterm_VERSION)
 VERSION_dejavu = $(dejavu_VERSION)
 VERSION_icewm = $(icewm_VERSION)-2
@@ -63,6 +65,8 @@ DEPENDS_git = curl
 DEPENDS_lua = musl
 DEPENDS_tcc = musl
 DEPENDS_rsync = openssh
+DEPENDS_alsa-lib = musl
+DEPENDS_alsa-utils = alsa-lib
 DEPENDS_xlibs = musl
 DEPENDS_mesa = xlibs
 DEPENDS_xorg = xlibs mesa
@@ -132,15 +136,17 @@ $(BUILD)/packages/.base: $(BUILD)/packages/.%: $(shell find target)
 	@chmod 1777 $(STAGE)/tmp $(STAGE)/var/tmp
 	$(package_end)
 
-# With the programs that no other package has
+# With the programs that no other package has, also none of those from Alpine Linux
+BUSYBOX_WITHOUT = cc crond crontab dos2unix ed hdparm lsof lsusb man nc nslookup unix2dos
+
 $(BUILD)/packages/.busybox: $(BUILD)/packages/.%: $(BUSYBOX) $(PORTS_DONE) $(BUILD)/packages/.apps
 	$(package_begin)
 	@mkdir $(STAGE)/bin
 	@cp $(BUSYBOX) $(STAGE)/bin/busybox
 	@chmod 755 $(STAGE)/bin/busybox
 	@for name in $$($(STAGE)/bin/busybox --list); do \
-		case " $(APPS) " in *" $$name "*) continue;; esac; \
-		for other in $(foreach port,$(PORTS),$(BUILD)/ports/$(port)/bin) $(STAGE)/bin; do \
+		case " $(APPS) $(BUSYBOX_WITHOUT) " in *" $$name "*) continue;; esac; \
+		for other in $(foreach port,$(PORTS),$(BUILD)/ports/$(port)/bin packages/$(port)/bin) $(STAGE)/bin; do \
 			[ ! -e $$other/$$name ] && [ ! -L $$other/$$name ] || continue 2; done; \
 		ln -s busybox $(STAGE)/bin/$$name; done
 	$(package_end)

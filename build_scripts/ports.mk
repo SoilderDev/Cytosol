@@ -6,7 +6,7 @@
 
 PORTS = musl coreutils binutils bash tcc lua shadow util-linux e2fsprogs dosfstools exfatprogs pciutils htop \
 	nano tmux curl git limine sudo openssh rsync strace make tree jq ncdu nnn iperf3 fastfetch cmatrix \
-	alsa-utils xlibs mesa xorg xterm dejavu icewm firefox nvidia-firmware
+	alsa-lib alsa-utils xlibs mesa xorg xterm dejavu icewm firefox nvidia-firmware
 PORTS_DONE = $(foreach port,$(PORTS),$(BUILD)/ports/.$(port))
 
 # Only for building the others: these do not get into the image
@@ -334,7 +334,6 @@ $(BUILD)/ports/.tcc:
 	@$(MAKE) -C $(SRC) tcc $(LOG)
 	@$(MAKE) -C $(SRC) install libtcc1-usegcc=yes DESTDIR=$(DEST) $(LOG)
 	@strip $(DEST)/bin/tcc
-	@ln -s tcc $(DEST)/bin/cc
 	$(end)
 
 # Also with the shared library, so that it can load modules written in C
@@ -638,32 +637,29 @@ $(BUILD)/ports/.ncdu: $(LIBS_DONE)
 	@strip $(DEST)/bin/ncdu
 	$(end)
 
-ALSA = $(BUILD)/ports/alsa-lib/usr
-
-$(BUILD)/ports/.alsa-lib: $(CC_DONE)
+# Shared, as it loads the way to PipeWire while it runs. The cross compiler is in x11.mk.
+$(BUILD)/ports/.alsa-lib: $(BUILD)/ports/.gcc
 	$(begin)
-	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" ./configure $(DIRS) --disable-shared --enable-static \
-		--with-configdir=/usr/share/alsa --with-libdl=no --disable-python --disable-topology --disable-ucm $(LOG)
-	@$(MAKE) -C $(SRC) $(LOG)
-	@$(MAKE) -C $(SRC) install DESTDIR=$(DEST) $(LOG)
-	@touch $@
+	@cd $(SRC) && $(X11_ENV) $(X11_CONFIGURE) --with-configdir=/usr/share/alsa --with-plugindir=/usr/lib/alsa-lib \
+		--disable-static --disable-python --disable-topology $(LOG)
+	@$(X11_ENV) $(MAKE) -C $(SRC) $(LOG)
+	@$(X11_ENV) $(MAKE) -C $(SRC) install DESTDIR=$(DEST) $(LOG)
+	@rm -f $(DEST)/bin/aserver
+	$(x11_end)
 
 $(BUILD)/ports/.alsa-utils: $(BUILD)/ports/.alsa-lib $(LIBS_DONE)
 	$(begin)
-	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" PKG_CONFIG=true \
-		CPPFLAGS="-I$(ALSA)/include -I$(NCURSES)/include -I$(NCURSES)/include/ncursesw" \
-		LDFLAGS="$(STATIC) -L$(ALSA)/lib -L$(NCURSES)/lib" \
-		CURSES_CFLAGS="-DENABLE_WIDE" CURSES_LIBS="-lncursesw" ncursesw_CFLAGS=" " ncursesw_LIBS="-lncursesw" LIBS="-lncursesw" \
-		./configure $(DIRS) --disable-nls --with-curses=ncursesw --disable-alsaconf --disable-xmlto --disable-rst2man \
+	@cd $(SRC) && $(X11_ENV) $(X11_CONFIGURE) CPPFLAGS="-I$(NCURSES)/include -I$(NCURSES)/include/ncursesw" \
+		LDFLAGS="-L$(NCURSES)/lib" CURSES_CFLAGS="-DENABLE_WIDE" CURSES_LIBS="-lncursesw" \
+		ncursesw_CFLAGS=" " ncursesw_LIBS="-lncursesw" LIBS="-lncursesw" \
+		--disable-nls --with-curses=ncursesw --disable-alsaconf --disable-xmlto --disable-rst2man \
 		--disable-bat --disable-alsatest --disable-alsaucm --disable-topology $(LOG)
-	@$(MAKE) -C $(SRC) LDFLAGS="-all-static -L$(ALSA)/lib -L$(NCURSES)/lib" $(LOG)
+	@$(X11_ENV) $(MAKE) -C $(SRC)/include $(LOG)
+	@for name in aplay amixer alsamixer speaker-test; do $(X11_ENV) $(MAKE) -C $(SRC)/$$name || exit 1; done $(LOG)
 	@for program in aplay/aplay amixer/amixer alsamixer/alsamixer speaker-test/speaker-test; do \
 		cp $(SRC)/$$program $(DEST)/bin/ && strip $(DEST)/bin/$${program##*/} || exit 1; done
 	@ln -s aplay $(DEST)/bin/arecord
 	$(end)
-	@# The settings of the library
-	@mkdir -p $(DEST)/usr/share
-	@cp -R $(ALSA)/share/alsa $(DEST)/usr/share/
 
 $(BUILD)/ports/.nnn: $(LIBS_DONE)
 	$(begin)
