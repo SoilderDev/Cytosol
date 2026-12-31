@@ -31,18 +31,25 @@ SOUND: PLAY AND RECORD
   $ aplay music.wav              plays a file
   $ arecord -f cd -d 5 test.wav  records five seconds
 
-If there is more than one card, name one from "aplay -l", for example
-card 1, device 0. To use it for everything, change the numbers in
-/etc/asound.conf:
-
-  $ speaker-test -c 2 -t sine -D plughw:1,0
-  # nano /etc/asound.conf
-
-Only one program at a time can play something.
-
 All this is for root, and for users in the group "audio":
 
   # usermod -aG audio anna
+
+Like this, only one program at a time can play something. PipeWire
+mixes them, and Firefox, Flatpak, Wine and mpv need it for sound:
+
+  # packs install pipewire
+
+startx starts it from then on, and "start-sound" does without a
+desktop. Then:
+
+  $ wpctl status                 cards and programs; "*" is in use
+  $ wpctl set-default 48         another card, with its number there
+  $ wpctl set-volume @DEFAULT_AUDIO_SINK@ 60%
+  $ pavucontrol                  all of this in a window (a package)
+
+Without PipeWire, /etc/asound.conf tells which card is used. It
+explains how.
 
 For a USB sound card that was plugged in after the start, type
 "chgrp audio /dev/snd/*" as root once more.
@@ -61,15 +68,13 @@ A key instead of the password:
   $ cat ~/.ssh/id_ed25519.pub | ssh anna@192.168.1.30 \
         "mkdir -p -m 700 .ssh; cat >> .ssh/authorized_keys"
 
-To let others log in here, make keys for this computer once, and start
-the server:
+To let others log in here, start the server:
 
-  # ssh-keygen -A
-  # /bin/sshd
+  # rc-service sshd start
 
-To start it at each boot, add it to /etc/rc.local, which runs then:
+To start it at each boot, see "guide services":
 
-  # echo /bin/sshd >> /etc/rc.local
+  # rc-update add sshd
 
 root can only log in with a key, and nobody without a password. This
 OpenSSH has no RSA keys. Use Ed25519, which "ssh-keygen" makes.
@@ -92,7 +97,6 @@ see above. git send-email, svn and gitk are not included.
 FILES AND DISKS
 
   nnn          a file manager: arrows, Enter, "?" for help, "q" to quit.
-               Ctrl+L shows what others have changed.
   ncdu /       what takes up the space
   tree -L 2    folders as a tree, two levels deep
   jq           reads JSON: curl -s URL | jq .name
@@ -103,6 +107,26 @@ PROGRAMMING
   make         builds what is described in a Makefile
   strace ls    shows all system calls of a program; "-f" also those of
                its children, "-e openat" only these
+  tcc          a small C compiler, for simple programs
+  lua          a small language for scripts
+
+These are larger, and only on the internet:
+
+  # packs install gcc            C; the package g++ adds C++
+  # packs install rust cargo     Rust
+  # packs install python3        Python; the package py3-pip has pip
+  # packs install go nodejs npm perl clang21 gdb cmake meson
+
+"guide apps" has more: Flatpak, Steam, Wine and videos.
+
+
+OLD PROGRAMS
+
+BusyBox has small versions of many programs. Cytosol does not use it any
+more, but it is still a package, with links for those that nothing else
+has, such as "httpd" and "telnetd":
+
+  # packs install busybox
 
 
 AND

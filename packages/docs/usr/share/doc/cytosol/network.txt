@@ -21,7 +21,6 @@ makes its own from what the router announces.
   # ip addr                        your addresses
   # ip route                       where packets go; "ip -6 route": IPv6
   # ping -c 3 10.0.2.2             the host, in QEMU's user network
-  # nslookup example.org           whether names work
   # curl https://example.org       loads a page
 
 QEMU's user network answers a ping only from the host itself.
@@ -35,7 +34,7 @@ FIXED ADDRESSES
   dns 192.168.1.1
 
   # nano /etc/network.conf
-  # /etc/rc.network restart
+  # rc-service network restart
 
 For a short test, change them by hand. This is gone after a restart:
 
@@ -52,19 +51,21 @@ PROGRAMS
 
   curl         loads files, over https and much else: "curl -LO URL"
                saves one. It checks who is on the other end, for which
-               the clock has to be right: "ntpd -q -n -p pool.ntp.org"
-  wget         does this, too, but without that check, and some servers
-               do not talk to it
-  nc           connects to a port, or waits at one with "nc -l -p 5000"
-  httpd        a small web server: "httpd -f -p 80 -h /some/folder"
+               the clock has to be right: "date" shows it
+  wget         does this, too, and can follow the links of a page
   ssh, scp, rsync   other computers; see "guide tools"
   iperf3       measures the speed between two computers: "iperf3 -s" on
                one of them, "iperf3 -c ADDRESS" on the other
-  telnet, ftpget, ftpput, tftp
-  ping, ping6, traceroute, traceroute6, arping
-  netstat      "netstat -tulpn" lists the ports that programs wait at
-  ifconfig, route, arp    the older forms of "ip"
-  ntpd         "ntpd -q -n -p pool.ntp.org" sets the clock
+  ss           "ss -tulpn" lists the ports that programs wait at
+  ping, tracepath, arping, traceroute, telnet, ftp, whois
+  hostname
+
+Only on the internet, with "packs install NAME":
+
+  bind-tools         dig, host and nslookup ask name servers
+  netcat-openbsd     nc connects to a port, or waits: "nc -l 5000"
+  chrony             keeps the clock right, from the next start on
+  nftables           a firewall; ethtool: details of a card
 
 To reach a server in QEMU from the host, let it pass on a port:
 
@@ -80,7 +81,8 @@ IF IT DOES NOT WORK
 
   The card is there, but has no address
       # cat /sys/class/net/eth0/carrier      0: no cable
-      # udhcpc -i eth0 -n -q                 asks again, and shows how
+      # dhcpcd -n eth0                       asks again
+      # dhcpcd -dT eth0                      shows how
 
   Addresses work, but names do not
       Look at /etc/resolv.conf.

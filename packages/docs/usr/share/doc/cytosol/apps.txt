@@ -1,0 +1,89 @@
+MORE PROGRAMS: FLATPAK, STEAM, WINE, VIDEOS
+
+These packages are large, so they are not in the images. They come from
+the internet, and need the desktop, see "guide desktop". Install sound
+first:
+
+  # packs install pipewire
+
+Then leave the desktop, and type "startx" again.
+
+
+FLATPAK: PROGRAMS FROM FLATHUB
+
+flathub.org has thousands of programs. Each brings its own libraries,
+and runs in a sandbox. This installs Flatpak, and tells it where
+Flathub is:
+
+  # packs install flatpak
+
+Log in again, so that the desktop finds what you install. Then:
+
+  $ flatpak search calculator
+  $ flatpak install flathub org.gnome.Calculator
+  $ flatpak run org.gnome.Calculator
+  $ flatpak list
+  $ flatpak update
+  $ flatpak uninstall org.gnome.Calculator
+
+Users in the group "wheel" can install for everybody. Others add
+"--user" and get it for themselves only:
+
+  $ flatpak remote-add --user --if-not-exists flathub \
+        https://dl.flathub.org/repo/flathub.flatpakrepo
+
+The first program also loads its runtime, which is about 1 GB. Others
+share it. "packs update" does not update them, "flatpak update" does.
+
+
+STEAM
+
+  $ flatpak install flathub com.valvesoftware.Steam
+  $ flatpak run com.valvesoftware.Steam
+
+At the first start, Steam downloads itself, which can take minutes
+until a window opens. If none does, start it in a terminal, and read
+what it says.
+
+Games for Windows run with Proton: in the settings of Steam, under
+"Compatibility", switch it on for all games. They need Vulkan, so an
+NVIDIA card with its firmware; see "guide desktop". Games with an
+anti-cheat for the kernel do not run.
+
+
+WINE: PROGRAMS FOR WINDOWS
+
+  # packs install wine
+
+  $ wine setup.exe               runs a program, 32 or 64 bit
+  $ winecfg                      settings
+  $ wine uninstaller             removes programs
+  $ wineserver -k                ends all of them
+
+Drive C: is ~/.wine/drive_c, and Z: is your whole disk. Do not run
+unknown programs with Wine: they can reach all of your files.
+
+
+VIDEOS
+
+  # packs install mpv ffmpeg
+
+  $ mpv film.mkv
+  $ ffmpeg -i film.mkv -c:v libx264 film.mp4
+
+NVIDIA cards can decode H.264 themselves, which leaves the processor
+free:
+
+  $ mpv --hwdec=vulkan --vo=gpu-next --gpu-api=vulkan film.mp4
+
+To make that the default, write these three into ~/.config/mpv/mpv.conf,
+one in each line, without the "--".
+
+With the package ffmpeg, Firefox can play H.264 as well.
+
+
+WHAT THESE PACKAGES ARE
+
+They are made from those of Alpine Linux, which uses the same C library
+as Cytosol. "packs available" lists them all. If you miss something, try
+Flathub first.

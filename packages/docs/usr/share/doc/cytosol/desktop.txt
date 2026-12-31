@@ -50,16 +50,19 @@ It is the version with long support (ESR), in the build of Alpine Linux.
 "packs update" also updates Firefox, so it does not do that itself. It
 needs about 1 GB of memory, and more for many tabs.
 
-  - There is no sound yet. Videos play without it.
-  - Videos in H.264 do not work. YouTube and others have formats that do.
+  - For sound, install the package pipewire, and start the desktop
+    again. For videos in H.264, install ffmpeg. See "guide apps".
   - Pages with 3D graphics (WebGL) are only fast with a card that can
     draw, see below.
-  - Firefox warns that its security features offer less protection. That
-    is right: the kernel cannot lock the processes that show pages into
-    a sandbox yet. Bad pages could do more here if Firefox has a gap, so
-    update often, and do not browse as root.
+  - Do not browse as root.
 
 If you do not want it: packs -rf firefox
+
+
+MORE PROGRAMS
+
+"guide apps" is about Flatpak, which has thousands of them, about Steam
+and Wine for games and programs for Windows, and about videos.
 
 
 THE KEYBOARD

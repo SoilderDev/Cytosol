@@ -6,11 +6,11 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 
 | Program | Version | |
 |---|---|---|
-| [packs](#packages) | 1.3.0 | The package manager |
+| [packs](#packages) | 1.4.0 | The package manager |
 | [Bash](https://www.gnu.org/software/bash/) | 5.3 | The shell, also as `sh` |
 | [GNU coreutils](https://www.gnu.org/software/coreutils/) | 9.13 | `ls`, `cp`, `sort` and so on |
 | [GNU binutils](https://www.gnu.org/software/binutils/) | 2.46.1 | `as`, `ld`, `objdump`, `readelf` and so on |
-| [TinyCC](https://github.com/TinyCC/tinycc) | 0.9.28rc | A small C compiler, `tcc` or `cc` |
+| [TinyCC](https://github.com/TinyCC/tinycc) | 0.9.28rc | A small C compiler, `tcc` |
 | [Lua](https://www.lua.org) | 5.4.9 | `lua` and `luac` |
 | [shadow](https://github.com/shadow-maint/shadow) | 4.21.1 | Users: `login`, `su`, `useradd`, `passwd` and so on |
 | [util-linux](https://github.com/util-linux/util-linux) | 2.42.4 | Disks and hardware: `lsblk`, `findmnt`, `blkid`, `lscpu`, `lsirq`, `fdisk`, `cfdisk`, `wipefs` and so on |
@@ -45,7 +45,20 @@ The image starts into Bash, and has everything to [install Cytosol](#installing)
 | [NVIDIA firmware](https://gitlab.com/kernel-firmware/linux-firmware) | 570.144 | For [NVIDIA cards](kernel/docs/nvidia.md) from GTX 16xx to RTX 40xx |
 | [Limine](https://github.com/limine-bootloader/limine) | 10.6.6 | The bootloader |
 | [musl](https://musl.libc.org) | 1.2.6 | The C library, with headers for `tcc` |
-| [BusyBox](https://busybox.net) | 1.35.0 | Everything still missing, such as `init`, `mount`, `ps`, `grep`, `vi`, `ip`, `ping` and `wget` |
+| [OpenRC](https://github.com/OpenRC/openrc) | 0.64.4 | Starts the system and its services |
+| [GNU grep](https://www.gnu.org/software/grep/), [sed](https://www.gnu.org/software/sed/), [gawk](https://www.gnu.org/software/gawk/) | 3.12, 4.10, 5.4.2 | Search and change text |
+| [GNU findutils](https://www.gnu.org/software/findutils/), [diffutils](https://www.gnu.org/software/diffutils/), [patch](https://savannah.gnu.org/projects/patch/) | 4.11.0, 3.12, 2.8.1 | `find`, `xargs`, `diff`, `cmp`, `patch` |
+| [GNU tar](https://www.gnu.org/software/tar/), [cpio](https://www.gnu.org/software/cpio/), [libarchive](https://libarchive.org) | 1.35, 2.15, 3.8.12 | Archives; `bsdtar` and `bsdunzip` read many more kinds |
+| [gzip](https://www.gnu.org/software/gzip/), [bzip2](https://sourceware.org/bzip2/), [XZ](https://tukaani.org/xz/) | 1.15, 1.0.8, 5.8.5 | Compression |
+| [less](https://www.greenwoodsoftware.com/less/), [Vim](https://www.vim.org), [bc](https://www.gnu.org/software/bc/), [file](https://www.darwinsys.com/file/), [which](https://carlowood.github.io/which/) | 710, 9.2.1638, 1.08.2, 5.48, 2.26 | Texts, `vi`, calculations and what a file is |
+| [procps-ng](https://gitlab.com/procps-ng/procps), [psmisc](https://gitlab.com/psmisc/psmisc) | 4.0.8, 23.7 | Processes: `ps`, `top`, `free`, `pkill`, `killall`, `pstree` |
+| [kbd](https://kbd-project.org), [ncurses](https://invisible-island.net/ncurses/) | 2.10.0, 6.6 | The console: `loadkeys`, `setfont`, `chvt`, `clear`, `tput` |
+| [iproute2](https://wiki.linuxfoundation.org/networking/iproute2), [iputils](https://github.com/iputils/iputils), [inetutils](https://www.gnu.org/software/inetutils/) | 7.4.0, 20250605, 2.8 | The network: `ip`, `ss`, `ping`, `arping`, `hostname`, `telnet`, `traceroute` |
+| [dhcpcd](https://github.com/NetworkConfiguration/dhcpcd), [GNU Wget](https://www.gnu.org/software/wget/) | 10.5.3, 1.25.0 | Addresses from the router, and downloads |
+
+These are in the repository, too, but not needed any more: [BusyBox](https://busybox.net) 1.35.0 has small versions of many programs, and links for those that nothing else has.
+
+Larger ones are [only on the internet](#programs-from-alpine-linux), as the live system is in memory: Flatpak, which also gets Steam, Wine, PipeWire, mpv, FFmpeg, GCC, Clang, Rust, Go, Python, Perl, Node.js, GDB, CMake, D-Bus, cron and others.
 
 ## Building
 
@@ -68,8 +81,9 @@ This creates `out/cytosol.iso`. The first time, it downloads the sources of all 
 | Target | Result |
 |---|---|
 | `make` | `out/cytosol.iso`, 478 MB: has all packages, and needs no network |
-| `make net` | `out/cytosol-net.iso`, 59 MB: has what an installation needs, and gets packages from the internet |
+| `make net` | `out/cytosol-net.iso`, about 145 MB: has what an installation needs, and gets packages from the internet |
 | `make run`, `make run-net` | Builds one of them and starts it in QEMU; `QEMUFLAGS="..."` adds options |
+| `make extras` | The [packages from Alpine Linux](#programs-from-alpine-linux), about 650 MB |
 | `make repository` | `out/repository/`, all packages [for a web server](#packages-on-the-internet) |
 | `make publish` | The same, and puts it on GitHub |
 | `tests/packs.sh` | Tests packs on your Linux, in a temporary directory |
@@ -144,7 +158,19 @@ python3 build_scripts/firefox-list.py       # writes a new list
 
 Firefox and its own libraries are in `/usr/lib/firefox`, away from everything else. It is a dependency of `icewm`, but removed from the live system of `cytosol.iso`, as that is in memory: `packs install firefox` gets it from `/packages` there. The same goes for `nvidia-firmware`.
 
-Nucleus has no seccomp and no namespaces, so the processes of Firefox that show pages are not in a sandbox.
+It has sound with the package `pipewire`, and plays H.264 with `ffmpeg`.
+
+### Programs from Alpine Linux
+
+GCC, Rust, Wine and others take hours to build. `make extras` makes packages from those of [Alpine Linux](https://pkgs.alpinelinux.org) instead, which uses musl as Cytosol does. They are about 360 with all that they need, and only `make repository` and `make publish` include them.
+
+`build_scripts/alpine.py` converts them. It takes nothing from Alpine that Cytosol has itself: what needs `libX11.so.6` gets the package `xlibs`. The names in `WANTED` are what users can ask for, and the rest follows. `build_scripts/alpine/<name>/` has more files for a package, such as services for OpenRC.
+
+The checksums are in `build_scripts/alpine.list`. As Alpine only keeps the newest versions, a download can fail after some weeks. This writes a new list, which also brings all updates:
+
+```sh
+make extras-list
+```
 
 ## Installing
 
@@ -179,9 +205,9 @@ The commands also have short forms: `-i` installs, `-r` removes, `-u` updates, `
 |---|---|
 | `base` | The directories, and everything in `target/` |
 | `nucleus` | The kernel and the console font |
-| `busybox` | BusyBox, for all programs that no other package has |
+| `busybox` | BusyBox, with links for programs that no other package has |
 | `docs` | The guides |
-| `xlibs` | The shared libraries of the desktop |
+| `xlibs`, `alsa-lib` | Shared libraries for the desktop and for sound |
 
 Files in `packages/<name>/` are added to the package of that name, for example `packages/tmux/etc/tmux.conf`. Versions and dependencies are in `build_scripts/packages.mk`. `packs update` only sees a package as newer if its version is higher, so raise `CYTOSOL_VERSION` when you change `target/` or the guides.
 
@@ -235,11 +261,17 @@ $(OUT): main.c
 
 The program becomes a package of the same name, with version 0.1.0. For other files or a version, put a [`manifest`](packages/docs/usr/share/doc/cytosol/packs.txt) into the folder, as in `bin/packs/`.
 
-Apps replace other programs of the same name. `bin/init/`, for example, takes over from the init of BusyBox as the first program that the kernel starts. It then has to do what `target/etc/inittab` and `target/etc/rcS` do now.
+Apps replace other programs of the same name. `bin/init/`, for example, takes over from OpenRC as the first program that the kernel starts.
+
+## Services
+
+OpenRC starts the system: `packages/openrc/` has its services for Cytosol, and links in `etc/runlevels/` for those that start by themselves. A port can have one in `packages/<port>/etc/init.d/`, as OpenSSH does. `guide services` shows [how to use them](packages/docs/usr/share/doc/cytosol/services.txt).
 
 ## Adding files
 
 Everything in `target/` gets into the package `base`: `target/etc/motd` becomes `/etc/motd`. Files that belong to a port go into `packages/<port>/` instead, as a file can only be in one package.
+
+Packages can have two kinds of scripts, which `packs` runs with `sh` in the new system after all files are there. `/usr/share/packs/setup/<name>` sets a package up, for example to add a user, and runs with each installation and update. `/usr/share/packs/hooks/<name>` runs after files have changed in the directories of its line `# after: /usr/share/icons`.
 
 `live/` is copied over that, but only in the images and not in installed systems. It logs in `root` on the first console.
 
@@ -247,7 +279,7 @@ All programs are in `/bin`; `/sbin`, `/usr/bin` and `/usr/sbin` are links to it,
 
 ## Adding a port
 
-Programs of others are described in `build_scripts/ports.mk`: version, address, checksum, and the commands that build them. They are compiled with musl, and statically if possible. Those for the desktop are in `build_scripts/x11.mk` and `build_scripts/firefox.mk`. Add the name to `PORTS`, and the version and dependencies to `build_scripts/packages.mk`.
+Programs of others are described in `build_scripts/ports.mk`: version, address, checksum, and the commands that build them. They are compiled with musl, and statically if possible. The basic tools are in `build_scripts/tools.mk`, and those for the desktop in `build_scripts/x11.mk` and `build_scripts/firefox.mk`. Add the name to `PORTS`, and the version and dependencies to `build_scripts/packages.mk`.
 
 ## Layout
 
@@ -265,4 +297,4 @@ Programs of others are described in `build_scripts/ports.mk`: version, address, 
 
 ## License
 
-Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; curl under its own, similar to that of MIT; Mbed TLS under the Apache License 2.0; the list of root certificates under the MPL 2.0; shadow, libevent and Limine under BSD Licenses; IceWM and strace under the LGPL; Git under the GPL version 2; Firefox under the MPL 2.0; rsync, GNU Make and cmatrix under the GPL version 3, and tree under version 2; sudo under the ISC License; OpenSSH, iperf3 and nnn under BSD Licenses; jq, ncdu and fastfetch under the MIT License; and Xorg, xterm and most libraries of the desktop under the MIT License or similar ones. If you give the image to others, the GPL requires you to offer them the sources, too.
+Cytosol is released under the [MIT License](LICENSE). The other programs in the image have their own: Bash, coreutils, binutils, grep, sed, gawk, findutils, diffutils, patch, tar, cpio, gzip, bc, which, less, inetutils, Wget, dosfstools and nano are under the GPL version 3; BusyBox, util-linux, procps-ng, psmisc, kbd, iproute2, e2fsprogs, exfatprogs, pciutils and htop under the GPL version 2, some of them also under later versions; TinyCC under the LGPL; Lua, musl and ncurses under the MIT License; tmux under the ISC License; curl under its own, similar to that of MIT; Mbed TLS under the Apache License 2.0; the list of root certificates under the MPL 2.0; shadow, OpenRC, dhcpcd, libarchive, file, iputils, libevent and Limine under BSD Licenses; Vim and bzip2 under their own; XZ under the 0BSD; IceWM and strace under the LGPL; Git under the GPL version 2; Firefox under the MPL 2.0; rsync, GNU Make and cmatrix under the GPL version 3, and tree under version 2; sudo under the ISC License; OpenSSH, iperf3 and nnn under BSD Licenses; jq, ncdu and fastfetch under the MIT License; and Xorg, xterm and most libraries of the desktop under the MIT License or similar ones. If you give the image to others, the GPL requires you to offer them the sources, too.

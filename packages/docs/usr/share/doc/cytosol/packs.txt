@@ -52,7 +52,7 @@ If the network fails, the system stays as it was. packs downloads up to
 eight packages at the same time, and uses all processors to unpack them.
 
 Without a network, use the large image: mount its stick, or copy the
-packages to your disk while you install. This takes about 180 MB:
+packages to your disk while you install. This takes about 300 MB:
 
   # cp -r /packages /mnt/root/
 
@@ -64,6 +64,11 @@ UPDATING
 This takes the newest packages, from /packages or the internet. A new
 kernel is used at the next start. If limine was updated, copy its files
 to the boot partition again; see "guide install", step 5.
+
+Do this before you install something large, as an old packs may not know
+all that new packages need.
+
+Programs from Flathub have their own command: flatpak update
 
 Without a network, boot a new large image, mount your partitions, and
 update from there:
@@ -107,6 +112,11 @@ are created without being named.
 
   # packs install ./test_package
   # tar -czf test_package.tar.gz -C test_package .
+
+A package can have a script /usr/share/packs/setup/NAME, which packs
+runs after the package was installed or updated: to add a user, for
+example. Scripts in /usr/share/packs/hooks/ run when files changed in
+the directories of their line "# after: /usr/share/icons".
 
 A file can only belong to one package. packs checks this before it
 changes anything.

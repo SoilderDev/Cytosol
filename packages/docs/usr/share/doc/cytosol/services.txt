@@ -1,0 +1,75 @@
+SERVICES
+
+OpenRC starts the system, and the services that run in the background.
+
+  # rc-status                    what runs now
+  # rc-service sshd start        starts one; also "stop" and "restart"
+  # rc-service --list            all that there are
+
+  # rc-update add sshd           from now on, start it at each boot
+  # rc-update del sshd           do not
+  # rc-update                    all that start, and when
+
+Their scripts are in /etc/init.d/, and settings for them in /etc/conf.d/
+in a file of the same name.
+
+
+WHEN THE SYSTEM STARTS
+
+Services belong to runlevels, which come after each other:
+
+  sysinit      the devices
+  boot         disks, the clock, the name, the network
+  default      consoles to log in, and what you add
+  shutdown     when it goes off
+
+If something is missing at the start, look at the messages on console 1
+with Shift+PageUp, or type "rc-status -a".
+
+
+YOUR OWN COMMANDS AT THE START
+
+/etc/rc.local runs at the end of each start. It is a script for the
+shell:
+
+  # nano /etc/rc.local
+
+For more order, put scripts with the ending ".start" or ".stop" into
+/etc/local.d/, and make them executable.
+
+
+A SERVICE OF YOUR OWN
+
+This is /etc/init.d/web, for the web server of Python:
+
+  #!/sbin/openrc-run
+  supervisor=supervise-daemon
+  command=/bin/python3
+  command_args="-m http.server 80 -d /home/anna/web"
+
+  depend() {
+      need network
+  }
+
+  # chmod +x /etc/init.d/web
+  # rc-service web start
+
+If the program ends, OpenRC starts it again. It must stay in the
+foreground for that; many programs have an option for this.
+
+
+SHUTTING DOWN
+
+  # poweroff
+  # reboot
+
+Both stop the services, end all programs, and write everything to the
+disks. Ctrl+Alt+Del on a console restarts, too.
+
+
+AFTER AN UPDATE FROM CYTOSOL 1.8 OR OLDER
+
+There, BusyBox started the system with /etc/inittab and /etc/init.d/rcS.
+Since the first restart after the update, OpenRC does. /etc/rc.local and
+/etc/network.conf work as before. What you have added to /etc/inittab
+has to become a service, or a line in /etc/rc.local.
