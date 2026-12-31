@@ -148,6 +148,8 @@ Mesa is in a package of its own, which `build_scripts/mesa.mk` builds:
 | virgl | OpenGL in virtual machines whose window has it: `make run QEMUFLAGS="-vga none -device virtio-vga-gl -display gtk,gl=on"` |
 | softpipe | OpenGL without a card. It is slow, so Xorg does not use it to draw windows |
 
+NVK also decodes videos in H.264 with the card, through the video extensions of Vulkan. FFmpeg and mpv can use them, [Firefox](#the-web-browser) cannot.
+
 ### The web browser
 
 Firefox is not built here, as that takes hours and many gigabytes. The package is made from those of [Alpine Linux](https://pkgs.alpinelinux.org/packages?name=firefox-esr), which also uses musl. `build_scripts/firefox.list` has their names and checksums. Alpine only keeps the newest versions, so if a download fails, or for a security update:

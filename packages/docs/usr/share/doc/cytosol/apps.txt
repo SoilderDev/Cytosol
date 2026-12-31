@@ -76,10 +76,15 @@ free:
 
   $ mpv --hwdec=vulkan --vo=gpu-next --gpu-api=vulkan film.mp4
 
-To make that the default, write these three into ~/.config/mpv/mpv.conf,
-one in each line, without the "--".
+mpv says "Using hardware decoding (vulkan)" then. To make that the
+default, write these three into ~/.config/mpv/mpv.conf, one in each
+line, without the "--".
 
-With the package ffmpeg, Firefox can play H.264 as well.
+ffmpeg uses the card with "-hwaccel vulkan" in front of "-i". Other
+formats than H.264 are decoded by the processor.
+
+With the package ffmpeg, Firefox can play H.264 as well, but only with
+the processor.
 
 
 WHAT THESE PACKAGES ARE
