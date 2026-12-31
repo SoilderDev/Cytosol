@@ -60,6 +60,9 @@ WINE: PROGRAMS FOR WINDOWS
   $ wine uninstaller             removes programs
   $ wineserver -k                ends all of them
 
+The first start takes a while, and asks whether to load Mono. Programs
+that need .NET use it, so say yes.
+
 Drive C: is ~/.wine/drive_c, and Z: is your whole disk. Do not run
 unknown programs with Wine: they can reach all of your files.
 
