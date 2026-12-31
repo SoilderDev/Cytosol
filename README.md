@@ -80,7 +80,7 @@ This creates `out/cytosol.iso`. The first time, it downloads the sources of all 
 
 | Target | Result |
 |---|---|
-| `make` | `out/cytosol.iso`, 478 MB: has all packages, and needs no network |
+| `make` | `out/cytosol.iso`, about 600 MB: has all packages, and needs no network |
 | `make net` | `out/cytosol-net.iso`, about 145 MB: has what an installation needs, and gets packages from the internet |
 | `make run`, `make run-net` | Builds one of them and starts it in QEMU; `QEMUFLAGS="..."` adds options |
 | `make extras` | The [packages from Alpine Linux](#programs-from-alpine-linux), about 650 MB |
