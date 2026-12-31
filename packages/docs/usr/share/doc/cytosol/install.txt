@@ -160,12 +160,12 @@ can log in:
 
 Create an account for yourself, and leave the new system:
 
-  # useradd -c "Anna Smith" -G wheel anna
+  # useradd -c "Anna Smith" -G wheel,audio anna
   # passwd anna
   # exit
 
-"-G wheel" allows anna to run commands as root with "sudo". Leave it
-out for people who should not.
+The group "wheel" allows anna to run commands as root with "sudo".
+Leave it out for people who should not. "audio" is for sound.
 
 
 8. RESTART

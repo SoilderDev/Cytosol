@@ -240,7 +240,7 @@ passwd anna         # without a password, nobody can log in as anna
 su - anna           # or log in on another console
 ```
 
-`useradd -G wheel anna` also lets anna run commands as root with `sudo`; `visudo` changes who may do what. `guide tools` explains this, and [the other tools](packages/docs/usr/share/doc/cytosol/tools.txt) such as `ssh`.
+`useradd -G wheel,audio anna` also lets anna run commands as root with `sudo`, and use sound; `visudo` changes who may do what. `guide tools` explains this, and [the other tools](packages/docs/usr/share/doc/cytosol/tools.txt) such as `ssh`.
 
 `usermod`, `userdel -r`, `groupadd` and the others work as on Linux. The defaults for new accounts are in `target/etc/login.defs` and `target/etc/default/useradd`, and the files that each home directory starts with in `target/etc/skel/`.
 
