@@ -1,0 +1,365 @@
+# Made by alpine.py: the packages of Alpine Linux that Cytosol offers. The number is higher
+# for each new version, as packs compares it. Behind it is what the package needs.
+# release v3.23
+6602ccb86033f4132f7c20e7a551908e14631d6d40b00fb3e0e00ae8914ab405 main/x86_64/7zip-25.01-r0.apk 1 libgcc libstdc++ musl
+7746244baa237f374bbb162d25192ead624eb43a71a415d1d01e07b6cf9d0ff6 main/x86_64/abseil-cpp-raw-logging-internal-20250814.1-r0.apk 1 libgcc libstdc++ musl
+f4f7c278010985c271f03542274304cb288f28a06c16143320364e3567049ccf main/x86_64/abseil-cpp-strings-20250814.1-r0.apk 1 abseil-cpp-raw-logging-internal abseil-cpp-strings-internal libgcc libstdc++ musl
+fd38cda556e2827e68fc6e18dc4e8af558b1509d035972b85626f30d8ffff18c main/x86_64/abseil-cpp-strings-internal-20250814.1-r0.apk 1 abseil-cpp-raw-logging-internal libgcc libstdc++ musl
+05e45f947328d5cfcf7f18ecd9abc30dfe562c6b69909732375d063875c10a35 main/x86_64/acl-libs-2.3.2-r1.apk 1 musl
+5afb61331b184c47e91d0637ecb706aaf30e9270e845a6c0417235bdec2009c1 main/x86_64/ada-libs-3.3.0-r0.apk 1 libgcc libstdc++ musl
+45f4daa9624509fd2f94c2ca044870933bf0289d7e0417a5a3c07d8ca51d87cc main/x86_64/aom-libs-3.14.1-r0.apk 1 musl
+f00076f140188f415078ca43d303034926f0086117498b0bfff85e38a1adb883 community/x86_64/appstream-1.1.1-r0.apk 1 bash glib libcurl libfyaml libintl libxml2 libxmlb musl zstd-libs
+5f82db2783453089cb53a2a59272b3b97ddb3c0e86b4f1ab35336ecc83180af7 main/x86_64/at-spi2-core-libs-2.58.3-r0.apk 1 dbus-libs glib libintl libxi musl xlibs
+516b13c57048634969a2a09949b4b1b007364f5375c0cf52bc14854b61a7208f main/x86_64/autoconf-2.72-r1.apk 1 m4 perl
+cba842a9cd944d05f6298f3bad0bc725440035950c1c222cfd02be337ad9719b main/x86_64/automake-1.18.1-r0.apk 1 perl
+efeca3363d97b2d4043a4ea21261a76c2e43bdc6ddd986dbfc5c2878447a964c main/x86_64/avahi-libs-0.8-r23.apk 1 dbus-libs libintl musl
+88f8cdf305ec1970eb1823ff596dfc36e5aed47990c9201b91a662a316987dc3 main/x86_64/bind-libs-9.20.30-r0.apk 1 fstrm json-c krb5-libs libcrypto3 libssl3 libuv libxml2 musl nghttp2-libs protobuf-c userspace-rcu xlibs
+7a298d04e09431979c2d6761cc3c18d2b074a0c2b31a3c836de1c4a524890ff6 main/x86_64/bind-tools-9.20.30-r0.apk 1 bind-libs krb5-libs musl protobuf-c
+c95debb9b1bf8ced5d882b85d408eebc91e491859412d509df8929f8559a45b7 main/x86_64/bison-3.8.2-r2.apk 1 m4 musl
+cf3dc08928958bb42fe71c07a179ca33adb9e2c341daa29d88777061956d84f5 main/x86_64/brotli-libs-1.2.1-r0.apk 1 musl
+a021db1fdd708f1650f8c15c1055f7463dd36972fdd5c2af12e3314aacf76279 community/x86_64/btop-1.4.5-r0.apk 1 libgcc libstdc++ musl
+e5c862c46fbef65f5bdaa3f0cf4fc2dd2f12e8dcecb551d75191305f24e83e5e main/x86_64/bubblewrap-0.12.0-r0.apk 1 libcap2 musl
+90a5da68630b32cddbd5e5fd68f0f244f065f812f97fded3252800dbe6c6c85c main/x86_64/c-ares-1.34.9-r0.apk 1 musl
+0ff2550833ee3e5ace48fab67147b49f80b77dfe34ab85e5a3ba63b178710d53 main/x86_64/ca-certificates-20261020-r0.apk 1 bash libcrypto3 musl
+a4c5de1bf37652cd98cbe71aec209512ae0508a964961957a6c9650f795e46c4 main/x86_64/ca-certificates-bundle-20261020-r0.apk 1
+8960842220db0372986732e10018fc19f34780459c4420a4b149d5eb9981fe9a main/x86_64/cairo-1.18.4-r0.apk 1 musl xlibs
+5613a370cda8be36a95347fe561954822e8c64ec72b6ec000e8bb9ea19fb9f85 main/x86_64/cairo-gobject-1.18.4-r0.apk 1 cairo glib
+320263959456406207c382811319812f4af4f28247db663d115e3b61d5e86595 community/x86_64/cairomm-1.18.0-r0.apk 1 cairo libgcc libsigc++3 libstdc++ musl
+6317982dcdc7f0ac11e4e42b94f2ae702d30a71a7020899d5c12e1d495a754bb main/x86_64/cargo-1.91.1-r2.apk 1 libcrypto3 libcurl libgcc libssl3 musl rust scudo-malloc sqlite-libs xlibs
+3ed36679df61907814e7382601314ac65c12154913a8eafefdcf97ddfe8fdab0 main/x86_64/cdparanoia-libs-10.2-r14.apk 1 musl
+70a961a16d128196fbb61e653747cf0363a3b5e9f3fcd5aa2decfc4c29da9dc8 main/x86_64/chrony-4.8-r2.apk 1 bash gnutls libcap2 libseccomp musl nettle
+db0af6e9ce56c48cd0f377a0d8830183864a60c46c6693567042731d1e077278 main/x86_64/cjson-1.7.19-r1.apk 1 musl
+facf1d8c08c7b3af6b150664769e1fd7addf3929cfd023f5c2bd1219555e630e main/x86_64/clang21-21.1.2-r2.apk 1 clang21-headers clang21-libs fortify-headers gcc libgcc libstdc++ libstdc++-dev llvm21-libs llvm21-linker-tools musl
+2176973a4efb7a250e60f59e2be0ab867a4ec9ba97d594f7e59b617d7db7f902 main/x86_64/clang21-headers-21.1.2-r2.apk 1
+ac8adc660c57477719226d87e1825a771930ad94c1dcbc583a229f4092f854c1 main/x86_64/clang21-libs-21.1.2-r2.apk 1 libgcc libstdc++ llvm21-libs musl
+615e0efc09807c66d603eb338d6aaa84b4acee088a717dc16deaa02b76829505 main/x86_64/cmake-4.1.3-r0.apk 1 libarchive libcrypto3 libgcc libssl3 libstdc++ libuv musl rhash-libs xlibs
+eb0f3ac46eb3590b4a72aa829d902271565ced306d2e5852e73df1fe4f069966 community/x86_64/cronie-1.7.2-r0.apk 1 musl musl-obstack
+e1121d8061dc1b2ccaa556a8a8f8e4c4641f3e7940039eca3e80d0070b864fbe main/x86_64/dbus-1.16.6-r0.apk 1 bash dbus-libs musl xlibs
+0cef934022baf81afe330cf8c0bb224648fae840a4a4211ec9514362701a2820 main/x86_64/dbus-daemon-launch-helper-1.16.6-r0.apk 1 dbus-libs musl xlibs
+3cafdaf4a106d502c11c5a3c9571be91a931637753507d5f28a9481207ebf7fa main/x86_64/dbus-libs-1.16.6-r0.apk 1 musl
+51bfe3c28e49b89d8ae193186a9b507650471a19c7b01b5151a498193d93f17a main/x86_64/dbus-x11-1.16.6-r0.apk 1 dbus dbus-libs musl xlibs
+e3eec1b9b0ca7844e6d019e02df5d84ad3262900c2f98456e2724dbd1dc3b019 community/x86_64/dconf-0.49.0-r1.apk 1 glib musl
+267dc0328865c6828305775347c05f2854eaf82989935486445c68f10865965b community/x86_64/desktop-file-utils-0.28-r0.apk 1 bash glib libintl musl
+69212d0dec95b2ce0e5149ccb437b367bb602181639eb8527951a25b586d1364 community/x86_64/directfb-1.7.7-r8.apk 1 libgcc libstdc++ musl tslib xlibs
+8ae1f30071ca816bfbf9690b9d1978c23391006bff1e50121d6f4be3be56d511 community/x86_64/dos2unix-7.5.3-r0.apk 1 musl
+91dbad69afa122cb788bbbf009643eef61ab899b8eaadd5286b847a969f54efc community/x86_64/duktape-libs-2.7.0-r2.apk 1 musl
+f51efa5b9452cb1b9d268d61ba4d4de44c31b17c7977309c50fe0722e8dcae0b main/x86_64/ed-1.22.2-r0.apk 1 musl
+84c9772e91fad73b67714108389fbe85cf7c956ff1dc15cb25297e475a34b66e main/x86_64/ethtool-6.15-r0.apk 1 libmnl musl
+3e8d51c40d9adff2a89ca740dc3ac8ed37c8e26ddbf98927f87b7e9e3922cea9 community/x86_64/faac-1.31.1-r0.apk 1 musl
+318282bfc561756a4c300b04fb62a88a2d6b09b1dbedded0703f395a829b3098 community/x86_64/fd-10.2.0-r3.apk 1 jemalloc libgcc musl
+f4bb6d06c38a28bbdc33b41322b2cc538bbc945717fc8177cedf19509cfd9bd1 community/x86_64/fdk-aac-2.0.2-r4.apk 1 musl
+8d53f6915d1ed63657dee1baacc5e4224ec06b6adf71c987cdc23238e3940445 community/x86_64/ffmpeg-8.0.1-r1.apk 1 ffmpeg-libavcodec ffmpeg-libavdevice ffmpeg-libavfilter ffmpeg-libavformat ffmpeg-libavutil ffmpeg-libswresample ffmpeg-libswscale musl xlibs
+f42859652a7dafcc1ce9d83acbe1a263564fa181ddcbc457588d37d05da0e1e3 community/x86_64/ffmpeg-libavcodec-8.0.1-r1.apk 1 aom-libs ffmpeg-libavutil ffmpeg-libswresample lame-libs libSvtAv1Enc libdav1d libjxl libtheora libva libvorbis libvpl libvpx libwebp libwebpmux musl opus rav1e-libs shaderc x264-libs x265-libs xlibs xvidcore
+14475295f5ac21b519385d0868730ea58c1a9a5a80bfdef65e39c9bb60a6e64e community/x86_64/ffmpeg-libavdevice-8.0.1-r1.apk 1 alsa-lib ffmpeg-libavcodec ffmpeg-libavfilter ffmpeg-libavformat ffmpeg-libavutil libpulse mesa musl v4l-utils-libs xlibs
+50b5f9948a03f5046af82f10a3632415cefeb695a3ccb7839f957bc925f01832 community/x86_64/ffmpeg-libavfilter-8.0.1-r1.apk 1 ffmpeg-libavcodec ffmpeg-libavformat ffmpeg-libavutil ffmpeg-libswresample ffmpeg-libswscale harfbuzz libass libplacebo libva libvpl libzmq lilv-libs musl shaderc vidstab xlibs zimg
+36c1af09cbc8933396160ad85fa3bd80fe4b573eb71670c332cb20fafa08b7de community/x86_64/ffmpeg-libavformat-8.0.1-r1.apk 1 ffmpeg-libavcodec ffmpeg-libavutil libbluray libbz2 libcrypto3 libopenmpt librist libsrt libssh libssl3 libxml2 libzmq musl xlibs
+ef394e33927f6c4aa1d98668295b3df5050d1443fc1fafb88adaa4c8a08e37a4 community/x86_64/ffmpeg-libavutil-8.0.1-r1.apk 1 libcrypto3 libva libvdpau libvpl mesa musl xlibs
+07095b89d399f4a4cd942817b25b0891abc943e7638c79c2c28e014a6d9ca5be community/x86_64/ffmpeg-libswresample-8.0.1-r1.apk 1 ffmpeg-libavutil musl soxr
+dae43b8d23917649972c07024d19a400e25b4e013f88af1ae01ef18fd87f56db community/x86_64/ffmpeg-libswscale-8.0.1-r1.apk 1 ffmpeg-libavutil musl
+9c28a315555ddde6cca8c27d23c5c27b3435ca975743701fea20089617b03cff main/x86_64/fftw-double-libs-3.3.10-r7.apk 1 musl
+22d8ded8c8b21c175f7e8aaf112868d19a55bec75d1e3039e67d004171d4c5bc community/x86_64/flatpak-1.16.6-r0.apk 1 appstream bash bubblewrap dconf desktop-file-utils fuse3 fuse3-libs gdk-pixbuf glib gpgme gtk-update-icon-cache json-glib libarchive libcurl libintl libseccomp libxml2 musl ostree polkit-noelogind-libs shared-mime-info xdg-dbus-proxy xlibs zstd-libs
+a54fdaa18851c4de0177cc775c22a5aaf1ba8d8be4e225a3da5fd7f1eeb9f273 main/x86_64/flex-2.6.4-r7.apk 1 m4 musl
+37f2858a5f69f8227c03b4da31ec8eee7a743d426cc74f20e7b7ddda81218460 main/x86_64/flite-2.2-r5.apk 1 alsa-lib musl
+2163524765f6c7536ec0bab40d74e8521e6effc4aa2a9fbe16b2cf1c130d7393 main/x86_64/fortify-headers-1.1-r5.apk 1
+370ff152d994fd5024619327f73a8249390e5143aa237b9af904759570047a35 main/x86_64/fstrm-0.6.1-r4.apk 1 musl
+b223a0b545652c5958ab4dc876bdb55e7d352511f60c0932b759b6f26536733d main/x86_64/fuse-common-3.18.3-r0.apk 1
+6d65a96f7fdf2d1cb268d5a7cc96997188ea1e64283b34292d23ffefbb0c2e43 main/x86_64/fuse3-3.18.3-r0.apk 1 fuse-common fuse3-libs musl
+ca36f06dd04abccd0b80e5e5feebb21418c2b241cafbeecc088203ff01767392 main/x86_64/fuse3-libs-3.18.3-r0.apk 1 musl
+b9058878376ab7a6f8f512c9b314048ceb3a2d7c1c19b305ecdae55456d3a39a community/x86_64/fzf-0.67.0-r6.apk 1 bash musl
+2519885a63d85f3b6c8771464ec0bf6d44def11b93b5ad987ffc4a1e14cd51df main/x86_64/g++-15.2.0-r2.apk 1 gcc gmp isl25 libstdc++ libstdc++-dev mpc1 mpfr4 musl xlibs
+039886b6ad6e36a040a18db0ffa898f8ad1d0fc69eadd49d3c77270eafdc5e7e main/x86_64/gcc-15.2.0-r2.apk 1 binutils gmp isl25 libatomic libgcc libgomp libstdc++ mpc1 mpfr4 musl xlibs
+f016613521578dc5585e6d22cc8708971585682adfd33c9009bd46710b24d1dc main/x86_64/gdb-16.3-r2.apk 1 gmp libgcc libncursesw libstdc++ mpfr4 musl musl-dbg python3 readline xlibs xz-libs zstd-libs
+1a99c3ca2fbd96030a93325d50d04390e353f12584999276bdd3abcc6ab997da main/x86_64/gdbm-1.26-r0.apk 1 musl
+29e9630f0827212567210fe94514b711ddf0d65275e2a355c16b371caa4ccf57 main/x86_64/gdk-pixbuf-2.44.4-r0.apk 1 bash glib libintl libjpeg-turbo musl shared-mime-info tiff xlibs
+9e9fa35d0e7f7e543155720e22e54c60e726722d02e00181e698ce8f8d803b3b main/x86_64/glib-2.86.5-r0.apk 1 bash libffi libintl libmount musl pcre2 xlibs
+28761df4bc7056e2248b358f33434b9aac8aa6cca42276f62728b0818688e539 community/x86_64/glibmm-2.84.0-r0.apk 1 glib libgcc libsigc++3 libstdc++ musl
+7330d2c10e5d4ab8ebbfbcd48973f259163a16095e048d14b35298a09a8a84c5 main/x86_64/glslang-libs-1.4.321.0-r0.apk 1 libstdc++ musl spirv-tools
+5aa4a73a11126f2bc757ef1fee1eddb70105bd38f2659ae93aae1fafa02a0359 main/x86_64/gmp-6.3.0-r4.apk 1 musl
+beed96f0d38952999dc9b0a5b4c8b2f2318c97e5d6116b172c1ad88420bce09e main/x86_64/gnupg-dirmngr-2.4.9-r0.apk 1 gnupg-gpgconf gnutls libassuan libgcrypt libgpg-error libksba libldap musl npth
+6beb01d1fbbe8f88c9cb8674c99e8db38de03360ca79d27367cea7422fb8ad76 main/x86_64/gnupg-gpgconf-2.4.9-r0.apk 1 libassuan libgcrypt libgpg-error musl pinentry
+e9e863a69e07b1ceb01aea8c62fe221091f10926a700bd4ed31d2bc36c359eb4 main/x86_64/gnupg-keyboxd-2.4.9-r0.apk 1 libassuan libgcrypt libgpg-error libksba musl npth sqlite-libs
+909460fc85358ec5f7666fda66bd0873d0541272351c84137f1fe620302cb3d1 main/x86_64/gnutls-3.8.14-r0.apk 1 brotli-libs gmp libidn2 libtasn1 libunistring musl nettle p11-kit xlibs zstd-libs
+9260b5b49a2ee4dfee97902a826595d77bd762606f40669d14acf912e6761318 community/x86_64/go-1.25.10-r0.apk 1 binutils gcc musl
+674ee2b100225e75fd74dde21577bf19bc0e37d12299346eac0885c9e4e8735d main/x86_64/gobject-introspection-1.86.0-r0.apk 1 glib libffi musl
+932611033d47eae328990b8caa7d348c67dbb6dda8e46aba28e5228de4699673 main/x86_64/gpg-2.4.9-r0.apk 1 gnupg-dirmngr gnupg-gpgconf gnupg-keyboxd libassuan libbz2 libgcrypt libgpg-error musl npth sqlite-libs xlibs
+0cf024bc07230d6e80f3bec3521a6b080e41bf19751eee28c3a2d340593425b4 main/x86_64/gpg-agent-2.4.9-r0.apk 1 gnupg-gpgconf libassuan libgcrypt libgpg-error musl npth
+65ab0e5ed6a0b3b21cbbc60edc9c67b21faf29cd3b1c1d16bb26205efbf084ce community/x86_64/gpgme-1.24.2-r3.apk 1 bash gpg gpg-agent gpgsm libassuan libgpg-error musl
+1032759a744d198f45d52cea42ec40f18aec8b6e7ac8fad6405983bfc519771c main/x86_64/gpgsm-2.4.9-r0.apk 1 gnupg-gpgconf libassuan libgcrypt libgpg-error libksba musl npth
+79c56a834a8a89572af7184bdcc5239a6496b0d7fd18873721da2c6b828cddd1 main/x86_64/graphene-1.10.8-r5.apk 1 glib musl
+026c5bc18bfa9d41155838b4f2b60c82553d65ad10af652ec5135818ba825c25 main/x86_64/graphite2-1.3.14-r6.apk 1 musl
+df15a2ff7cf9ec2f6348bb15cc37b49b5da7bc286173bcaa14f0a144c99f9ba0 community/x86_64/gsettings-desktop-schemas-49.1-r0.apk 1
+6bef140d054e9f6b4a5ae166b2bfcb8d987301f6c57a2f573d3ef3ee3b905167 main/x86_64/gsm-1.0.23-r0.apk 1 musl
+11058ef0f599ee73c3ad9589ad5647b789dc2be5383c11b79eccbccf93272895 community/x86_64/gst-plugins-bad-1.26.9-r0.apk 1 aom-libs cairo directfb faac fdk-aac flite glib gsm gst-plugins-base gstreamer gtk+3.0 imath lcms2 libSvtAv1Enc libass libbz2 libcrypto3 libcurl libdc1394 libde265 libfreeaptx libgcc libgudev libintl libldac libmodplug libnice librsvg librtmp libsndfile libsrt libsrtp libssl3 libstdc++ libusb libva libwebp libwebpmux libxkbcommon libxkbcommon-x11 libxml2 libzbar mesa musl neon nettle openal-soft-libs openexr-libiex openexr-libopenexr openh264 openjpeg opus orc pango sbc soundtouch spandsp vo-aacenc vo-amrwbenc wayland-libs-client xlibs
+ce70b29a865b2bf6e8fc37b4c63d0b93032be2eba6149df3244120a38d07272b main/x86_64/gst-plugins-base-1.26.9-r0.apk 1 alsa-lib cairo cdparanoia-libs glib graphene gstreamer libintl libjpeg-turbo libogg libtheora libvorbis libxi libxv mesa musl opus orc pango wayland-libs-client wayland-libs-cursor wayland-libs-egl xlibs
+d9265c42520f28e33e4f1920e325112cd50e507df9ee9d6e652e7af37c125261 main/x86_64/gstreamer-1.26.9-r0.apk 1 glib libintl musl
+02510b467ccdba83df38937455d4f683d9799a087af2dcce4c8f59b9705ed80f main/x86_64/gtk+3.0-3.24.51-r0.apk 1 bash cairo cairo-gobject gdk-pixbuf glib gobject-introspection gtk-update-icon-cache harfbuzz libatk-1.0 libatk-bridge-2.0 libintl libxi libxkbcommon mesa musl pango shared-mime-info wayland-libs-client wayland-libs-cursor wayland-libs-egl xlibs
+c4ba8f623dc294c4e8b0269c61f253bc5080ce3abe423be747441aeceef5602c main/x86_64/gtk-update-icon-cache-3.24.51-r0.apk 1 bash gdk-pixbuf glib hicolor-icon-theme libintl musl
+c31ca13abd50a3e60d6b95fa6c4861ddd1e7bfab2600631dfd24eb30edc41740 community/x86_64/gtk4.0-4.20.3-r0.apk 1 cairo cairo-gobject gdk-pixbuf glib graphene gst-plugins-bad gst-plugins-base gstreamer gtk-update-icon-cache harfbuzz harfbuzz-subset iso-codes libintl libjpeg-turbo librsvg libxi libxkbcommon mesa musl pango shared-mime-info tiff tzdata wayland-libs-client wayland-libs-egl xlibs
+beda9702052cad454a872065f9140cb9f6ee118135459e1f5f31d7b757fae68e community/x86_64/gtkmm4-4.20.0-r0.apk 1 cairo-gobject cairomm gdk-pixbuf glib glibmm graphene gtk4.0 libgcc libsigc++3 libstdc++ musl pangomm
+41cf5b63874df71de5434e11844ba59b9c2145c86d16788669f2c4d4822f2986 main/x86_64/harfbuzz-12.2.0-r0.apk 1 glib graphite2 musl xlibs
+31d312e92bb33a5ae875dc1935558efc6d83c53ed0507089f02ee625d2cb93db main/x86_64/harfbuzz-subset-12.2.0-r0.apk 1 harfbuzz musl
+2417335fe9d3ae7b6dcb5cd54877b86a1f894e6f74719168cade2e23cb0d1835 main/x86_64/hdparm-9.65-r2.apk 1 musl
+66019259f0999bbf58d72287b971213bda5d92a7ecdfe6403fad7ecfb2fb1be3 main/x86_64/hicolor-icon-theme-0.18-r0.apk 1 pkgconf
+351df39563963a1a3d04ecb43606059fa0b0d5d4b2d5736b3113fb6b11fc4117 main/x86_64/hwdata-usb-0.401-r0.apk 1
+82d55e064ca2ff15e6ef6c3b7009eb2e869469f56f36c0d84411b265825a3251 main/x86_64/icu-data-en-76.1-r1.apk 1 bash
+c6b53c168bb1af380fcbc305ff9e25c30e3cab756165fd7b8f77d4dac132aa4d main/x86_64/icu-libs-76.1-r1.apk 1 icu-data-en libgcc libstdc++ musl
+92519b83798f9884b11c57ccb394e5a760f5313b26cc6a20b4021f5f9c81aa74 community/x86_64/imath-3.1.12-r0.apk 1 libstdc++ musl
+118c2ab166bfe7ccdf01308a85ae959b27bcc165bb9bd7f86bd162428a0acb6a main/x86_64/isl25-0.25-r2.apk 1 gmp musl
+b6e4a73df32307c9796e3d8234af40859daa80b0e6cad7e1b543d637f772a95d main/x86_64/iso-codes-4.19.0-r0.apk 1
+5bd01bb92c6fac7835c221f09fe25e6b073625379447e284d1d9266fb82592d0 main/x86_64/jack-1.9.22-r4.apk 1 alsa-lib dbus-libs libgcc libsamplerate libstdc++ musl opus
+6dc100ea8b420ed1adabe13553325620afd9fbcae9b62de5b63c9bae0b7c2e91 main/x86_64/jansson-2.14.1-r0.apk 1 musl
+04ba1f63157c44f2896b0b8d192c2228e5423f2515cbfacc79ce2b6517360a39 main/x86_64/jemalloc-5.3.0-r6.apk 1 libgcc libstdc++ musl
+b82b644f1a77d9d2699a8e17eccf779184e8db9075dd09f59a060731306c9a81 main/x86_64/json-c-0.18-r1.apk 1 musl
+bd96b83efed4affdf016288d3c7ec23e568239bd951cd8c00e58d3945066256e community/x86_64/json-glib-1.10.8-r0.apk 1 glib musl
+98f8ea3082b81088b784cd3b143fc9509b9280a7bdae39b8333c77443873ec88 main/x86_64/keyutils-libs-1.6.3-r4.apk 1 musl
+bd6fe65b55d2b6139b378e9120930672b3686e808a59f61e0db539ac0258be26 main/x86_64/krb5-conf-1.0-r2.apk 1
+094a628d0b12a9770aad1aca555e9f50da479995fbf07fdccd9978e90ad65ea3 main/x86_64/krb5-libs-1.22.5-r0.apk 1 keyutils-libs krb5-conf libcom_err libcrypto3 libssl3 libverto musl
+ce8d4d094bff06047b026df6d9774f14a6e53b40720f22e134b877d526dcb679 main/x86_64/lame-libs-3.100-r5.apk 1 musl
+30e81bbfe580677d9d8f56301dab0dcc64da5d91b71031d340fb72092f77699c main/x86_64/lcms2-2.19-r0.apk 1 musl
+b1cc3f149a19e69aab72e865923c6554cd37250316d1026eb263649efcddd469 community/x86_64/libSvtAv1Enc-3.1.2-r0.apk 1 musl
+532733686a9fc9d750b3590941c6688d714d2c9aa936d287eff7a3c1f66660e6 main/x86_64/libarchive-3.8.11-r0.apk 1 acl-libs libbz2 libcrypto3 lz4-libs musl xlibs xz-libs zstd-libs
+ac484ea874599801972979a5ed693d4b3883001a90365e586db863304f66a473 community/x86_64/libass-0.17.4-r0.apk 1 harfbuzz libunibreak musl xlibs
+3eb011283c2254bad4dea00eae80a22d5eb90b6f655513a9c66f918c438895b3 main/x86_64/libassuan-3.0.2-r0.apk 1 libgpg-error musl
+d03323a57ba9e69b7ff2382b5943c0f18101d64a8bd78edbf13576e4ee3ffd3a community/x86_64/libasyncns-0.8-r4.apk 1 musl
+94967f2d6e1e273c1e87e73b8c3af8c40b9b9cc416e5fa397fd8ccd648eceab8 main/x86_64/libatk-1.0-2.58.3-r0.apk 1 glib libintl musl
+7bebe326c45f9f0f9488e4f1633dbf9dd9f4632c434fa23b41830c484d87b43a main/x86_64/libatk-bridge-2.0-2.58.3-r0.apk 1 at-spi2-core-libs dbus-libs glib libatk-1.0 musl
+81fe3f7d9935ba883bc84f4622b2738a4e9a646d0ae7c1f944fd4b799bc768f2 main/x86_64/libatomic-15.2.0-r2.apk 1 musl
+e8c829016f4b82f34500b05023060d5f1eb8f06e5affadb0a4427cc26dbb58df main/x86_64/libblkid-2.41.6-r1.apk 1 libeconf musl
+05951f9f48b6e7b58044edf330be3be4374af225adaf88a69a7447475258b4e3 community/x86_64/libbluray-1.4.0-r0.apk 1 libudfread musl
+1252092dea853063252bbdaf9fa604819055b004ba3114b88b842fbfe44659e9 main/x86_64/libbsd-0.12.2-r0.apk 1 musl xorg
+9995840a76ac97ec006259391b7a81b73b73c5cf2f462bf12bb2250afbf665b9 main/x86_64/libbz2-1.0.8-r6.apk 1 musl
+bf14fcd62b3ccce28142bb2ec54baf82115894531b96165bf0d04303105c0ec2 community/x86_64/libcaca-0.99_beta20-r4.apk 1 libncursesw libstdc++ musl xlibs
+e2ec7c22300ccc1ce07c9ef811151ba59678554abec5847325b835aff5291c57 community/x86_64/libcamera-0.6.0-r0.apk 1 gnutls libcamera-ipa libgcc libstdc++ libunwind musl xorg yaml
+ac6a9c2a1e552af9925c0cf4ff966fe612498a7cc2404ec19faa54b0fb890a91 community/x86_64/libcamera-ipa-0.6.0-r0.apk 1 libcamera libgcc libstdc++ musl
+179e90f9641484c36e9efcfa92bd9eed8d38f44036216cf7716f86ffffd109ec community/x86_64/libcanberra-0.30-r11.apk 1 libltdl libvorbis musl sound-theme-freedesktop xorg
+d81631e1a710f3851246516e37aeeaa875b3c921a130c1210e3643a7e24e3b2d main/x86_64/libcap2-2.78-r0.apk 1 musl
+ed80c7b4a8fb883430f85cb3f16942e47228a216c0f96d05f10e5907ffbc2549 community/x86_64/libcdio-2.2.0-r0.apk 1 musl
+069db6a5f263c03fa0ec5d5e64ac1528499aff2be74158fe3328e5f872b1d7f3 community/x86_64/libcdio-paranoia-10.2.2.0.2-r3.apk 1 libcdio musl
+74f16d0f39b2568062ea46d0d05dbac696d8d50c007f320448d4d6e9831cb316 main/x86_64/libcom_err-1.47.3-r0.apk 1 musl
+e36330f81a5177dcb9d77d14ea8a19563269a45d5bf7e8f8b6f4d54d4a51f86f main/x86_64/libcrypto3-3.5.10-r0.apk 1 musl
+d35e08ce3bafbcaf1a68512ac31483bd93e795ad5e8d8bfd76ada3106d81b569 main/x86_64/libcurl-8.23.0-r0.apk 1 brotli-libs c-ares ca-certificates-bundle libcrypto3 libidn2 libpsl libssl3 musl nghttp2-libs xlibs zstd-libs
+b4cb4564cc13b2cf68a35d6f4bfe66848a675446438de6975d75354ca383f3aa main/x86_64/libdav1d-1.5.2-r0.apk 1 musl
+ae7eacb0c496bbb9c047346423491aa25e0d404640c18c32da1f46abae3505a6 community/x86_64/libdc1394-2.2.7-r0.apk 1 libraw1394 libusb musl
+965f518024255124b2357147a9ca0f57ef90a35d9731eb11679fccd5f09031a4 main/x86_64/libde265-1.0.16-r0.apk 1 libgcc libstdc++ musl
+9fd803c7760f553a346922361f6ee0bd0efac9d3dd80e7e13ff5426a40c50658 community/x86_64/libdeflate-1.25-r0.apk 1 musl
+a8796066ec54f870927657948264b318b27cdbd0451469a7d9d46c73254d06df main/x86_64/libdisplay-info-0.3.0-r0.apk 1 musl
+1224a99bd69823a71f785dd77e82dcd04a6a007bc43388b6b690c1d04b7600d8 community/x86_64/libdovi-3.3.2-r0.apk 1 libgcc musl
+6a6e413632b3751b76658eba677b48259bbbbe350eeb47800a7614f5dc0dab2f community/x86_64/libdvdcss-1.4.3-r0.apk 1 musl
+dbda9364cb5ea748e91ec3d6ae73494e1630bd0ccefa544976c8e03eb20e3124 community/x86_64/libdvdnav-6.1.1-r1.apk 1 libdvdread musl
+6178ba4d5ed384d4b0b99922b28e7670b9d1c1194f1d6ecb5cfffa3bcf54efca community/x86_64/libdvdread-6.1.3-r2.apk 1 libdvdcss musl
+9a6c216b9c2bf4077bfc1ffe6986e3e69df301594b23764ed55f8003b89d2784 main/x86_64/libeconf-0.8.3-r0.apk 1 musl
+0d813eff150b79e9751de002ada4cc1e233bac32165b309b267b40c0d0321b78 community/x86_64/libexif-0.6.26-r0.apk 1 musl
+c988223d8d3c998f9e2e802f589dc4ee88f1f3288c4681780bfd4ae9175fe1c1 main/x86_64/libffi-3.8.3-r0.apk 1 musl
+352a9d4ee46becf7bdd382a49fdb75f415f62340e458771f0201fec0f7ff6e53 main/x86_64/libflac-1.4.3-r2.apk 1 libogg musl
+96626f50b71f9ad827804800f31430b213bd8d6efebcbfcaaef313b79b83940f community/x86_64/libfreeaptx-0.2.2-r0.apk 1 musl
+e0cc1eb7cf7ed21e42509381a65a7a554b5618786b462d1eecd8cefc84dfc289 community/x86_64/libfyaml-0.9-r0.apk 1 musl
+4279d14cbf43311312d3a7d43619f4c15ede2e46d5608ba421ed157ded57c700 main/x86_64/libgcc-15.2.0-r2.apk 1 musl
+2fefae36bdc39a3c03c9a2fc137933785d9b24eb714aa58507acc6f0fa7856d5 main/x86_64/libgcrypt-1.11.2-r0.apk 1 libgpg-error musl
+f8a8e6f10b53f5abf6c6f439cb444b537587419149cd2ae99bbe88e77d69844a community/x86_64/libgnome-desktop-3-44.5-r0.apk 1 bubblewrap cairo gdk-pixbuf glib gtk+3.0 libintl libseccomp libxkbcommon musl xorg
+7eda0581da0d10365e9ebd62f9b4e3a973cd2b791d6a174d2f7a1150c2753d64 main/x86_64/libgomp-15.2.0-r2.apk 1 musl
+3495a2bb074eced300fd722945009504aacc8167c3064685d4643c0ce817cee0 main/x86_64/libgpg-error-1.55-r0.apk 1 musl
+d729455174fac560d3d92debe7e9f92ee8ca5d0be903f7a2c6c9885b03e78c3e community/x86_64/libgphoto2-2.5.33-r0.apk 1 bash libexif libjpeg-turbo libltdl libusb musl
+8b2f8f90bb8bcfa535746fd93046723685e3411a0b48b0f3d93e9e5a862e765a community/x86_64/libgudev-238-r1.apk 1 glib musl xorg
+0dffa69b43908dd0cea3c89c8ff4036d34fd47c03d0eb0139f2122144fb5b574 community/x86_64/libhwy-1.3.0-r0.apk 1 libgcc libstdc++ musl
+526275e11e449b99e5264e0ba32625fa12a78c426de61378f8b5cc0af5fc7014 main/x86_64/libidn2-2.3.8-r0.apk 1 libunistring musl
+03ca057fee8d344f55ff739b9f12beef8986f84a6dae36c08d7789c4f3a3b3e2 main/x86_64/libintl-0.24.1-r1.apk 1 musl
+7cd59be23cfb2400fd4d666cb4d3f70e3f7845caee3200565a403f9375ba6e88 main/x86_64/libjpeg-turbo-3.1.2-r0.apk 1 musl
+69c7637a43c42a720c6fc98a5051e21ba6348da154ad5fb30f196c0e85a6a908 community/x86_64/libjxl-0.11.2-r0.apk 1 brotli-libs lcms2 libhwy libstdc++ musl
+d2b77c37df4fee19df47ccf3c5e76d59c81607e1ebb65ffa2344feddae6f74e5 main/x86_64/libksba-1.6.7-r0.apk 1 libgpg-error musl
+868f582de83777dde4245d076655e72aeaebb21e63f1fed17574ba8f349675e1 community/x86_64/libldac-2.0.2.3-r1.apk 1 musl
+fbada5b9a78fc54b7b82c353cdbf897d67e45eb706239517616d75120663075d main/x86_64/libldap-2.6.13-r0.apk 1 libcrypto3 libsasl libssl3 musl
+703ee75c99f6848a04883692186e90334c16d56bf764157da0a969cd399d639a main/x86_64/libltdl-2.5.4-r2.apk 1 musl
+1254216bc47074090710b97293171c9f81c2a657663543fa8d23a82285d95c3e community/x86_64/libluv-1.51.0.1-r0.apk 1 libuv musl
+48474dde0d30a3c2e6de3f1e17b4b2eeb3f165f4655c2a4db394cdc500e90d44 main/x86_64/libmnl-1.0.5-r2.apk 1 musl
+be735c8ce62ef103c3f85b8e530363a5d7e73c3fa73f69968ac0a9748899a626 community/x86_64/libmodplug-0.8.9.0-r3.apk 1 libstdc++ musl
+0f498b874fd1ce3a0a54c39829a4f33081358a7e6fed4c3710ebbcc4da0a5d62 main/x86_64/libmount-2.41.6-r1.apk 1 libblkid musl
+233f20a6d64d87afbc4b03ad3e7508f5d56af747508c395ba7a6c5f1033b15f0 main/x86_64/libncursesw-6.5_p20251123-r0.apk 1 musl
+42ae75adfaa6eb770375af159a06aad9e3ff656c48429eab360cda9988027f78 main/x86_64/libnftnl-1.3.0-r0.apk 1 libmnl musl
+ee17dabf5141acd5b88d698a4773f4885a9a699030e9cc0e8df631b5a4412119 community/x86_64/libnice-0.1.22-r0.apk 1 glib gnutls musl
+f915a64015ad9df10214761f957886acbc7f3c2aabdad49a40880b69eea77c99 main/x86_64/libnl3-3.11.0-r0.apk 1 musl
+e0d196fa09a289e2bd9b31a44bb40028d9217f3bff23dbfd04c5bfee188f1f9e main/x86_64/libogg-1.3.6-r0.apk 1 musl
+56fb23c5e419c92d57bdc1eb4b6fc9486f1bc94b2f1d1af83afa635159017930 community/x86_64/libopenmpt-0.8.6-r0.apk 1 libgcc libstdc++ libvorbis mpg123-libs musl xlibs
+43b7346857c51ef2426fc4953177d4fa0ef4703d412215744fcd4bc96e6facfd main/x86_64/libpanelw-6.5_p20251123-r0.apk 1 libncursesw musl
+1d17fa66cb4e34c0f55ac97d1c42a793f931f79dd5a2f57187ef59caa14d5fb1 main/x86_64/libpcap-1.10.7-r0.apk 1 musl
+b1048a2f8d727e6f56726469c3109bd3fbdeb44ecd1ab2cba57b3f06580132d8 community/x86_64/libplacebo-7.351.0-r0.apk 1 glslang-libs lcms2 libdovi libgcc libstdc++ mesa musl shaderc
+86ada309d460ea8768b340cbf83c7234a1564f8fea9c370fb19f028a2a165891 main/x86_64/libpsl-0.21.5-r3.apk 1 libidn2 libunistring musl
+bdcfc48227c7c733f1bbc2a16127ff830dc048b3f0d22f02ecb89d1bdceed6ad community/x86_64/libpulse-17.0-r5.apk 1 dbus-libs libasyncns libintl libltdl libsndfile musl orc soxr speexdsp tdb-libs xlibs
+66f805b60785f8058e3ec9e876cdb7ed980098afb3269ce84cd0ebb58db1bcfc community/x86_64/libpulse-mainloop-glib-17.0-r5.apk 1 glib libpulse musl
+a1b64ac4a0689cd6389ac0072297efdf961634795913b939d916706a8c30a8dd community/x86_64/libraw1394-2.1.2-r5.apk 1 musl
+4efdf95a121b18ceb4ece118bff643c4fa3d8d93d03e438c86cb357d44845d7c community/x86_64/librist-0.2.10-r1.apk 1 cjson mbedtls musl
+2bcc4d2d3e7f964cde0c560cb7982173e5d8093a3d1d589c492cc31559154d1d community/x86_64/librsvg-2.61.2-r0.apk 1 bash cairo gdk-pixbuf glib libdav1d libgcc libxml2 musl pango
+2dd9a9a6de55770584204341dcec993c672a7f2f74e4e581f77a5dc668b01f2a main/x86_64/librtmp-2.4_git20190330-r5.apk 1 gmp gnutls musl nettle xlibs
+a8f3105f3fefa0371c71e01e4f06daea030af92ef4b429de8cdc1e875f2ba8ba main/x86_64/libsamplerate-0.2.2-r3.apk 1 musl
+5e24e660e819b49cffd176980da76410bf8f94349b9e942e482dd2b7b9c9312f main/x86_64/libsasl-2.1.28-r9.apk 1 gdbm musl
+9bc39b2fb02edb40e39c6663270dd26eb787bbcaa1ebd9da0e840d01073e8f0a main/x86_64/libseccomp-2.6.2-r0.apk 1 musl
+68b1787f41c36e7b6d9def855c5663f2f1ab62fbcc599d38ce3487e75fc883ec main/x86_64/libsharpyuv-1.6.0-r0.apk 1 musl
+3779d47c54eaad05fee909e59ee426c5c870bad4615ab0ef22780b3e4d17bf1e community/x86_64/libsigc++3-3.6.0-r0.apk 1 libgcc libstdc++ musl
+ba962be757d7dab4b97209d034d1394aac94a8c1d419fb3b79bbfc6309dcb1d5 community/x86_64/libsixel-1.10.5-r0.apk 1 libjpeg-turbo musl xlibs
+0d6d5bb88c6c0900ccbb2cbd346119bcae1586321bf69a500b30f93a7676cd70 main/x86_64/libsndfile-1.2.2-r2.apk 1 alsa-lib lame-libs libflac libogg libvorbis mpg123-libs musl opus
+3f8a2ce46418f0d498b3beffce8be6b5626fc80fb16317de0cfcedbe4db165d6 main/x86_64/libsodium-1.0.20-r1.apk 1 musl
+b9bcf0b27116778bc3453c3e9b6175170882cf014a8e683ef1203415f84fcb95 community/x86_64/libsrt-1.5.3-r1.apk 1 libcrypto3 libgcc libstdc++ musl
+a89b71eeb16fd380e7aef10944115e85ead4a33f6b05786cfbfa2fd2a9d84200 main/x86_64/libsrtp-2.7.0-r0.apk 1 libcrypto3 musl
+0a3be8612d0e08324c39b80da7a96bd6fc2e9361f90054a0effc75c2e3a7bc1e community/x86_64/libssh-0.11.4-r0.apk 1 libcrypto3 musl xlibs
+789b9a61675f4c0318818a892b3d5764837d3e9d72683cd86b92d392385c4fa3 main/x86_64/libssl3-3.5.10-r0.apk 1 libcrypto3 musl
+d4be2967a06d78b499f5e136323f4ebe51ad367b381933b3369539499c4f5752 main/x86_64/libstdc++-15.2.0-r2.apk 1 libgcc musl
+dee79044d2efdc6229896971fc86fd481c554eb0c3cd3ad337bf3d6356c08b49 main/x86_64/libstdc++-dev-15.2.0-r2.apk 1 libstdc++
+701cfbeed52e513c22bb4533273b5d736410b945a3f7f1b2afc41b30162205cf main/x86_64/libtasn1-4.21.0-r0.apk 1 musl
+9fb060fa99080720f5996ff9af2a184fd6de2a2fc2fca6416207c6270fc7725b main/x86_64/libtheora-1.2.0-r0.apk 1 libogg musl
+46c459a2aec27c932db0c84a0890f39ed664b9dab3fe2e09f5203155ab8a0e41 main/x86_64/libtool-2.5.4-r2.apk 1 libltdl
+244ec3c8129a2a8ad9ad7fa086797db55ba6e59bc948e499761648a28a7e7b07 community/x86_64/libudfread-1.2.0-r0.apk 1 musl
+9ba4de1c5eff20e38e4008e3bb7f645fe8a53479385293bdfc7376997589f49e community/x86_64/libunibreak-6.1-r0.apk 1 musl
+eca5eb66c8ac64cca7160fb766b15e885f75d18c15d0919d0adee987a53b9473 main/x86_64/libunistring-1.4.1-r0.apk 1 musl
+67df91530d3949f0d776202f4e7d5f402f25b974561fef727dc9b923c8f85ca6 main/x86_64/libunwind-1.8.1-r0.apk 1 musl xz-libs
+ebf8454ce461042c72a207f3fe9f2c4297b5100e65557e811c5d02ecaf4027a3 main/x86_64/libusb-1.0.29-r0.apk 1 musl
+7b6e033cb708c9323135ac444bb66ea6ff3fa0bd90fe4dc8d47b6d971d0ff1d2 main/x86_64/libuv-1.52.1-r0.apk 1 musl
+4d5200777f65d547b4114d0f6ad8b76db6a027aa00e03e7b0e2d55f914acabfe main/x86_64/libva-2.22.0-r1.apk 1 mesa musl wayland-libs-client xlibs
+852ffc4e208b12cc54765b6ee4de0ecd3421de05a2839beb98cb532a65f6a06c main/x86_64/libvdpau-1.5-r4.apk 1 musl xlibs
+b577b4ed32d7f8cfd1d218c655e71253e07e51f0a1e24afaf7907e4bbab1cd7c main/x86_64/libverto-0.3.2-r2.apk 1 musl
+e5b4dfb974396d10b82e97dcfb941827fbe8752075d12350b9aea658ea48a46a main/x86_64/libvorbis-1.3.7-r2.apk 1 libogg musl
+c0bde5d3dc2a44bf33fa6ccfacb766956ce32f681a8e7c755ba6f846accfd893 community/x86_64/libvpl-2.15.0-r1.apk 1 libgcc libstdc++ musl
+2a3110cd646e9b3f236dcf857a5e648ebaf344e1e1ab744a341f5438df0d184e community/x86_64/libvpx-1.15.2-r1.apk 1 musl
+4d5303958ee38a978501c330c23b62ef98993ae3c30afcd62444723f33da2477 main/x86_64/libwebp-1.6.0-r0.apk 1 libsharpyuv musl
+ac19a7d33d4e7d4e14a6d6ca9481d3291eb7ef37759d9dc9226ccb47d3c752eb main/x86_64/libwebpmux-1.6.0-r0.apk 1 libwebp musl
+9e9f1c6418837ba6aa137c3374a8d64eb9c2654cf6f6cf415afdd629cf3f78bb main/x86_64/libxi-1.8.2-r0.apk 1 musl xlibs
+787a1f64c5c1337f3ec6320ef322f550c12566bf0c1ed8055c7acdcfba4a8eb2 main/x86_64/libxkbcommon-1.12.2-r0.apk 1 libxml2 musl xorg
+6ecfb671534ab6db92c7fe7ae35b77ecdb0ffc6678ff9ac14a9834b51691bd7c main/x86_64/libxkbcommon-x11-1.12.2-r0.apk 1 libxkbcommon musl xlibs xorg
+53cd72242e178e4887431abaf6c04f21307f406d578781f290f691569e8c7f0a main/x86_64/libxml2-2.13.9-r2.apk 1 musl xlibs xz-libs
+da174ebcf03bfc039e1bdab30df634125e8030bd9659023ed9e5c321809ff7d3 community/x86_64/libxmlb-0.3.24-r0.apk 1 glib musl xz-libs zstd-libs
+0911c67a2ffd61331b2984f1e3f5f17cef4be36e735d73fc0e7cdf4f3183cb45 community/x86_64/libxpresent-1.0.2-r0.apk 1 musl xlibs
+84fd69ec3517d0240eb2c715410eb594a3843d796e6e5d9433c4799f5907f288 community/x86_64/libxscrnsaver-1.2.5-r0.apk 1 musl xlibs
+fa4a128a5dacd4e9df56b5a74bcedf3a458a058e300cd3ba5748057f61146bbb main/x86_64/libxv-1.0.13-r0.apk 1 musl xlibs
+2ae9dcefe5bf7f5a5ddb2b3fbf31fbed1985104b3a9b6d6d978aea86f2a9a2e5 community/x86_64/libzbar-0.23.93-r1.apk 1 dbus-libs libjpeg-turbo libxv musl xlibs
+4331b37df35395e1ee2f759e6f56f7e91f554833f0ca888051a8fc90c2d5bc13 main/x86_64/libzmq-4.3.5-r2.apk 1 libgcc libsodium libstdc++ musl
+388204ab6cfd16d7052114b911dbb78c54cc970304112007b2e13cb4360f20d8 community/x86_64/lilv-libs-0.24.26-r0.apk 1 musl serd-libs sord-libs sratom zix-libs
+fc83eea0ee6c438b6ca5fd5ee67a64728a6f23580584b19c522fcbff550af80b main/x86_64/linux-headers-6.16.12-r0.apk 1
+71b7526ccc7f3c1c128414b36a29cf5212a41c7f71c0b0b8c5977a5f99f4de41 main/x86_64/linux-pam-1.7.1-r2.apk 1 musl utmps-libs
+a77fe85f4deb73621739a04918badeeee85b1b6e4963186a9bdacde4a46e7db8 main/x86_64/llvm21-libs-21.1.2-r1.apk 1 libffi libgcc libstdc++ libxml2 musl xlibs zstd-libs
+3de17ea63c1014fa6329d89363e54a54624d40f9fa49d0cc32902276cb19c892 main/x86_64/llvm21-linker-tools-21.1.2-r1.apk 1 libgcc libstdc++ llvm21-libs musl
+b9fb58a91dbb6cd56e6d1bf2abc22c83c6b52cdf72d7a263eff120bf403e2488 main/x86_64/lsof-4.99.5-r0.apk 1 musl
+113d0121172eab86bcc2de5e7510886915ba3b9513e99c7777dcc2d4b2dd63b6 main/x86_64/lua5.1-5.1.5-r13.apk 1 lua5.1-libs musl
+dfb2eecbc51ec87a637525c4bdb841613bf391335ebf33b07b6c4c07296c1f3f main/x86_64/lua5.1-libs-5.1.5-r13.apk 1 musl
+8fb0af060e53f12b5d0c7800c8dd5d081661cfe451f7569cce8818f3a2954472 community/x86_64/lua5.1-lpeg-1.1.0-r0.apk 1 lua5.1 musl
+9db3caaf1aea3b1082d5ebf85a32e02713716df31a14c39cfd6a682a26879f45 main/x86_64/lua5.4-libs-5.4.8-r0.apk 1 musl
+950119376d6d5c696c74fda00dc5d15b2fef2432a47fe0b3a6a6aae47d4a41ef main/x86_64/luajit-2.1_p20240815-r1.apk 1 libgcc musl
+85766b2ab3e9fdb975e437368af06b22278fbcb1ce935f07cca07fd6611f4c62 main/x86_64/lz4-libs-1.10.0-r0.apk 1 musl
+751da2a41f3125888e19a506dae3c3334f7477d3f461b6acabfce68fe412ca5b main/x86_64/m4-1.4.20-r0.apk 1 musl
+60d4f1b9ef8e9833415f4c3c69ccf67647529c485b962dc828f485b0a38b4a56 main/x86_64/mandoc-1.14.6-r14.apk 1 musl xlibs
+9dad88824bbd5047335684bd7e674dc5382f0e4d3d7c7a6881c3cb739a09c3b4 main/x86_64/mbedtls-3.6.8-r0.apk 1 musl
+887f537515fc0bdacba155bd2b95fc1c488640a990d1cefe521be2d457a1c597 main/x86_64/meson-1.9.1-r0.apk 1 python3 samurai
+114dcb18a4e5c7739fdab19414e156295c2783d56cdd226bcee4b5afc6a88c76 main/x86_64/mpc1-1.3.1-r1.apk 1 gmp mpfr4 musl
+51554fc6064cc7e595c9f331e6ea4ca87b62aad0d08b9bb9b441655a994a92e1 main/x86_64/mpdecimal-4.0.1-r0.apk 1 libgcc libstdc++ musl
+4361c9084ae95e3987cee87fed35bbaca10c75907eb1900365707196d250bdc8 main/x86_64/mpfr4-4.2.2-r0.apk 1 gmp musl
+44115023fb233551b0e098e707142bf7cfe14ffd7110872e3d8111557e2c38fb main/x86_64/mpg123-libs-1.33.3-r0.apk 1 musl
+fabfdec2bc79f0dc3a4fd6e5dc9f892513692932f5845c2b8d177c46d6db5c8b community/x86_64/mpv-0.40.0-r8.apk 1 alsa-lib ffmpeg-libavcodec ffmpeg-libavdevice ffmpeg-libavfilter ffmpeg-libavformat ffmpeg-libavutil ffmpeg-libswresample ffmpeg-libswscale jack lcms2 libarchive libass libbluray libcaca libcdio libcdio-paranoia libdisplay-info libdvdnav libjpeg-turbo libplacebo libpulse libsixel libva libxkbcommon libxpresent libxscrnsaver libxv luajit mesa musl pipewire-libs rubberband-libs sndio-libs uchardet-libs wayland-libs-client wayland-libs-cursor wayland-libs-egl xlibs zimg
+e2dd8058f77bd625eed81fc36c071b0c9fc01d5d0be7711f1f742cbbd35a6089 main/x86_64/musl-dbg-1.2.5-r25.apk 1
+28dc2a93e0238daa5b2232601aa58d889ab9e8fa443c63c6e136f2e5db9bb7c0 main/x86_64/musl-obstack-1.2.3-r2.apk 1 musl
+7bb63e8a4c9305f19dd1ad0434700c67ae71c3efb9d28583d06e5fdfcd2bcc83 main/x86_64/neon-0.35.0-r0.apk 1 ca-certificates libcrypto3 libssl3 musl xlibs
+c8bc74928cdeca761956b76107572e590ad7ff8e4b427c5f3bc041d7a048d65c community/x86_64/neovim-0.11.7-r0.apk 1 libintl libluv libuv lua5.1-lpeg luajit musl tree-sitter tree-sitter-vimdoc unibilium utf8proc
+10d4878f00160984c805d41364045dfc0ea7fc6cda4b1e8e74c4368cd08b9dbc main/x86_64/netcat-openbsd-1.234.1-r0.apk 1 libbsd musl
+3fb159ab1ad9688f76519b913e93de8c73a00784a9a21d7c75e633c6854f67bd main/x86_64/nettle-3.10.2-r0.apk 1 gmp musl
+cacfd72780ff6d25ffee86e7339131510df808c7e3d86ebc38714dbd53c83120 main/x86_64/nftables-1.1.5-r2.apk 1 bash gmp jansson libmnl libnftnl musl readline
+e52a5325b8720449ed4f123a33202794361b6b164c127abdb4b3c057467e7a41 main/x86_64/nghttp2-libs-1.69.0-r0.apk 1 musl
+5c7746b02974ff91309ca112a5cb46921900440d90967b6d8dc88da98524cf60 main/x86_64/nodejs-24.24.0-r0.apk 1 ada-libs bash brotli-libs c-ares ca-certificates icu-libs libcrypto3 libgcc libssl3 libstdc++ musl nghttp2-libs simdjson simdutf sqlite-libs xlibs zstd-libs
+9ceb98c5ee7b2a5f63b4d7b9a95f48682d5f169031bfe7dd60b68c922cea46e4 community/x86_64/npm-11.11.0-r0.apk 1 nodejs
+fc6670339a985b1e60eb5919457fefa4b1da1838a7a3ca6ff18950e57de0dd02 main/x86_64/npth-1.8-r0.apk 1 musl
+097079d7f1ff861c54ed230069e3f6537b09943fdfdaeabdf18014092e1e2eca main/x86_64/numactl-2.0.18-r0.apk 1 musl
+384047a43812b6a7109ed6b38488c19eed04d4fa82633bf60a2dfbff6841cd50 community/x86_64/openal-soft-libs-1.24.3-r0.apk 1 libgcc libstdc++ musl
+c6628c887fdd336d4e0c67726d3a38f5f9612ad8ca475e64908a2d1ab3ef3060 community/x86_64/opencl-2025.07.23-r0.apk 1 musl
+c2ef3835d6621bdd5acc2c1ab74a9d3bf4e45943af2e376d56f202be61766d8d community/x86_64/openexr-libiex-3.4.13-r0.apk 1 libgcc libstdc++ musl
+509aab1687517c6a8d66d6338fde61aa9a8a748f1b07ee2fd23a7d461658adb1 community/x86_64/openexr-libilmthread-3.4.13-r0.apk 1 libgcc libstdc++ musl openexr-libiex
+d1bc65cd2f9485003ef098227623c53f5cf5b5285e24e5ba5b62f6d7b9cb35ce community/x86_64/openexr-libopenexr-3.4.13-r0.apk 1 imath libgcc libstdc++ musl openexr-libiex openexr-libilmthread openexr-libopenexrcore
+fc20510b56e6b5bb2f269d543d80fbb161b66fdb02ec3b5436cbe56a36a20edf community/x86_64/openexr-libopenexrcore-3.4.13-r0.apk 1 libdeflate libgcc libstdc++ musl
+9f14d8ce9fc1d6c6af3bfdf4fa89f60339a35ca242bdb3b5e492bcb532b82f7c community/x86_64/openh264-2.6.0-r0.apk 1 libgcc libstdc++ musl
+19dfdffce11b5d0f4e849cb019187c2adb7fef63494eacb409ed66838781c85b main/x86_64/openjpeg-2.5.4-r2.apk 1 musl
+ff98e0f815f0f671a620c5601390516173af3c6b56ee11a0e800b3dfed139825 main/x86_64/opus-1.5.2-r1.apk 1 musl
+971a9e9e31397a63c07686749d0d8f2fa17732299645e31f44a4bdbb35790155 main/x86_64/orc-0.4.41-r0.apk 1 musl
+4a857c642ef119bd1967a06f3ce0836132635bea4aaea984c3ce3dd472ce6f21 community/x86_64/ostree-2025.7-r0.apk 1 fuse3-libs glib gpgme libarchive libcrypto3 libcurl libgpg-error musl xlibs xz-libs
+d757635fc2aab4a29abf16e770f1165b70abf65cca9a1175f67957917100712b main/x86_64/p11-kit-0.26.2-r0.apk 1 libffi libtasn1 musl
+9f68b81651661a921c6005ccd0babd85336aacc08f255bd0fed783edba0d3eb0 main/x86_64/pango-1.56.4-r0.apk 1 cairo glib harfbuzz musl xlibs
+ec5b0148384aa8a6698bf4447e93710c639a48725889d20fc59028946f1679c1 community/x86_64/pangomm-2.56.1-r0.apk 1 cairomm glib glibmm libgcc libsigc++3 libstdc++ musl pango
+0ea6b6300a7a95f41ecc8e89409e87859baf7ab3f5b916d1f170eed9310beb78 community/x86_64/pavucontrol-6.2-r0.apk 1 glib glibmm gtk4.0 gtkmm4 json-glib libcanberra libgcc libintl libpulse libpulse-mainloop-glib libsigc++3 libstdc++ musl
+d8057917531ed5eead1d4ccc8dd3ef630e4d90c0587e9b9feafe56c4f954265f main/x86_64/pcre2-10.49-r0.apk 1 musl
+d947db8482237c54c32a5fa087e72f9538d673f2ab2ca753b8436edd8760b4ae main/x86_64/pcsc-lite-libs-2.4.0-r1.apk 1 musl
+aed631849b8ccf66751452977ab7c64e1088143961a6bccc8cff3f37da5084fc main/x86_64/perl-5.42.2-r0.apk 1 libbz2 musl xlibs
+4306613e9a2f1636c3ffd51caa027e0bebf71224043a26335a27dd364217b7ae main/x86_64/pinentry-1.3.2-r0.apk 1 bash libassuan libgpg-error libncursesw musl
+5ea55a4660c89494cd187908d605d1b57d5c62c1cd2896970e6c708dc433f809 community/x86_64/pipewire-1.4.9-r5.apk 1 bash musl pipewire-libs
+19e818e0de2af0a882ba5b556408eefd757e5a5f5cde639ec001f9f63e950598 community/x86_64/pipewire-alsa-1.4.9-r5.apk 1 alsa-lib musl pipewire-libs
+30cfe9d6b9f98ab721514a32ccfe53ed736832de2932064f2bd485ef4692c713 community/x86_64/pipewire-libs-1.4.9-r5.apk 1 alsa-lib avahi-libs dbus-libs glib libcamera libgcc libintl libsndfile libstdc++ lilv-libs musl opus roc-toolkit-libs webrtc-audio-processing-2 xorg
+aba13303499617f3f095a09cbc71b70eb9e672cbc27b852f7f5d2b556c206175 community/x86_64/pipewire-pulse-1.4.9-r5.apk 1 avahi-libs dbus-libs glib libpulse musl pipewire pipewire-libs pulseaudio-utils wireplumber
+a1a7f5230e280284bf7e4ce4a73de7c81a1dd5b66583678fa985a2c9d117b43f community/x86_64/pipewire-spa-tools-1.4.9-r5.apk 1 alsa-lib libsndfile musl
+bc0cd3cb1a6f21652539d3158a25d5d08d6c1cb6fa5f76d8756dc36508b77d4d community/x86_64/pipewire-tools-1.4.9-r5.apk 1 dbus-libs libncursesw libsndfile musl pipewire pipewire-libs readline
+01244a680c1db46539f7e6160ba56476a18f53aefb86cc18354c8d283b6dda71 main/x86_64/pkgconf-2.5.1-r0.apk 1 musl
+565b9b3442a3d968e9592ad7b0e9767d0d3900d77c051da59d35ed0c805caf3a community/x86_64/polkit-126-r1.apk 1 duktape-libs glib musl polkit-common polkit-noelogind-libs xlibs
+9a160a2d5fa56150c789be011c30f6c430e46eef51f708f50b889006fec195d4 community/x86_64/polkit-common-126-r1.apk 1 bash glib libintl linux-pam musl polkit-noelogind-libs
+944e1f5b04183ee94c7f62ecb52e4e8844f749c62ae48ba1883a4a0cde5d601e community/x86_64/polkit-noelogind-libs-126-r1.apk 1 glib musl
+458aaa94592cc3de96d1be29eb3c5bc7b07fb6d025077917ce04166873762795 main/x86_64/protobuf-c-1.5.2-r2.apk 1 musl
+774367fd36eedfae14d44be1869d592dbb62b1b4ac4981e920ad96276ffb5666 community/x86_64/pulseaudio-utils-17.0-r5.apk 1 libintl libpulse libsndfile musl xlibs
+52c225d0885c4ec75f24083d4bc4299cab77e3523a4b242a316753d5dc8cb935 main/x86_64/py3-packaging-25.0-r0.apk 1 py3-parsing python3
+d395f81d282e29cf5bf5205654ab8ab47615431b311e3f432fa2212f132e8879 main/x86_64/py3-parsing-3.2.5-r0.apk 1 python3
+550202dcca63ca5a888b18f5edbce70d3d7457b2ee93d77394e2ac24331ab728 main/x86_64/py3-pip-25.1.1-r2.apk 1 py3-setuptools python3
+7451260bbd8893952447e650aa2b0d613b2ef8e806f325aa12587799f788b3f4 main/x86_64/py3-setuptools-80.9.0-r2.apk 1 py3-packaging python3
+0f107d0a2179138115b2c41537f381f642c1181d1f004d9e90898adcfb475d57 main/x86_64/python3-3.12.16-r0.apk 1 gdbm libbz2 libcrypto3 libffi libncursesw libpanelw libssl3 mpdecimal musl readline sqlite-libs xlibs xz-libs
+def38a5bcd9d41c76d8cb275bd14144e76b560b8e29c9a666c1b785f56644c28 community/x86_64/rav1e-libs-0.8.1-r0.apk 1 libgcc musl
+6d29b98eafff4aebaed4e61fca8329fbf7b26489a29fefc1d4462610d687303b main/x86_64/readline-8.3.1-r0.apk 1 libncursesw musl
+053837d8bb973415d034cbf7cc182366ddf6d2de144bea460e9c346e6f1f95ad main/x86_64/rhash-libs-1.4.6-r0.apk 1 libcrypto3 musl
+eb1083f7c0ee057d3a3f0ba7fec8cc73933df9ed9d271e79f0f60d4e3c5efee9 community/x86_64/ripgrep-15.1.0-r0.apk 1 libgcc musl pcre2
+632ef4ea611605a7cc5973cf3b7d69ce9d6f4183afc63d550fad3b51b9d7cbed community/x86_64/roc-toolkit-libs-0.4.0-r1.apk 1 libstdc++ libunwind libuv musl speexdsp
+f619dee3f93c3affb8a45c3eddaa528e128ba54b2093c4a3e4f862a8fdfb39a0 community/x86_64/rubberband-libs-4.0.0-r0.apk 1 fftw-double-libs libgcc libsamplerate libstdc++ musl
+bea6c3ee2b7355c87c70d24046af8489efba8e6b67c3e943a658c0b00b978ce4 main/x86_64/rust-1.91.1-r2.apk 1 gcc libgcc libstdc++ llvm21-libs musl scudo-malloc
+4e3c14b6d21a5f1ce351503a1c40d6847939a2ba8f8e8d9f7058322856f4371e main/x86_64/samurai-1.2-r7.apk 1 musl
+3bbc26858fe697b25edebda8692f4710e3f077a249b8ca7629e52e66d0fa8a5d community/x86_64/sane-1.4.0-r3.apk 1 bash libusb libxml2 musl
+e4d263b83ce2df80758d5e4a461d54ce14560d2d34ead806f944d6f525961124 community/x86_64/sbc-2.1-r0.apk 1 musl
+d8ed722d1b0a20293e7cb7e5c81f2f2623eb3c32dd115544fc9685c3857b6321 main/x86_64/scudo-malloc-21.1.2-r0.apk 1 musl
+13d29347349c57e165b820c3fd4886ad982522365b13c0e4c7524e11411079ef community/x86_64/serd-libs-0.32.4-r0.apk 1 musl
+22c0fcd166ec6c112e849144bcd0d4bfd41057c3082d3919148575ab919a0753 community/x86_64/shaderc-2025.3-r0.apk 1 glslang-libs libgcc libstdc++ musl spirv-tools
+a138d764684eae1b342073c28b7379bfea88b892d505cfb1f032f1a00c0e722b main/x86_64/shared-mime-info-2.4-r6.apk 1 bash glib libgcc libstdc++ libxml2 musl pkgconf
+1dfe639550b5457018b7993a9ac9417a6b3d0e4ecbbdacf0ef0e3b42582173e4 main/x86_64/simdjson-3.12.0-r0.apk 1 libgcc libstdc++ musl
+6ca498fdaf3eae672e656f3746c2b4a4740a1924d1210af43ec6233b4a5a1476 main/x86_64/simdutf-7.5.0-r1.apk 1 libgcc libstdc++ musl
+1f502dd6a2a69609fbecde4bbf1684cfc8aac0130275a9746fcd907f209ec4d7 main/x86_64/skalibs-libs-2.14.4.0-r0.apk 1 musl
+89587b53fe63f8dc00490d408a0d461276873b973969d0b7338af9a275382e12 community/x86_64/sndio-libs-1.10.0-r3.apk 1 alsa-lib musl
+5431391b048e268312d1bdced021abadfaf0d93dae3ab97f7af6a8ae213badd0 community/x86_64/sord-libs-0.16.18-r0.apk 1 musl serd-libs zix-libs
+41b8a38214c2f553b0ce7f6db5fe9badf42da333011482cf072d8b08ab5fa05d community/x86_64/sound-theme-freedesktop-0.8-r1.apk 1
+1aa53635c34d466b48621c3d0b5c1a73d240adcdc5aec166549f14ddf7a381ca community/x86_64/soundtouch-2.3.3-r0.apk 1 libgcc libgomp libstdc++ musl
+b583188dec0c115e7a228ee13d67c2b5407513625950876320ce153a5d3c7f79 community/x86_64/soxr-0.1.3-r7.apk 1 libgomp musl
+3adce2469fbb46c15c754a0af0461fecbf2b728280569b7371f9ac5846722e9c main/x86_64/spandsp-0.0.6-r5.apk 1 musl tiff
+841f9e2d16b2410624771790f304a8ee3cbb38608e37dd603b7b26bee50e982c main/x86_64/speexdsp-1.2.1-r2.apk 1 musl
+e94576860fe49a9f7b45d10e02885713dc7bafa958cdd24b462990e703c6b00b main/x86_64/spirv-tools-1.4.321.0-r1.apk 1 libstdc++ musl
+f13eb186d7b29cbc1f86278657137120acaab7c72bf872b6b0e40db9517a16e1 main/x86_64/sqlite-libs-3.54.1-r2.apk 1 musl
+9f02e3b6279fcf0596e686556e5c7528557316f4ec5791df3a00fdb8fb22e5f6 community/x86_64/sratom-0.6.18-r0.apk 1 musl serd-libs sord-libs
+1cfa65ced65857b09c5459a531a475a1806452e50238a75ffefb69bc67c53709 main/x86_64/tdb-libs-1.4.14-r0.apk 1 musl
+21c72f925da3d73fc3035136cf8d99518d3e0629a2221017f081bb4781dd5934 main/x86_64/tiff-4.7.2-r0.apk 1 libjpeg-turbo libwebp musl xlibs zstd-libs
+247a7bd6c68325d52dfb3ee45051600e9ce85f36ab2058e8736b4a78db316667 community/x86_64/tree-sitter-0.25.10-r0.apk 1 musl
+eceee452857c2fb38523da6c4cdc2dd30f9790490cce8ed268b4d25a03306778 community/x86_64/tree-sitter-vimdoc-4.0.0-r0.apk 1
+b69d1f577fedcff9908a6834cba40f111932cd2be8eb1ff4e0cfe6a812c24d3b community/x86_64/tslib-1.23-r0.apk 1 musl
+29b71c02c289e017ad43a96b00ff6bec39e6e07512cb67a647696320c54d0321 main/x86_64/tzdata-2026f-r0.apk 1
+501723d4db10198580d84d16b9abb0babdd8e619b5c76b64a6ab66bb44811dea community/x86_64/uchardet-libs-0.0.8-r2.apk 1 libgcc libstdc++ musl
+54dd288a385fc3796bad391cdc35aebddd9c73048b30832abe1e483ade54ee55 community/x86_64/unibilium-2.1.1-r1.apk 1 musl
+f90e80016bfb7d17113d07a697cadf422f94b892123154e3479457685fc27388 main/x86_64/unzip-6.0-r16.apk 1 musl
+eba45ec66c20de67e4972f4b7e9fc5bf944c659a7c553d8b17fd569935c71a63 main/x86_64/usbutils-019-r0.apk 1 hwdata-usb libusb musl xorg
+bd1ac8fea6b998a692b5c44e296764dc582e41a4402479ad3c80900401fbc94b main/x86_64/userspace-rcu-0.15.3-r0.apk 1 musl
+afdfa70809963567660a2fecd03ee3a12dc8d1ee1db8a3a9b332d546c8b95211 community/x86_64/utf8proc-2.10.0-r0.apk 1 musl
+8fd3aaf2c4cafd744c844eeabaea52d6dbd2b801d568eaadf4392611f48aa65e main/x86_64/utmps-libs-0.1.3.1-r0.apk 1 musl skalibs-libs
+dfdadab664e16b91a34f6f37125741c07757dead78bb9aed0c931a18aa629bdb community/x86_64/v4l-utils-libs-1.32.0-r0.apk 1 json-c libgcc libjpeg-turbo libstdc++ musl
+817da1709654705b5e73391b769490173ca2268d436a9a12271c3bbbee8e6be0 community/x86_64/vidstab-1.1.1-r0.apk 1 libgomp musl
+04bb4596a3da6bd3e194645eb381b93861bf2fcb5ee85b549dfb86cfd04c7b5a community/x86_64/vo-aacenc-0.1.3-r3.apk 1 musl
+fb3b7e79c03c8d20e98c30c7eb0d2667d6ebfbca098234fdd25cee3e10a41e6c community/x86_64/vo-amrwbenc-0.1.3-r3.apk 1 musl
+020313c601f85a9e91d1ae0d01e9f1e9905d1127b78dce9c278a75cfd52416d2 main/x86_64/wayland-libs-client-1.24.0-r0.apk 1 libffi musl
+e87fb03656132b550182b019b7f3218f336ff9637dc574ef0f22a0ad148f8577 main/x86_64/wayland-libs-cursor-1.24.0-r0.apk 1 musl wayland-libs-client
+2d9165a79e7e779b52dd203959f64eb8f7caad460f3e6d76097efc432e115936 main/x86_64/wayland-libs-egl-1.24.0-r0.apk 1 musl
+cecd48cfd3cdd9da140582e2c80434ea9c6f30758bc7725c068281aa04966367 community/x86_64/webrtc-audio-processing-2-2.1-r1.apk 1 abseil-cpp-strings libgcc libstdc++ musl
+2f66a213dd5563cf03924417a6e7647c70a5a25cade9824092753d162d2508d4 community/x86_64/wine-10.19-r0.apk 1 alsa-lib glib gst-plugins-base gstreamer libgcc libgphoto2 libpcap libpulse libusb libxi libxkbcommon musl opencl pcsc-lite-libs sane wayland-libs-client wayland-libs-egl xlibs xorg
+46707c845fb9fc0cb93f6d533e785d10c656d31269b99be0b8547ce89903efcb community/x86_64/wireplumber-0.5.13-r0.apk 1 glib libintl lua5.4-libs musl pipewire-libs wireplumber-libs
+261573dfd7fd653325b23b8ac4aed1f2e9fb95d3819714cd8de77ee2e1bbae67 community/x86_64/wireplumber-libs-0.5.13-r0.apk 1 glib libintl musl pipewire-libs
+f98959eb6715da1e702329f998b3c254039dead10939afb124a0afde3e568fb8 main/x86_64/wpa_supplicant-2.11-r3.apk 1 dbus-libs libcrypto3 libnl3 libssl3 musl pcsc-lite-libs
+e34e8beb78e2785e5bf7e20e4ad293cbd6912c60da8ff9d2c5f05ada15ab59dc community/x86_64/x264-libs-0.164.3108-r1.apk 1 musl
+201effd22785e467f17a7cad11fa26d4018dae29aa9f4774dd58a3fcefc8badb main/x86_64/x265-libs-4.1-r0.apk 1 libstdc++ musl numactl
+9ab1083dead349844a69b35ef5759e3f453f991b223c2285ffe27019b417dc06 community/x86_64/xdg-dbus-proxy-0.1.7-r0.apk 1 dbus glib musl
+f52985e05b26945cdcd088cd77f2287d8d2dafa6f3ac60273df8d99b7e26a1e1 community/x86_64/xdg-desktop-portal-1.20.3-r4.apk 1 bubblewrap gdk-pixbuf glib gst-plugins-base gstreamer json-glib libintl musl pipewire-libs
+1d0690b7760f31775f29edc71edac608a4df3f5562738b896d4614d84f340e17 community/x86_64/xdg-desktop-portal-gtk-1.15.3-r1.apk 1 cairo gdk-pixbuf glib gsettings-desktop-schemas gtk+3.0 libgnome-desktop-3 libintl musl xdg-desktop-portal xlibs
+b0512b5beae5afa7ad0669e30f264063100ebdcde75a9e85773c929a8c9a9600 community/x86_64/xvidcore-1.3.7-r2.apk 1 musl
+c3787b5f5704a95f5915731013eaf295683b3d0673d15e6252f6c1470d17431a main/x86_64/xz-libs-5.8.5-r0.apk 1 musl
+650ab27eb7df136aa68f953ada795a166cc497538c5cb2b6e25a8432bf91cdc0 main/x86_64/yaml-0.2.5-r2.apk 1 musl
+8c0c85f4421babc44b626fe316b6dadec9e9a8c0b929bcb3d9b4a972291bd52a community/x86_64/zimg-3.0.6-r0.apk 1 libgcc libstdc++ musl
+21865fd8ef5549f14556604ccb6345b31aa2c7f34b12a2dd19293e8bf7bfb297 main/x86_64/zip-3.0-r13.apk 1 musl unzip
+716d89dd7c2b55768b4033ce0c4772ed12665eaf1e35a457ceb86342dc3a2cbb community/x86_64/zix-libs-0.6.2-r0.apk 1 musl
+6b4ba996d4d41a361bd7d1fd2cd0fedd2436d3cec5fc944d7b489ad7f5621960 main/x86_64/zstd-libs-1.6.0-r1.apk 1 musl

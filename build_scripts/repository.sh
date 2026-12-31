@@ -31,7 +31,8 @@ for package; do
     manifest=$(tar -xzOf "$package" manifest | sed '/^files=/q')
     field() { echo "$manifest" | sed -n "s/^$1=//p"; }
     hash=$(sha512sum <"$package" | cut -d' ' -f1)
-    file=$(basename "$package" .tar.gz).$(echo "$hash" | cut -c1-12).tar.gz
+    # GitHub does not keep all characters
+    file=$(basename "$package" .tar.gz | tr -c 'A-Za-z0-9._\n-' _).$(echo "$hash" | cut -c1-12).tar.gz
 
     # A wrong line would make the whole list useless
     line="$(field name) $(field version) $(field intversion)"

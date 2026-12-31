@@ -1,0 +1,3 @@
+#!/bin/sh
+grep -q "^crontab:" /etc/group || groupadd -r crontab
+[ -e /etc/runlevels/default/cronie ] || rc-update -q add cronie default

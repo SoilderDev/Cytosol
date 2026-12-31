@@ -1,0 +1,14 @@
+#!/sbin/openrc-run
+# Sets the clock with servers on the internet, see /etc/chrony/chrony.conf
+
+supervisor=supervise-daemon
+command=/bin/chronyd
+command_args="-n"
+
+depend() {
+    need network
+}
+
+start_pre() {
+    checkpath -d -m 0750 -o chrony:chrony /run/chrony
+}

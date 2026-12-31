@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# The bus over which programs talk to services of the system
+
+supervisor=supervise-daemon
+command=/bin/dbus-daemon
+command_args="--system --nofork --nopidfile"
+
+depend() {
+    need localmount
+    after bootmisc
+}
+
+start_pre() {
+    checkpath -d -m 0755 /run/dbus
+    rm -f /run/dbus/system_bus_socket
+    dbus-uuidgen --ensure=/etc/machine-id
+}

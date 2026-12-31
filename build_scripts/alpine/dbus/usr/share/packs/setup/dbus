@@ -1,0 +1,7 @@
+#!/bin/sh
+# The bus of the system runs as a user of its own
+grep -q "^messagebus:" /etc/group || groupadd -r messagebus
+if ! grep -q "^messagebus:" /etc/passwd; then
+    useradd -r -g messagebus -d /dev/null -s /bin/nologin messagebus
+    rc-update -q add dbus default
+fi

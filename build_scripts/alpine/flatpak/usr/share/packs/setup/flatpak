@@ -1,0 +1,4 @@
+#!/bin/sh
+# What installs programs for everybody downloads them as this user
+grep -q "^flatpak:" /etc/group || groupadd -r flatpak
+grep -q "^flatpak:" /etc/passwd || useradd -r -g flatpak -d /var/lib/flatpak -s /bin/nologin flatpak

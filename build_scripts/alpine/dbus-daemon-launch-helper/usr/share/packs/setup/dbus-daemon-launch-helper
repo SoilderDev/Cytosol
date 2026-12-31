@@ -1,0 +1,5 @@
+#!/bin/sh
+# Only the bus may start services as other users
+grep -q "^messagebus:" /etc/group || groupadd -r messagebus
+chgrp messagebus /usr/libexec/dbus-daemon-launch-helper
+chmod 4750 /usr/libexec/dbus-daemon-launch-helper

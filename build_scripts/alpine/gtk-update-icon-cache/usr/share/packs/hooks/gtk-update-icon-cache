@@ -1,0 +1,5 @@
+#!/bin/sh
+# after: /usr/share/icons
+for theme in /usr/share/icons/*/index.theme; do
+    [ ! -e "$theme" ] || gtk-update-icon-cache -q -t -f "${theme%/*}"
+done

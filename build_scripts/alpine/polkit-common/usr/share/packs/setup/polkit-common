@@ -1,0 +1,6 @@
+#!/bin/sh
+grep -q "^polkitd:" /etc/group || groupadd -r polkitd
+grep -q "^polkitd:" /etc/passwd || useradd -r -g polkitd -d /var/empty -s /bin/nologin polkitd
+mkdir -p /etc/polkit-1/rules.d
+chgrp polkitd /etc/polkit-1/rules.d
+chmod 750 /etc/polkit-1/rules.d

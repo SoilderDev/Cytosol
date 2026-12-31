@@ -3,6 +3,7 @@
 #   make             out/cytosol.iso, with all packages
 #   make net         out/cytosol-net.iso, smaller: gets packages from the internet
 #   make run         out/cytosol.iso, and starts it in QEMU; "make run-net" for the other
+#   make extras      the large packages that are only on the internet: Flatpak, Wine, GCC and so on
 #   make repository  out/repository, a folder with all packages for a web server
 #   make publish     the same, and puts it on GitHub
 #   make clean       removes the apps and the image; keeps the ports, which take long
@@ -113,9 +114,11 @@ key:
 	@echo "Its public half belongs behind the address in bin/packs/packs.conf:"
 	@openssl pkey -in $(KEY) -pubout -outform DER | tail -c 32 | od -An -v -tx1 | tr -d ' \n'; echo
 
-repository: $(PACKAGES_DONE)
+include build_scripts/alpine.mk
+
+repository: $(PACKAGES_DONE) extras
 	@echo "  INDEX     out/repository"
-	@sh build_scripts/repository.sh $(KEY) bin/packs/packs.conf $(OUT)/repository $(PACKAGE_FILES)
+	@sh build_scripts/repository.sh $(KEY) bin/packs/packs.conf $(OUT)/repository $(PACKAGE_FILES) $(EXTRA_FILES)
 
 publish: repository
 	@sh build_scripts/publish.sh $(OUT)/repository $(PUBLISH_REPO) $(PUBLISH_TAG)

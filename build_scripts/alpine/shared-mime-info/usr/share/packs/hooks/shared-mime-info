@@ -1,0 +1,3 @@
+#!/bin/sh
+# after: /usr/share/mime/packages
+update-mime-database /usr/share/mime

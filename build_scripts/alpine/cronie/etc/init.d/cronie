@@ -1,0 +1,14 @@
+#!/sbin/openrc-run
+# Runs programs at certain times: "crontab -e"
+
+supervisor=supervise-daemon
+command=/bin/crond
+command_args="-n"
+
+depend() {
+    need localmount
+}
+
+start_pre() {
+    checkpath -d -m 1730 -o root:crontab /var/spool/cron/crontabs
+}

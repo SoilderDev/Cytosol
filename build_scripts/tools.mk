@@ -41,7 +41,7 @@ $(eval $(call tool,kbd,2.10.0,$(KERNEL_URL)/kbd/kbd-VERSION.tar.xz, \
 	6e5ca4f8d76ee9e3a8db700b667f13e12aac9933828a64e1aaad93d26be9b479))
 $(eval $(call tool,less,710,https://www.greenwoodsoftware.com/less/less-VERSION.tar.gz, \
 	d1008fb78dcae1323ddab664bcb352a61f022b1b131bd8018548e021d975ec7a))
-$(eval $(call tool,libarchive,3.8.12,https://github.com/libarchive/libarchive/releases/download/vVERSION/libarchive-VERSION.tar.xz, \
+$(eval $(call tool,libarchive-tools,3.8.12,https://github.com/libarchive/libarchive/releases/download/vVERSION/libarchive-VERSION.tar.xz, \
 	eee4c0cd98fd69ca77fa1d8aaca8fc5ecbb93551f3f577ab4fa81cee86faa950))
 $(eval $(call tool,libcap,2.78,https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-VERSION.tar.xz, \
 	0d621e562fd932ccf67b9660fb018e468a683d7b827541df27813228c996bb11))
@@ -68,7 +68,7 @@ $(eval $(call tool,which,2.26,$(GNU_URL)/which/which-VERSION.tar.gz, \
 $(eval $(call tool,xz,5.8.5,https://github.com/tukaani-project/xz/releases/download/vVERSION/xz-VERSION.tar.xz, \
 	753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2))
 
-TOOLS = grep sed gawk findutils diffutils tar gzip bzip2 xz patch cpio which bc less file wget vim libarchive \
+TOOLS = grep sed gawk findutils diffutils tar gzip bzip2 xz patch cpio which bc less file wget vim libarchive-tools \
 	ncurses-progs procps-ng psmisc kbd iproute2 iputils inetutils dhcpcd openrc
 PORTS += $(TOOLS)
 TOOLS_DONE = $(foreach tool,$(TOOLS),$(BUILD)/ports/.$(tool))
@@ -140,7 +140,7 @@ $(BUILD)/ports/.file:
 	$(end)
 
 # unzip, and a tar and cpio that know all formats, such as .7z and .iso
-$(BUILD)/ports/.libarchive: $(BUILD)/ports/.xz $(BUILD)/ports/.bzip2 $(BUILD)/ports/.git
+$(BUILD)/ports/.libarchive-tools: $(BUILD)/ports/.xz $(BUILD)/ports/.bzip2 $(BUILD)/ports/.git
 	$(begin)
 	@cd $(SRC) && $(TOOL_ENV) CPPFLAGS="-I$(BUILD)/src/xz/installed/usr/include -I$(BUILD)/src/bzip2 -I$(GIT_ZLIB)" \
 		LDFLAGS="$(STATIC) -L$(BUILD)/src/xz/installed/usr/lib -L$(BUILD)/src/bzip2 -L$(GIT_ZLIB)" \
@@ -153,7 +153,7 @@ $(BUILD)/ports/.libarchive: $(BUILD)/ports/.xz $(BUILD)/ports/.bzip2 $(BUILD)/po
 	@ln -s bsdunzip $(DEST)/bin/unzip
 	$(end)
 
-$(BUILD)/ports/.libarchive: | $(BUILD)/ports/.libbz2
+$(BUILD)/ports/.libarchive-tools: | $(BUILD)/ports/.libbz2
 $(BUILD)/ports/.libbz2: $(BUILD)/ports/.bzip2
 	@$(MAKE) -C $(BUILD)/src/bzip2 libbz2.a CC=$(MUSL_CC) CFLAGS="-O2 -D_FILE_OFFSET_BITS=64 $(STATIC)" >/dev/null
 	@touch $@
