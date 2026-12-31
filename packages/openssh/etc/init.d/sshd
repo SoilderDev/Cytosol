@@ -1,0 +1,22 @@
+#!/sbin/openrc-run
+# Lets others log in over the network, see /etc/ssh/sshd_config
+
+supervisor=supervise-daemon
+command=/bin/sshd
+command_args="-D"
+extra_started_commands="reload"
+
+depend() {
+    need network
+}
+
+start_pre() {
+    # Keys for this computer, the first time
+    ssh-keygen -A >/dev/null && sshd -t
+}
+
+reload() {
+    ebegin "Reading the settings of sshd again"
+    supervise-daemon sshd --signal HUP
+    eend $?
+}

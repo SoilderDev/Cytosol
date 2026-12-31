@@ -564,13 +564,13 @@ $(BUILD)/ports/.sudo:
 	$(end)
 
 # Without OpenSSL it only has the modern keys and ciphers, which every current server knows.
-# The kernel has no seccomp. The part of sshd that talks to strangers still runs as nobody, in
+# The part of sshd that talks to strangers runs as nobody, with few system calls, in
 # an empty folder.
 $(BUILD)/ports/.openssh:
 	$(begin)
 	@cd $(SRC) && CC=$(MUSL_CC) CFLAGS="-O2 $(STATIC)" LDFLAGS="$(STATIC)" PKG_CONFIG=false \
 		./configure $(DIRS) --sysconfdir=/etc/ssh --libexecdir=/usr/lib/ssh --without-openssl --without-zlib \
-		--without-pie --with-sandbox=no --with-privsep-user=nobody --with-privsep-path=/var/empty \
+		--without-pie --with-sandbox=seccomp_filter --with-privsep-user=nobody --with-privsep-path=/var/empty \
 		--with-pid-dir=/run --with-default-path=/bin --with-superuser-path=/bin --with-xauth=/bin/xauth \
 		--disable-pkcs11 --disable-security-key --disable-lastlog --disable-utmp --disable-utmpx --disable-wtmp \
 		--disable-wtmpx --disable-libutil $(LOG)
@@ -665,8 +665,6 @@ $(BUILD)/ports/.nnn: $(LIBS_DONE)
 	$(begin)
 	@# musl does not have this header, and nnn does not use it
 	@sed -i '/include <fts.h>/d' $(SRC)/src/nnn.c
-	@# The kernel has no inotify, so nnn does not see changes by itself. Ctrl+L looks for them.
-	@sed -i 's/^#define LINUX_INOTIFY/#undef LINUX_INOTIFY/' $(SRC)/src/nnn.c
 	@$(MAKE) -C $(SRC) nnn CC=$(MUSL_CC) O_NORL=1 O_NOMOUSE= CFLAGS_OPTIMIZATION=-O2 PKG_CONFIG=false \
 		CFLAGS_CURSES="-I$(NCURSES)/include -I$(NCURSES)/include/ncursesw" \
 		LDLIBS_CURSES="$(STATIC) -L$(NCURSES)/lib -lncursesw" $(LOG)
