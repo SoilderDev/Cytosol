@@ -32,6 +32,7 @@ WANTED = """
 
 # What they do not say that they need, or only use if it is there
 ALSO = {
+    "gcc": "linux-headers",
     "flatpak": "dbus dbus-daemon-launch-helper polkit xdg-desktop-portal-gtk",
     "pipewire": "wireplumber pipewire-pulse pipewire-alsa pipewire-tools",
     "wine": "gnutls mesa",

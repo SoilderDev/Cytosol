@@ -67,7 +67,7 @@ b223a0b545652c5958ab4dc876bdb55e7d352511f60c0932b759b6f26536733d main/x86_64/fus
 ca36f06dd04abccd0b80e5e5feebb21418c2b241cafbeecc088203ff01767392 main/x86_64/fuse3-libs-3.18.3-r0.apk 1 musl
 b9058878376ab7a6f8f512c9b314048ceb3a2d7c1c19b305ecdae55456d3a39a community/x86_64/fzf-0.67.0-r6.apk 1 bash musl
 2519885a63d85f3b6c8771464ec0bf6d44def11b93b5ad987ffc4a1e14cd51df main/x86_64/g++-15.2.0-r2.apk 1 gcc gmp isl25 libstdc++ libstdc++-dev mpc1 mpfr4 musl xlibs
-039886b6ad6e36a040a18db0ffa898f8ad1d0fc69eadd49d3c77270eafdc5e7e main/x86_64/gcc-15.2.0-r2.apk 1 binutils gmp isl25 libatomic libgcc libgomp libstdc++ mpc1 mpfr4 musl xlibs
+039886b6ad6e36a040a18db0ffa898f8ad1d0fc69eadd49d3c77270eafdc5e7e main/x86_64/gcc-15.2.0-r2.apk 1 binutils gmp isl25 libatomic libgcc libgomp libstdc++ linux-headers mpc1 mpfr4 musl xlibs
 f016613521578dc5585e6d22cc8708971585682adfd33c9009bd46710b24d1dc main/x86_64/gdb-16.3-r2.apk 1 gmp libgcc libncursesw libstdc++ mpfr4 musl musl-dbg python3 readline xlibs xz-libs zstd-libs
 1a99c3ca2fbd96030a93325d50d04390e353f12584999276bdd3abcc6ab997da main/x86_64/gdbm-1.26-r0.apk 1 musl
 29e9630f0827212567210fe94514b711ddf0d65275e2a355c16b371caa4ccf57 main/x86_64/gdk-pixbuf-2.44.4-r0.apk 1 bash glib libintl libjpeg-turbo musl shared-mime-info tiff xlibs
