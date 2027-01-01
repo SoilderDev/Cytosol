@@ -1,2 +1,2 @@
-# From here on, only warnings and errors of the kernel get to the screen. dmesg shows everything.
-dmesg_level="5"
+# From here on, only critical errors of the kernel get to the screen. dmesg shows everything.
+dmesg_level="3"

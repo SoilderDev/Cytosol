@@ -114,7 +114,7 @@ do it:
 
 The last line has to look like this:
 
-  cmdline: root=PARTUUID=1f2e3d4c-... rw loglevel=5
+  cmdline: root=PARTUUID=1f2e3d4c-... rw loglevel=6
 
 With UEFI:
 
@@ -191,5 +191,5 @@ Boot from the stick again, and mount both partitions as in step 3.
       that exist above that message.
 
   Something else
-      Change "loglevel=5" to "loglevel=7" in boot/limine.conf to see
+      Change "loglevel=6" to "loglevel=7" in boot/limine.conf to see
       all messages of the kernel.

@@ -9,13 +9,14 @@ PACKAGES_DONE = $(foreach package,$(PACKAGES),$(BUILD)/packages/.$(package))
 # Versions of the ports are in ports.mk
 CYTOSOL_VERSION = 1.9.0
 VERSION_base = $(CYTOSOL_VERSION)
-VERSION_docs = $(CYTOSOL_VERSION)
+VERSION_docs = $(CYTOSOL_VERSION)-1
 VERSION_busybox = 1.35.0-1
 # Counts what was given out with the same version of the kernel, and is empty after a new one
-NUCLEUS_REVISION = -1
+NUCLEUS_REVISION = -2
 VERSION_nucleus := $(shell awk '$$2 == "=" { v[$$1] = $$3 } END { printf "%d.%d.%d%s", v["MAJOR"], v["MINOR"], v["PATCH"], \
 	v["EXTRA"] ? "-" v["EXTRA"] : "" }' kernel/Makefile)$(NUCLEUS_REVISION)
 $(foreach tool,$(TOOLS),$(eval VERSION_$(tool) = $($(tool)_VERSION)))
+VERSION_openrc = $(openrc_VERSION)-1
 VERSION_ncurses-progs = $(NCURSES_VERSION)
 VERSION_musl = $(MUSL_VERSION)
 VERSION_coreutils = $(COREUTILS_VERSION)
@@ -36,7 +37,7 @@ VERSION_nano = $(NANO_VERSION)
 VERSION_tmux = $(TMUX_VERSION)
 VERSION_curl = $(CURL_VERSION)
 VERSION_git = $(GIT_VERSION)
-VERSION_limine = $(LIMINE_VERSION)
+VERSION_limine = $(LIMINE_VERSION)-1
 VERSION_sudo = $(SUDO_VERSION)
 VERSION_openssh = $(OPENSSH_VERSION)-1
 VERSION_rsync = $(RSYNC_VERSION)
